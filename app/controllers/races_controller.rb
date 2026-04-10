@@ -7,6 +7,9 @@ class RacesController < ApplicationController
 
   # GET /races/1 or /races/1.json
   def show
+    @drivers = @race.drivers.order(:name)
+    @stints = @race.stints.includes(:driver).order(:number)
+    @driver_availabilities = @race.driver_availabilities.includes(:driver).order(:window_start_at)
   end
 
   # GET /races/new

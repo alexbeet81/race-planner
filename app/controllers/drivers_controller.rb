@@ -12,7 +12,7 @@ class DriversController < ApplicationController
 
   # GET /drivers/new
   def new
-    @driver = Driver.new
+    @driver = Driver.new(race_id: params[:driver]&.[](:race_id))
   end
 
   # GET /drivers/1/edit
@@ -25,7 +25,7 @@ class DriversController < ApplicationController
 
     respond_to do |format|
       if @driver.save
-        format.html { redirect_to @driver, notice: "Driver was successfully created." }
+        format.html { redirect_to race_path(@driver.race), notice: "Driver was successfully created." }
         format.json { render :show, status: :created, location: @driver }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -38,7 +38,7 @@ class DriversController < ApplicationController
   def update
     respond_to do |format|
       if @driver.update(driver_params)
-        format.html { redirect_to @driver, notice: "Driver was successfully updated.", status: :see_other }
+        format.html { redirect_to race_path(@driver.race), notice: "Driver was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @driver }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -49,10 +49,11 @@ class DriversController < ApplicationController
 
   # DELETE /drivers/1 or /drivers/1.json
   def destroy
+    @race = @driver.race
     @driver.destroy!
 
     respond_to do |format|
-      format.html { redirect_to drivers_path, notice: "Driver was successfully destroyed.", status: :see_other }
+      format.html { redirect_to race_path(@race), notice: "Driver was successfully removed.", status: :see_other }
       format.json { head :no_content }
     end
   end

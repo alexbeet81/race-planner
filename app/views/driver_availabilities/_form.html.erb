@@ -1,7 +1,7 @@
 <%= form_with(model: driver_availability, class: "contents") do |form| %>
   <% if driver_availability.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
-      <h2><%= pluralize(driver_availability.errors.count, "error") %> prohibited this driver_availability from being saved:</h2>
+      <h2><%= pluralize(driver_availability.errors.count, "error") %> prohibited this availability from being saved:</h2>
 
       <ul class="list-disc ml-6">
         <% driver_availability.errors.each do |error| %>
@@ -11,28 +11,31 @@
     </div>
   <% end %>
 
+  <%= form.hidden_field :race_id %>
+
+  <div class="my-5">
+    <%= form.label :driver_id, "Driver" %>
+    <%= form.select :driver_id,
+          @drivers.map { |d| [d.name, d.id] },
+          { include_blank: "— Select driver —" },
+          class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:driver_id].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:driver_id].any?}] %>
+  </div>
+
   <div class="my-5">
     <%= form.label :status %>
-    <%= form.number_field :status, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:status].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:status].any?}] %>
+    <%= form.select :status,
+          DriverAvailability.statuses.keys.map { |s| [s.capitalize, s] },
+          {},
+          class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:status].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:status].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :driver_id %>
-    <%= form.text_field :driver_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:driver_id].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:driver_id].any?}] %>
-  </div>
-
-  <div class="my-5">
-    <%= form.label :race_id %>
-    <%= form.text_field :race_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:race_id].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:race_id].any?}] %>
-  </div>
-
-  <div class="my-5">
-    <%= form.label :window_start_at %>
+    <%= form.label :window_start_at, "Available from" %>
     <%= form.datetime_field :window_start_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:window_start_at].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:window_start_at].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :window_end_at %>
+    <%= form.label :window_end_at, "Available until" %>
     <%= form.datetime_field :window_end_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": driver_availability.errors[:window_end_at].none?, "border-red-400 focus:outline-red-600": driver_availability.errors[:window_end_at].any?}] %>
   </div>
 

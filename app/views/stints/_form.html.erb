@@ -11,38 +11,38 @@
     </div>
   <% end %>
 
+  <%= form.hidden_field :race_id %>
+
   <div class="my-5">
     <%= form.label :number %>
     <%= form.number_field :number, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:number].none?, "border-red-400 focus:outline-red-600": stint.errors[:number].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :driver_id %>
-    <%= form.text_field :driver_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:driver_id].none?, "border-red-400 focus:outline-red-600": stint.errors[:driver_id].any?}] %>
+    <%= form.label :driver_id, "Driver" %>
+    <%= form.select :driver_id,
+          @drivers.map { |d| [d.name, d.id] },
+          { include_blank: "— Unassigned —" },
+          class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:driver_id].none?, "border-red-400 focus:outline-red-600": stint.errors[:driver_id].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :race_id %>
-    <%= form.text_field :race_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:race_id].none?, "border-red-400 focus:outline-red-600": stint.errors[:race_id].any?}] %>
-  </div>
-
-  <div class="my-5">
-    <%= form.label :start_at %>
+    <%= form.label :start_at, "IRL Start" %>
     <%= form.datetime_field :start_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:start_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:start_at].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :end_at %>
+    <%= form.label :end_at, "IRL End" %>
     <%= form.datetime_field :end_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:end_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:end_at].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :ingame_start_at %>
+    <%= form.label :ingame_start_at, "In-game Start" %>
     <%= form.datetime_field :ingame_start_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:ingame_start_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:ingame_start_at].any?}] %>
   </div>
 
   <div class="my-5">
-    <%= form.label :ingame_end_at %>
+    <%= form.label :ingame_end_at, "In-game End" %>
     <%= form.datetime_field :ingame_end_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:ingame_end_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:ingame_end_at].any?}] %>
   </div>
 

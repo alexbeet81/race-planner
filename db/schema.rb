@@ -10,13 +10,57 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_10_180040) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_10_183621) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "driver_availabilities", force: :cascade do |t|
+    t.integer "status"
+    t.bigint "driver_id", null: false
+    t.bigint "race_id", null: false
+    t.datetime "window_start_at"
+    t.datetime "window_end_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_driver_availabilities_on_driver_id"
+    t.index ["race_id"], name: "index_driver_availabilities_on_race_id"
+  end
+
+  create_table "drivers", force: :cascade do |t|
+    t.string "name"
+    t.bigint "race_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["race_id"], name: "index_drivers_on_race_id"
+  end
 
   create_table "races", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
+
+  create_table "stints", force: :cascade do |t|
+    t.integer "number"
+    t.bigint "driver_id", null: false
+    t.bigint "race_id", null: false
+    t.datetime "start_at"
+    t.datetime "end_at"
+    t.datetime "ingame_start_at"
+    t.datetime "ingame_end_at"
+    t.integer "calculated_laps"
+    t.integer "actual_laps"
+    t.integer "ideal_in_lap"
+    t.integer "actual_in_lap"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_stints_on_driver_id"
+    t.index ["race_id"], name: "index_stints_on_race_id"
+  end
+
+  add_foreign_key "driver_availabilities", "drivers"
+  add_foreign_key "driver_availabilities", "races"
+  add_foreign_key "drivers", "races"
+  add_foreign_key "stints", "drivers"
+  add_foreign_key "stints", "races"
 end

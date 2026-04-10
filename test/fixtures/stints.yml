@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  number: 1
+  driver: one
+  race: one
+  start_at: 2026-04-10 19:36:21
+  end_at: 2026-04-10 19:36:21
+  ingame_start_at: 2026-04-10 19:36:21
+  ingame_end_at: 2026-04-10 19:36:21
+  calculated_laps: 1
+  actual_laps: 1
+  ideal_in_lap: 1
+  actual_in_lap: 1
+
+two:
+  number: 1
+  driver: two
+  race: two
+  start_at: 2026-04-10 19:36:21
+  end_at: 2026-04-10 19:36:21
+  ingame_start_at: 2026-04-10 19:36:21
+  ingame_end_at: 2026-04-10 19:36:21
+  calculated_laps: 1
+  actual_laps: 1
+  ideal_in_lap: 1
+  actual_in_lap: 1

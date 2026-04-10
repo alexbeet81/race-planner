@@ -1,0 +1,72 @@
+<%= form_with(model: stint, class: "contents") do |form| %>
+  <% if stint.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(stint.errors.count, "error") %> prohibited this stint from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% stint.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :number %>
+    <%= form.number_field :number, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:number].none?, "border-red-400 focus:outline-red-600": stint.errors[:number].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :driver_id %>
+    <%= form.text_field :driver_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:driver_id].none?, "border-red-400 focus:outline-red-600": stint.errors[:driver_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :race_id %>
+    <%= form.text_field :race_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:race_id].none?, "border-red-400 focus:outline-red-600": stint.errors[:race_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :start_at %>
+    <%= form.datetime_field :start_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:start_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:start_at].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :end_at %>
+    <%= form.datetime_field :end_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:end_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:end_at].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :ingame_start_at %>
+    <%= form.datetime_field :ingame_start_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:ingame_start_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:ingame_start_at].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :ingame_end_at %>
+    <%= form.datetime_field :ingame_end_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:ingame_end_at].none?, "border-red-400 focus:outline-red-600": stint.errors[:ingame_end_at].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :calculated_laps %>
+    <%= form.number_field :calculated_laps, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:calculated_laps].none?, "border-red-400 focus:outline-red-600": stint.errors[:calculated_laps].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :actual_laps %>
+    <%= form.number_field :actual_laps, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:actual_laps].none?, "border-red-400 focus:outline-red-600": stint.errors[:actual_laps].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :ideal_in_lap %>
+    <%= form.number_field :ideal_in_lap, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:ideal_in_lap].none?, "border-red-400 focus:outline-red-600": stint.errors[:ideal_in_lap].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :actual_in_lap %>
+    <%= form.number_field :actual_in_lap, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": stint.errors[:actual_in_lap].none?, "border-red-400 focus:outline-red-600": stint.errors[:actual_in_lap].any?}] %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

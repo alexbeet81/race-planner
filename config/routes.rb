@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  resources :stints
+  resources :driver_availabilities
+  resources :drivers
   resources :races
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

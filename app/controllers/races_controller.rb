@@ -1,33 +1,23 @@
 class RacesController < ApplicationController
-  before_action :set_race, only: %i[ show edit update destroy ]
+  before_action :set_race, only: %i[show edit update destroy]
 
-  # GET /races or /races.json
   def index
+    @races = Race.order(created_at: :desc)
   end
 
-  # GET /races/1 or /races/1.json
   def show
-    @drivers = @race.drivers.order(:name)
-    @stints = @race.stints.includes(:driver).order(:number)
-    @driver_availabilities = @race.driver_availabilities.includes(:driver).order(:window_start_at)
+    redirect_to race_stints_path(@race), status: :moved_permanently
   end
 
-  # GET /races/new
-  def new
-    @race = Race.new
-  end
-
-  # GET /races/1/edit
   def edit
   end
 
-  # POST /races or /races.json
   def create
-    @race = Race.new(race_params)
+    @race = Race.new
 
     respond_to do |format|
       if @race.save
-        format.html { redirect_to @race, notice: "Race was successfully created." }
+        format.html { redirect_to race_stints_path(@race), notice: "Race was successfully created." }
         format.json { render :show, status: :created, location: @race }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -36,11 +26,10 @@ class RacesController < ApplicationController
     end
   end
 
-  # PATCH/PUT /races/1 or /races/1.json
   def update
     respond_to do |format|
       if @race.update(race_params)
-        format.html { redirect_to @race, notice: "Race was successfully updated.", status: :see_other }
+        format.html { redirect_to race_stints_path(@race), notice: "Race was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @race }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -49,7 +38,6 @@ class RacesController < ApplicationController
     end
   end
 
-  # DELETE /races/1 or /races/1.json
   def destroy
     @race.destroy!
 
@@ -60,13 +48,12 @@ class RacesController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_race
-      @race = Race.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def race_params
-      params.expect(race: [ :name ])
-    end
+  def set_race
+    @race = Race.find(params.expect(:id))
+  end
+
+  def race_params
+    params.expect(race: [ :name, :race_duration, :session_start, :ingame_start, :green_flag_offset, :fuel_tank, :average_lap_time ])
+  end
 end

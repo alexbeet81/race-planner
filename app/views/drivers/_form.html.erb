@@ -1,4 +1,4 @@
-<%= form_with(model: driver, class: "contents") do |form| %>
+<%= form_with(model: [race, driver], class: "contents") do |form| %>
   <% if driver.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(driver.errors.count, "error") %> prohibited this driver from being saved:</h2>
@@ -10,8 +10,6 @@
       </ul>
     </div>
   <% end %>
-
-  <%= form.hidden_field :race_id %>
 
   <div class="my-5">
     <%= form.label :name %>

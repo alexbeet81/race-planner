@@ -1,29 +1,64 @@
-<% content_for :title, "Drivers" %>
+<% content_for :title, "Drivers – #{@race.name.presence || 'Untitled Race'}" %>
 
-<div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<div class="w-full bg-zinc-950 min-h-screen font-body">
+  <%= render "races/header", race: @race, active_tab: "drivers" %>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Drivers</h1>
-    <%= link_to "New driver", new_driver_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-  </div>
+  <div class="max-w-6xl mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm">Driver Roster</h2>
+      <%= link_to "+ Add Driver", new_race_driver_path(@race),
+            class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-3 py-1.5 rounded transition-colors" %>
+    </div>
 
-  <div id="drivers" class="min-w-full divide-y divide-gray-200 space-y-5">
     <% if @drivers.any? %>
-      <% @drivers.each do |driver| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render driver %>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", driver, class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "Edit", edit_driver_path(driver), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= button_to "Destroy", driver, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @drivers.each do |driver| %>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 flex items-center justify-between group">
+            <div>
+              <p class="font-display font-bold text-white text-xl uppercase tracking-wide"><%= driver.name %></p>
+              <p class="font-body text-xs text-zinc-500 mt-0.5">
+                <%= @race.stints.where(driver: driver).count %> stint<%= @race.stints.where(driver: driver).count == 1 ? "" : "s" %>
+              </p>
+            </div>
+            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <%= link_to "Edit", edit_driver_path(driver),
+                    class: "font-body text-xs text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-2 py-1.5 rounded transition-colors" %>
+              <%= button_to "Delete", driver, method: :delete,
+                    form_class: "inline-flex",
+                    class: "font-body text-xs text-red-600 hover:text-red-400 border border-red-900/50 hover:border-red-700 px-2 py-1.5 rounded transition-colors cursor-pointer",
+                    data: { turbo_confirm: "Remove #{driver.name} from this race?" } %>
+            </div>
           </div>
+        <% end %>
+
+        <%# Quick-add inline card %>
+        <div class="bg-zinc-900/50 border border-zinc-800 border-dashed rounded-xl px-5 py-4">
+          <%= form_with url: race_drivers_path(@race), method: :post, class: "flex items-center gap-3" do |f| %>
+            <%= f.text_field :name,
+                  placeholder: "Driver name…",
+                  class: "flex-1 bg-zinc-950 border border-zinc-700 focus:border-amber-400/70 focus:outline-none text-white text-sm font-body rounded-lg px-3 py-2 placeholder-zinc-600 transition-colors",
+                  name: "driver[name]",
+                  required: true %>
+            <%= f.submit "+ Add",
+                  class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap" %>
+          <% end %>
         </div>
-      <% end %>
+      </div>
     <% else %>
-      <p class="text-center my-10">No drivers found.</p>
+      <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-16 gap-6">
+        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No drivers yet</p>
+        <div class="w-full max-w-sm">
+          <%= form_with url: race_drivers_path(@race), method: :post, class: "flex items-center gap-3" do |f| %>
+            <%= f.text_field :name,
+                  placeholder: "Driver name…",
+                  class: "flex-1 bg-zinc-900 border border-zinc-700 focus:border-amber-400/70 focus:outline-none text-white text-sm font-body rounded-lg px-3 py-2.5 placeholder-zinc-600 transition-colors",
+                  name: "driver[name]",
+                  required: true %>
+            <%= f.submit "+ Add",
+                  class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap" %>
+          <% end %>
+        </div>
+      </div>
     <% end %>
   </div>
 </div>

@@ -1,29 +1,93 @@
-<% content_for :title, "Stints" %>
+<% content_for :title, "Stints – #{@race.name.presence || 'Untitled Race'}" %>
 
-<div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<div class="w-full bg-zinc-950 min-h-screen font-body">
+  <%= render "races/header", race: @race, active_tab: "stints" %>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Stints</h1>
-    <%= link_to "New stint", new_stint_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-  </div>
+  <div class="max-w-6xl mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm">Stint Schedule</h2>
+      <%= link_to "+ Add Stint", new_race_stint_path(@race),
+            class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-3 py-1.5 rounded transition-colors" %>
+    </div>
 
-  <div id="stints" class="min-w-full divide-y divide-gray-200 space-y-5">
     <% if @stints.any? %>
-      <% @stints.each do |stint| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render stint %>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", stint, class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "Edit", edit_stint_path(stint), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= button_to "Destroy", stint, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
-          </div>
-        </div>
-      <% end %>
+      <div class="rounded-xl border border-zinc-800 overflow-hidden">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-zinc-900 border-b border-zinc-800">
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">#</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">Driver</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">IRL Start</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">IRL End</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">In-Game</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">Laps</th>
+              <th class="font-display font-bold uppercase tracking-wider text-xs text-zinc-500 text-left px-4 py-3">In Lap</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/60">
+            <% @stints.each do |stint| %>
+              <tr class="bg-zinc-950 hover:bg-zinc-900/50 transition-colors group">
+                <td class="px-4 py-3">
+                  <span class="font-display font-bold text-white text-lg"><%= stint.number || "—" %></span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-sm text-zinc-200"><%= stint.driver&.name || "— Unassigned —" %></span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-sm text-zinc-400"><%= stint.start_at&.strftime("%-d %b %H:%M") || "—" %></span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-sm text-zinc-400"><%= stint.end_at&.strftime("%-d %b %H:%M") || "—" %></span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-xs text-zinc-500">
+                    <%= stint.ingame_start_at&.strftime("%H:%M") || "—" %>
+                    <% if stint.ingame_end_at %>→ <%= stint.ingame_end_at.strftime("%H:%M") %><% end %>
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-sm text-zinc-400">
+                    <% if stint.actual_laps %>
+                      <span class="text-white"><%= stint.actual_laps %></span>
+                      <% if stint.calculated_laps %><span class="text-zinc-600"> / <%= stint.calculated_laps %></span><% end %>
+                    <% elsif stint.calculated_laps %>
+                      <%= stint.calculated_laps %>
+                    <% else %>—
+                    <% end %>
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-body text-sm text-zinc-500">
+                    <% if stint.actual_in_lap %>
+                      <span class="text-zinc-300"><%= stint.actual_in_lap %></span>
+                    <% elsif stint.ideal_in_lap %>
+                      <%= stint.ideal_in_lap %>
+                    <% else %>—
+                    <% end %>
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <%= link_to "Edit", edit_stint_path(stint),
+                          class: "font-body text-xs text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-2 py-1 rounded transition-colors" %>
+                    <%= button_to "Delete", stint, method: :delete,
+                          form_class: "inline-flex",
+                          class: "font-body text-xs text-red-600 hover:text-red-400 border border-red-900/50 hover:border-red-700 px-2 py-1 rounded transition-colors cursor-pointer",
+                          data: { turbo_confirm: "Delete stint ##{stint.number}?" } %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     <% else %>
-      <p class="text-center my-10">No stints found.</p>
+      <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-4">
+        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No stints yet</p>
+        <%= link_to "+ Add First Stint", new_race_stint_path(@race),
+              class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2 rounded transition-colors" %>
+      </div>
     <% end %>
   </div>
 </div>

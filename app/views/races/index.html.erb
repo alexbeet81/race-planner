@@ -11,11 +11,7 @@
   <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/60">
     <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
       <span class="font-display text-lg font-black text-white tracking-widest uppercase">Speed Bastards</span>
-      <%= form_with url: races_path, method: :post do %>
-        <button type="submit" class="font-display text-sm font-black uppercase tracking-wide bg-amber-400 hover:bg-amber-300 text-zinc-950 px-4 py-1.5 rounded transition-colors cursor-pointer">
-          Create Race Plan →
-        </button>
-      <% end %>
+      <%= link_to "Create Race Plan →", new_race_path, class: "font-display text-sm font-black uppercase tracking-wide bg-amber-400 hover:bg-amber-300 text-zinc-950 px-4 py-1.5 rounded transition-colors cursor-pointer" %>
     </div>
   </nav>
 
@@ -46,10 +42,8 @@
         Coordinate your sim-racing team with precision. Manage drivers, map availability windows, plan stints, calculate fuel, and sync IRL&nbsp;&amp;&nbsp;in-game time — all from one pit wall.
       </p>
 
-      <%= form_with url: races_path, method: :post, id: "hero-form" do %>
-        <button type="submit" class="animate-cta font-display font-black uppercase tracking-wide text-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 px-10 py-4 rounded-lg transition-colors cursor-pointer">
-          ⚑&nbsp;&nbsp;Create Race Plan
-        </button>
+      <%= link_to new_race_path, id: "hero-form", class: "animate-cta inline-block font-display font-black uppercase tracking-wide text-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
+        ⚑&nbsp;&nbsp;Create Race Plan
       <% end %>
     </div>
   </section>
@@ -175,10 +169,8 @@
       <p class="font-body text-zinc-800 text-lg mb-8 max-w-md mx-auto">
         Stop planning in spreadsheets. Start winning with a proper pit wall.
       </p>
-      <%= form_with url: races_path, method: :post do %>
-        <button type="submit" class="font-display font-black uppercase text-xl bg-zinc-950 hover:bg-zinc-800 text-amber-400 px-10 py-4 rounded-lg transition-colors cursor-pointer">
-          ⚑&nbsp;&nbsp;Create Race Plan
-        </button>
+      <%= link_to new_race_path, class: "inline-block font-display font-black uppercase text-xl bg-zinc-950 hover:bg-zinc-800 text-amber-400 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
+        ⚑&nbsp;&nbsp;Create Race Plan
       <% end %>
     </div>
   </section>

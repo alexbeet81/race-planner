@@ -9,11 +9,15 @@ class RacesController < ApplicationController
     redirect_to race_stints_path(@race), status: :moved_permanently
   end
 
+  def new
+    @race = Race.new
+  end
+
   def edit
   end
 
   def create
-    @race = Race.new
+    @race = Race.new(race_params)
 
     respond_to do |format|
       if @race.save

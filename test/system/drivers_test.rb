@@ -3,41 +3,34 @@ require "application_system_test_case"
 class DriversTest < ApplicationSystemTestCase
   setup do
     @driver = drivers(:one)
+    @race = @driver.race
   end
 
-  test "visiting the index" do
-    visit drivers_url
-    assert_selector "h1", text: "Drivers"
-  end
+  test "adding a driver" do
+    visit race_drivers_url(@race)
+    click_on "+ Add Driver"
 
-  test "should create driver" do
-    visit drivers_url
-    click_on "New driver"
-
-    fill_in "Name", with: @driver.name
-    fill_in "Race", with: @driver.race_id
+    fill_in "Name", with: "New Driver"
     click_on "Create Driver"
 
     assert_text "Driver was successfully created"
-    click_on "Back"
+    assert_text "NEW DRIVER"
   end
 
-  test "should update Driver" do
-    visit driver_url(@driver)
-    click_on "Edit this driver", match: :first
+  test "editing a driver" do
+    visit edit_driver_url(@driver)
 
-    fill_in "Name", with: @driver.name
-    fill_in "Race", with: @driver.race_id
+    fill_in "Name", with: "Renamed Driver"
     click_on "Update Driver"
 
     assert_text "Driver was successfully updated"
-    click_on "Back"
+    assert_text "RENAMED DRIVER"
   end
 
-  test "should destroy Driver" do
+  test "removing a driver" do
     visit driver_url(@driver)
-    accept_confirm { click_on "Destroy this driver", match: :first }
+    accept_confirm { click_on "Destroy this driver" }
 
-    assert_text "Driver was successfully destroyed"
+    assert_text "Driver was successfully removed"
   end
 end

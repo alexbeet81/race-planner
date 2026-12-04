@@ -17,15 +17,15 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
 
   test "should create race" do
     assert_difference("Race.count") do
-      post races_url, params: { race: {} }
+      post races_url, params: { race: { name: "Le Mans" } }
     end
 
-    assert_redirected_to race_url(Race.last)
+    assert_redirected_to race_stints_url(Race.last)
   end
 
-  test "should show race" do
+  test "should redirect show to stints" do
     get race_url(@race)
-    assert_response :success
+    assert_redirected_to race_stints_url(@race)
   end
 
   test "should get edit" do
@@ -34,12 +34,13 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update race" do
-    patch race_url(@race), params: { race: {} }
-    assert_redirected_to race_url(@race)
+    patch race_url(@race), params: { race: { name: "Spa 24h" } }
+    assert_redirected_to race_stints_url(@race)
+    assert_equal "Spa 24h", @race.reload.name
   end
 
-  test "should destroy race" do
-    assert_difference("Race.count", -1) do
+  test "should destroy race with drivers, stints and availability" do
+    assert_difference({ "Race.count" => -1, "Driver.count" => -1, "Stint.count" => -1, "DriverAvailability.count" => -1 }) do
       delete race_url(@race)
     end
 

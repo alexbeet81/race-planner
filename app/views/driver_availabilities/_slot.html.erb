@@ -1,0 +1,17 @@
+<%# Colours match the legend in index.html.erb %>
+<% status = availability&.status %>
+<% colors = {
+     nil         => "bg-zinc-800 border-zinc-700 hover:border-zinc-500",
+     "open"      => "bg-green-500/25 border-green-500/50 hover:border-green-400",
+     "tentative" => "bg-amber-400/25 border-amber-400/50 hover:border-amber-300",
+     "blocked"   => "bg-red-500/25 border-red-500/50 hover:border-red-400"
+   } %>
+<% label = { nil => "Unavailable", "open" => "Available", "tentative" => "Tentative", "blocked" => "Blocked" }[status] %>
+<div id="slot_<%= driver.id %>_<%= slot_start.to_i %>" class="w-15 shrink-0">
+  <%= button_to toggle_slot_race_driver_availabilities_path(race),
+        params: { driver_id: driver.id, slot_start: slot_start.iso8601 },
+        class: "block w-15 h-8 rounded-sm border transition-colors cursor-pointer #{colors[status]}",
+        title: "#{driver.name} #{slot_start.strftime('%H:%M')}: #{label}",
+        aria: { label: "#{driver.name} #{slot_start.strftime('%H:%M')}: #{label}" } do %>
+  <% end %>
+</div>

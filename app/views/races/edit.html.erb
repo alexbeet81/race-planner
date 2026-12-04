@@ -1,4 +1,4 @@
-<% content_for :title, "Edit Race" %>
+<% content_for :title, @race.new_record? ? "New Race" : "Edit Race" %>
 
 <div class="w-full bg-zinc-950 min-h-screen">
   <div class="max-w-6xl mx-auto px-6 pt-6 pb-8">
@@ -72,9 +72,9 @@
         <div class="flex items-center gap-3">
           <%= f.submit "Save",
                 class: "font-body text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 px-5 py-2 rounded transition-colors cursor-pointer" %>
-          <%= link_to "Cancel", race_stints_path(@race),
+          <%= link_to "Cancel", @race.new_record? ? races_path : race_stints_path(@race),
                 class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors",
-                data: { turbo_frame: "race_core" } %>
+                data: { turbo_frame: (@race.new_record? ? "_top" : "race_core") } %>
         </div>
 
       <% end %>

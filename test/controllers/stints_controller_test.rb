@@ -3,24 +3,33 @@ require "test_helper"
 class StintsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @stint = stints(:one)
+    @race = @stint.race
   end
 
   test "should get index" do
-    get stints_url
+    get race_stints_url(@race)
     assert_response :success
   end
 
   test "should get new" do
-    get new_stint_url
+    get new_race_stint_url(@race)
     assert_response :success
   end
 
   test "should create stint" do
-    assert_difference("Stint.count") do
-      post stints_url, params: { stint: { actual_in_lap: @stint.actual_in_lap, actual_laps: @stint.actual_laps, calculated_laps: @stint.calculated_laps, driver_id: @stint.driver_id, end_at: @stint.end_at, ideal_in_lap: @stint.ideal_in_lap, ingame_end_at: @stint.ingame_end_at, ingame_start_at: @stint.ingame_start_at, number: @stint.number, race_id: @stint.race_id, start_at: @stint.start_at } }
+    assert_difference("@race.stints.count") do
+      post race_stints_url(@race), params: { stint: { number: 2, driver_id: @stint.driver_id, start_at: @stint.start_at, end_at: @stint.end_at } }
     end
 
-    assert_redirected_to stint_url(Stint.last)
+    assert_redirected_to race_stints_url(@race)
+  end
+
+  test "should create unassigned stint" do
+    assert_difference("@race.stints.count") do
+      post race_stints_url(@race), params: { stint: { number: 3, driver_id: "" } }
+    end
+
+    assert_nil Stint.last.driver_id
   end
 
   test "should show stint" do
@@ -34,8 +43,9 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update stint" do
-    patch stint_url(@stint), params: { stint: { actual_in_lap: @stint.actual_in_lap, actual_laps: @stint.actual_laps, calculated_laps: @stint.calculated_laps, driver_id: @stint.driver_id, end_at: @stint.end_at, ideal_in_lap: @stint.ideal_in_lap, ingame_end_at: @stint.ingame_end_at, ingame_start_at: @stint.ingame_start_at, number: @stint.number, race_id: @stint.race_id, start_at: @stint.start_at } }
-    assert_redirected_to stint_url(@stint)
+    patch stint_url(@stint), params: { stint: { actual_laps: 42 } }
+    assert_redirected_to race_stints_url(@race)
+    assert_equal 42, @stint.reload.actual_laps
   end
 
   test "should destroy stint" do
@@ -43,6 +53,6 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
       delete stint_url(@stint)
     end
 
-    assert_redirected_to stints_url
+    assert_redirected_to race_stints_url(@race)
   end
 end

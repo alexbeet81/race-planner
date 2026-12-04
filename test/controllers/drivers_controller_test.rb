@@ -3,24 +3,25 @@ require "test_helper"
 class DriversControllerTest < ActionDispatch::IntegrationTest
   setup do
     @driver = drivers(:one)
+    @race = @driver.race
   end
 
   test "should get index" do
-    get drivers_url
+    get race_drivers_url(@race)
     assert_response :success
   end
 
   test "should get new" do
-    get new_driver_url
+    get new_race_driver_url(@race)
     assert_response :success
   end
 
   test "should create driver" do
-    assert_difference("Driver.count") do
-      post drivers_url, params: { driver: { name: @driver.name, race_id: @driver.race_id } }
+    assert_difference("@race.drivers.count") do
+      post race_drivers_url(@race), params: { driver: { name: "New Driver" } }
     end
 
-    assert_redirected_to driver_url(Driver.last)
+    assert_redirected_to race_drivers_url(@race)
   end
 
   test "should show driver" do
@@ -34,15 +35,19 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update driver" do
-    patch driver_url(@driver), params: { driver: { name: @driver.name, race_id: @driver.race_id } }
-    assert_redirected_to driver_url(@driver)
+    patch driver_url(@driver), params: { driver: { name: "Renamed" } }
+    assert_redirected_to race_drivers_url(@race)
+    assert_equal "Renamed", @driver.reload.name
   end
 
-  test "should destroy driver" do
-    assert_difference("Driver.count", -1) do
+  test "should destroy driver, its availability, and unassign its stints" do
+    stint = stints(:one)
+
+    assert_difference({ "Driver.count" => -1, "DriverAvailability.count" => -1, "Stint.count" => 0 }) do
       delete driver_url(@driver)
     end
 
-    assert_redirected_to drivers_url
+    assert_redirected_to race_drivers_url(@race)
+    assert_nil stint.reload.driver_id
   end
 end

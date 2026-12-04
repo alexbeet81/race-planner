@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_10_183621) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_163439) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_10_183621) do
 
   create_table "stints", force: :cascade do |t|
     t.integer "number"
-    t.bigint "driver_id", null: false
+    t.bigint "driver_id"
     t.bigint "race_id", null: false
     t.datetime "start_at"
     t.datetime "end_at"

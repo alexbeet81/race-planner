@@ -15,7 +15,7 @@ class DriverAvailabilitiesController < ApplicationController
         slot += 30.minutes
       end
       @slot_map = @driver_availabilities.each_with_object({}) do |da, h|
-        h[[da.driver_id, da.window_start_at.to_i]] = da
+        h[[ da.driver_id, da.window_start_at.to_i ]] = da
       end
     end
   end

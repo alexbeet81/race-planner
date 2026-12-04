@@ -4,7 +4,7 @@ Rails 8 app for planning endurance races: a race has drivers, stints (who drives
 driver's availability windows.
 
 ## Stack
-- Ruby 3.4.6, Rails 8.0, PostgreSQL 18 (`pg`), Puma, Propshaft
+- Ruby 3.4.13, Rails 8.0, PostgreSQL 18 (`pg`), Puma, Propshaft
 - Hotwire (Turbo + Stimulus) via importmap; no Node/npm build for the app
 - Tailwind CSS via `tailwindcss-rails` (source: `app/assets/tailwind/application.css`, output: `app/assets/builds/`)
 - Solid Cache / Queue / Cable (separate production databases: `db/*_schema.rb`)

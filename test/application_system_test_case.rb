@@ -1,5 +1,18 @@
 require "test_helper"
 
+# shortcut: Chrome 158+ rejects origin "*" in Capybara 3.40's reset! (Storage.clearDataForOrigin),
+# erroring every system test on teardown. Fall back to clearing cookies, the only storage Capybara clears
+# by default. Delete this once a Capybara release fixes reset!.
+module ChromeClearStorageFallback
+  def execute_cdp(cmd, params = {})
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+    super("Network.clearBrowserCookies")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeClearStorageFallback)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   if ENV["CAPYBARA_SERVER_PORT"]
     # Inside the devcontainer: drive the browser in the selenium service, which loads the app from this container.

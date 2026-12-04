@@ -1,4 +1,4 @@
-<%= form_with(model: [race, stint], class: "contents") do |form| %>
+<%= form_with(model: [ (race if stint.new_record?), stint ], class: "contents") do |form| %>
   <% if stint.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(stint.errors.count, "error") %> prohibited this stint from being saved:</h2>

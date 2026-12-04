@@ -1,4 +1,4 @@
-<%= form_with(model: [race, driver_availability], class: "contents") do |form| %>
+<%= form_with(model: [ (race if driver_availability.new_record?), driver_availability ], class: "contents") do |form| %>
   <% if driver_availability.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(driver_availability.errors.count, "error") %> prohibited this availability from being saved:</h2>

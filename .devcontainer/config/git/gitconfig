@@ -1,0 +1,19 @@
+# Shared git settings for this devcontainer.
+# Included automatically by post-attach.sh; do not mount this as ~/.gitconfig.
+# Identity (name/email) is copied from your host git config by VS Code automatically.
+
+[core]
+	autocrlf = input
+	editor = code --wait
+
+[init]
+	defaultBranch = main
+
+[diff]
+	tool = vscode
+
+[difftool "vscode"]
+	cmd = code --wait --diff $LOCAL $REMOTE
+
+[credential]
+	helper =

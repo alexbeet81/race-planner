@@ -1,0 +1,72 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.0].define(version: 2026_04_10_183621) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
+  create_table "driver_availabilities", force: :cascade do |t|
+    t.integer "status"
+    t.bigint "driver_id", null: false
+    t.bigint "race_id", null: false
+    t.datetime "window_start_at"
+    t.datetime "window_end_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_driver_availabilities_on_driver_id"
+    t.index ["race_id"], name: "index_driver_availabilities_on_race_id"
+  end
+
+  create_table "drivers", force: :cascade do |t|
+    t.string "name"
+    t.bigint "race_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["race_id"], name: "index_drivers_on_race_id"
+  end
+
+  create_table "races", force: :cascade do |t|
+    t.string "name"
+    t.interval "race_duration"
+    t.datetime "session_start"
+    t.datetime "ingame_start"
+    t.interval "green_flag_offset"
+    t.decimal "fuel_tank"
+    t.interval "average_lap_time"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "stints", force: :cascade do |t|
+    t.integer "number"
+    t.bigint "driver_id", null: false
+    t.bigint "race_id", null: false
+    t.datetime "start_at"
+    t.datetime "end_at"
+    t.datetime "ingame_start_at"
+    t.datetime "ingame_end_at"
+    t.integer "calculated_laps"
+    t.integer "actual_laps"
+    t.integer "ideal_in_lap"
+    t.integer "actual_in_lap"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_stints_on_driver_id"
+    t.index ["race_id"], name: "index_stints_on_race_id"
+  end
+
+  add_foreign_key "driver_availabilities", "drivers"
+  add_foreign_key "driver_availabilities", "races"
+  add_foreign_key "drivers", "races"
+  add_foreign_key "stints", "drivers"
+  add_foreign_key "stints", "races"
+end

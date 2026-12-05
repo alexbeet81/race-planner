@@ -28,14 +28,15 @@ class RacePlan
   # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
   def time_of_day(at) = race.green_flag_time_of_day + (at - race.green_flag_at)
 
-  # Fuel to put in for the last Stint in each Fuel Mode: its laps to the flag × fuel per lap, and with one lap more.
+  # Fuel to put in for the last Stint in each Fuel Mode: time to the flag ÷ Lap Time × fuel per lap, and with
+  # one lap more. Laps stay fractional, as the workbook's Final Fuel Stint Calculator.
   def last_stint_fuel
     last = stints.last or return []
     period = period_at(last.start_at)
     pace = last.lap_time - lap_time(last.driver, period, last.fuel_mode)
     Stint.fuel_modes.keys.map do |mode|
       per_lap = fuel_per_lap(mode)
-      laps = ((finish_at - last.start_at) / (lap_time(last.driver, period, mode) + pace)).ceil
+      laps = (finish_at - last.start_at).to_d / (lap_time(last.driver, period, mode) + pace)
       LastStintFuel.new(fuel_mode: mode, litres: (laps * per_lap).round(2), with_margin: ((laps + 1) * per_lap).round(2))
     end
   end

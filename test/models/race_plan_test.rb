@@ -19,9 +19,9 @@ class RacePlanTest < ActiveSupport::TestCase
 
   def at(hh_mm_ss) = Time.zone.parse("2026-09-19 #{hh_mm_ss}")
 
-  # A hand-worked example of the workbook's rules for its inputs: 4 drivers, 24h, 108.9 L tank,
+  # A hand-worked example of the workbook's rules, including fuel-save and an unassigned Stint: 4 drivers, 24h, 108.9 L tank,
   # 3.71 / 3.61 L per lap, 74 s pit stop.
-  test "the workbook's numbers" do
+  test "the workbook's rules, worked by hand" do
     drivers = { "A" => "2:00.0", "B" => "2:01.0", "C" => "1:59.0", "D" => "2:02.0" }.map { |name, lap| driver(name, lap) }
     stint 1, driver: drivers[0]
     stint 2, driver: drivers[1]
@@ -39,6 +39,35 @@ class RacePlanTest < ActiveSupport::TestCase
       [ 4, "D", at("10:57:42"), 30, BigDecimal("122.732"), at("12:00:17.96"), 117 ],
       # Unassigned, started in the Afternoon: team average of 121.2, 122.21, 120.19, 123.22
       [ 5, nil, at("12:00:17.96"), 29, BigDecimal("121.705"), at("13:00:21.405"), 146 ]
+    ], rows
+  end
+
+  # Checked against the team's workbook ("Britcar 24hrs - 8am start 19_9_26.xlsx", Schedule rows 5–9):
+  # Green Flag 08:45, Time of Day 16:30 at the Green Flag, Stewart 2:01.0 and the others 2:00.0, fuel-save
+  # 2:01.0 against a 2:00.25 average, and Stint 1's recorded Actual End 09:44:00 and In-Lap 29.
+  # Stops before 21:00 Time of Day: the workbook's period lookup misses Night (0.99) and uses 1.00 there.
+  test "the workbook's Schedule" do
+    @race.update!(session_start_time: "08:00", green_flag_time: "08:45", green_flag_time_of_day: "16:30",
+                  fuel_save_factor: BigDecimal("121") / BigDecimal("120.25"))
+    driver("Alex", "2:00.0")
+    driver("Ted", "2:00.0")
+    stephen = driver("Stephen", "2:00.0")
+    stewart = driver("Stewart", "2:01.0")
+    stint 1, driver: stewart, actual_end_at: at("09:44:00"), actual_in_lap: 29
+    stint 2, driver: stewart
+    stint 3, driver: stewart
+    stint 4, driver: stephen, fuel_mode: "fuel_save"
+    stint 5, driver: stephen, fuel_mode: "fuel_save"
+
+    rows = plan.stints.first(5).map { [ it.start_at, it.laps, it.planned_end_at.round, it.ideal_in_lap ] }
+
+    # Workbook columns: GMT Start, Calc Laps, GMT End (to the second, as the sheet shows it), Ideal In-Lap
+    assert_equal [
+      [ at("08:45:00"), 29, at("09:45:18"), 29 ],
+      [ at("09:44:00"), 29, at("10:44:18"), 58 ],
+      [ at("10:44:18.09"), 29, at("11:43:26"), 87 ],
+      [ at("11:43:26"), 30, at("12:44:26"), 117 ],
+      [ at("12:44:26.23"), 30, at("13:45:26"), 147 ]
     ], rows
   end
 
@@ -102,12 +131,12 @@ class RacePlanTest < ActiveSupport::TestCase
     assert_equal [ 120, BigDecimal("121.2") ], plan.stints.first(2).map(&:lap_time)
   end
 
-  test "fuel for the last Stint: its laps × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
+  test "fuel for the last Stint: time to the flag ÷ Lap Time × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
     two_hour_race
     stint 1, actual_end_at: at("08:30:00")
-    # Last Stint starts 09:29:14 with 1846 s to the flag: 16 laps of 120 s, or 16 of 120.72 s fuel-save
-    assert_equal({ "standard" => [ BigDecimal("59.36"), BigDecimal("63.07") ],
-                   "fuel_save" => [ BigDecimal("57.76"), BigDecimal("61.37") ] },
+    # Last Stint starts 09:29:14 with 1846 s to the flag: 15.383 laps of 120 s, or 15.292 of 120.72 s fuel-save
+    assert_equal({ "standard" => [ BigDecimal("57.07"), BigDecimal("60.78") ],
+                   "fuel_save" => [ BigDecimal("55.2"), BigDecimal("58.81") ] },
                  plan.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
   end
 

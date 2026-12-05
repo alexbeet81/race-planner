@@ -56,6 +56,15 @@ class StintsTest < ApplicationSystemTestCase
     within("#stint_2") { assert_text "Start 09:10" }
   end
 
+  test "the last Stint shows the fuel needed to reach the flag" do
+    visit race_stints_url(@race)
+
+    within(all("div[id^='stint_']").last) do
+      assert_text(/Fuel to the flag: standard [\d.]+ L \([\d.]+ L with a lap spare\) · fuel-save [\d.]+ L/)
+    end
+    assert_text "Fuel to the flag", count: 1
+  end
+
   test "a Driver can't be put on a Stint without a standard Reference Lap" do
     add_driver "Jo"
     visit race_stints_url(@race)

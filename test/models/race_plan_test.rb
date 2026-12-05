@@ -96,7 +96,17 @@ class RacePlanTest < ActiveSupport::TestCase
     assert_equal [ 120, BigDecimal("121.2") ], plan.stints.first(2).map(&:lap_time)
   end
 
+  test "fuel for the last Stint: its laps × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
+    two_hour_race
+    stint 1, actual_end_at: at("08:30:00")
+    # Last Stint starts 09:29:14 with 1846 s to the flag: 16 laps of 120 s, or 16 of 120.72 s fuel-save
+    assert_equal({ "standard" => [ BigDecimal("59.36"), BigDecimal("63.07") ],
+                   "fuel_save" => [ BigDecimal("57.76"), BigDecimal("61.37") ] },
+                 plan.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
+  end
+
   test "with no Reference Laps there is no schedule" do
     assert_empty plan.stints
+    assert_empty plan.last_stint_fuel
   end
 end

@@ -1,9 +1,12 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  name: MyString
+  name: Alex
   race: one
+  time_zone: Europe/London
+  colour: "#f59e0b"
+  max_stints_in_a_row: 2
 
 two:
-  name: MyString
+  name: Sam
   race: two
+  time_zone: America/New_York
+  colour: "#f59e0b"

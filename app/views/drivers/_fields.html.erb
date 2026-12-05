@@ -1,0 +1,9 @@
+<%= f.label :colour, "Colour", class: "sr-only" %>
+<%= f.color_field :colour, class: swatch %>
+<%= f.label :name, "Name", class: "sr-only" %>
+<%= f.text_field :name, required: true, placeholder: "Name", class: "#{field} w-44" %>
+<%= f.label :time_zone, "Time zone", class: "sr-only" %>
+<%= f.select :time_zone, zones, {}, class: "#{field} w-64" %>
+<%= f.label :max_stints_in_a_row, "Max Stints in a row", class: "sr-only" %>
+<%= f.number_field :max_stints_in_a_row, min: 1, step: 1, placeholder: "—", class: "#{field} w-16" %>
+<span class="font-body text-sm text-zinc-500">Stints in a row max</span>

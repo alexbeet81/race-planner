@@ -40,7 +40,22 @@ class RacePlan
     end
   end
 
+  # Actual Laps for finished Stints, expected laps for the rest.
+  def expected_total_laps = stints.sum { stint_laps(it) }
+
+  # iRacing's minimum laps per Driver: ¼ of the expected total laps ÷ the Drivers on at least one Stint.
+  def fair_share
+    Rational(expected_total_laps, 4 * driver_laps.size) if driver_laps.any?
+  end
+
+  # Each Driver on a Stint and their laps (actual + expected).
+  def driver_laps
+    @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
+  end
+
   private
+
+  def stint_laps(planned) = planned.actual_laps || planned.laps
 
   def schedule
     saved = race.stints.index_by(&:number)

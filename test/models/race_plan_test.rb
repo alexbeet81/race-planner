@@ -75,6 +75,12 @@ class RacePlanTest < ActiveSupport::TestCase
     assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
   end
 
+  test "the running ideal In-Lap counts recorded Actual Laps" do
+    two_hour_race
+    stint 1, actual_laps: 27
+    assert_equal [ 27, 56, 57 ], plan.stints.map(&:ideal_in_lap)
+  end
+
   test "a Pace Adjustment slows its Stint and every later one; tyres add their change time" do
     two_hour_race
     @race.update!(tyre_change_time_seconds: "20")

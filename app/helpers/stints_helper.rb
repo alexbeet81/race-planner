@@ -1,9 +1,16 @@
 module StintsHelper
-  # One moment on the three clocks: Real Time, Time of Day and, for a Stint with a Driver, their Local Time.
-  def stint_clocks(plan, at, driver)
+  # One moment on the race's two clocks: Real Time and Time of Day.
+  def stint_clocks(plan, at)
     real = tag.time(at.strftime("%H:%M"), datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))
-    clocks = [ real, "ToD #{plan.time_of_day(at).strftime("%H:%M")}" ]
-    clocks << "#{driver.name} #{at.in_time_zone(driver.time_zone).strftime("%H:%M %Z")}" if driver
-    safe_join(clocks, " · ")
+    safe_join([ real, "Time of Day #{plan.time_of_day(at).strftime("%H:%M")}" ], " · ")
+  end
+
+  # A Stint's start and Planned End in every Driver's Local Time, one line per time zone.
+  def local_times(plan, planned)
+    lines = plan.race.drivers.sort_by(&:name).group_by(&:time_zone).map do |zone, drivers|
+      from, to = [ planned.start_at, planned.planned_end_at ].map { it.in_time_zone(zone) }
+      tag.p("#{drivers.map(&:name).join(", ")} #{from.strftime("%H:%M")}–#{to.strftime("%H:%M %Z")}")
+    end
+    safe_join(lines)
   end
 end

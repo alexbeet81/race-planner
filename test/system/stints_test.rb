@@ -19,13 +19,16 @@ class StintsTest < ApplicationSystemTestCase
 
     within "#stint_1" do
       assert_text "Alex"
-      assert_text "08:00" # Real Time and Time of Day
-      assert_text "09:00 BST" # Alex's Local Time
+      assert_text "08:00 · Time of Day 08:00"
+      assert_text "Alex 09:00–09:59 BST" # Alex's Local Time
       assert_text "08:59" # 29 × 120.707 + 74 s
       assert_text "29 laps"
       assert_text "In-Lap 29"
     end
-    within("#stint_2") { assert_text "In-Lap 58" }
+    within "#stint_2" do # unassigned, still in every Driver's Local Time
+      assert_text "In-Lap 58"
+      assert_text "Alex 09:59–"
+    end
     assert_selector "[id^='stint_']", minimum: 20
   end
 

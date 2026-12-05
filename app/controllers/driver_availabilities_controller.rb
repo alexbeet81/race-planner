@@ -5,17 +5,17 @@ class DriverAvailabilitiesController < ApplicationController
 
   def index
     @drivers = @race.drivers.order(:name)
-    @slot_map = @race.driver_availabilities.index_by { [ it.driver_id, it.window_start_at.to_i ] }
+    @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
     finish = RacePlan.for(@race).finish_at
-    first = @race.green_flag_at.to_i - @race.green_flag_at.to_i % RacePlan::SLOT
-    @slots = (first...finish.to_i).step(RacePlan::SLOT).map { Time.zone.at(it) }
+    first = DriverAvailability.slot_start(@race.green_flag_at)
+    @slots = (first.to_i...finish.to_i).step(DriverAvailability::SLOT).map { Time.zone.at(it) }
   end
 
   # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).
   def toggle_slot
     driver     = @race.drivers.find(params[:driver_id])
     slot_start = Time.zone.parse(params[:slot_start])
-    slot_end   = slot_start + RacePlan::SLOT
+    slot_end   = slot_start + DriverAvailability::SLOT
 
     existing = DriverAvailability.find_by(
       driver: driver, race: @race,

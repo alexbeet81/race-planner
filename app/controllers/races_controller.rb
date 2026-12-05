@@ -50,12 +50,12 @@ class RacesController < ApplicationController
   end
 
   def copy
-    copy = @race.copy(name: params[:name], start_date: params[:start_date])
-    if copy.persisted?
-      remember_race(copy)
-      redirect_to race_stints_path(copy), notice: "Race copied.", status: :see_other
+    new_race = @race.copy(name: params[:name], start_date: params[:start_date])
+    if new_race.persisted?
+      remember_race(new_race)
+      redirect_to race_stints_path(new_race), notice: "Race copied.", status: :see_other
     else
-      redirect_to race_stints_path(@race), alert: "Couldn't copy: #{copy.errors.full_messages.to_sentence}", status: :see_other
+      redirect_to race_stints_path(@race), alert: "Couldn't copy: #{new_race.errors.full_messages.to_sentence}", status: :see_other
     end
   end
 

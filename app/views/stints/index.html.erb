@@ -10,7 +10,7 @@
     <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Stint Schedule</h2>
     <p class="font-body text-sm text-zinc-500 mb-6">
       Planned times are calculated from the settings and each Driver's Lap Times. Times read Real Time (UTC) ·
-      Time of Day · the Driver's Local Time. Record the Actual End (when the car rejoins) to move every later Stint.
+      Time of Day, then start to Planned End in each Driver's Local Time. Record the Actual End (when the car rejoins) to move every later Stint.
     </p>
 
     <% if @plan.stints.empty? %>
@@ -22,28 +22,29 @@
     <% else %>
       <%= render "summary", plan: @plan %>
       <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
-        <% @plan.stints.each do |row| %>
-          <% stint = row.stint %>
-          <div id="stint_<%= row.number %>" class="px-4 py-3 space-y-2">
+        <% @plan.stints.each do |planned| %>
+          <% stint = planned.stint %>
+          <div id="stint_<%= planned.number %>" class="px-4 py-3 space-y-2">
             <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-zinc-300">
               <span class="font-display font-bold text-white text-lg">
-                <% if row.driver %><span class="inline-block w-3 h-3 rounded-full mr-1" style="background-color: <%= row.driver.colour %>"></span><% end %>
-                #<%= row.number %> <%= row.driver&.name || "Unassigned" %>
+                <% if planned.driver %><span class="inline-block w-3 h-3 rounded-full mr-1" style="background-color: <%= planned.driver.colour %>"></span><% end %>
+                #<%= planned.number %> <%= planned.driver&.name || "Unassigned" %>
               </span>
-              <span>Start <%= stint_clocks(@plan, row.start_at, row.driver) %></span>
-              <span>Planned End <%= stint_clocks(@plan, row.planned_end_at, row.driver) %></span>
-              <span><%= row.laps %> laps of <%= format_lap_time(row.lap_time) %><%= " to the flag" if row.last %></span>
-              <span>In-Lap <%= row.ideal_in_lap %></span>
+              <span>Start <%= stint_clocks(@plan, planned.start_at) %></span>
+              <span>Planned End <%= stint_clocks(@plan, planned.planned_end_at) %></span>
+              <span><%= planned.laps %> laps of <%= format_lap_time(planned.lap_time) %><%= " to the flag" if planned.last %></span>
+              <span>In-Lap <%= planned.ideal_in_lap %></span>
             </div>
-            <% if row.last %>
+            <div class="text-xs text-zinc-500">Local Time <%= local_times(@plan, planned) %></div>
+            <% if planned.last %>
               <p class="text-sm text-amber-300">Fuel to the flag:
                 <%= safe_join(@plan.last_stint_fuel.map { "#{ReferenceLap.fuel_mode_label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }, " · ") %></p>
             <% end %>
-            <% @plan.warnings(row).each do |warning| %>
+            <% @plan.warnings(planned).each do |warning| %>
               <p class="font-body text-sm text-amber-400" role="status">⚠ <%= warning %></p>
             <% end %>
 
-            <%= form_with model: stint, url: race_stint_path(@race, row.number), method: :patch, namespace: "stint_#{row.number}",
+            <%= form_with model: stint, url: race_stint_path(@race, planned.number), method: :patch, namespace: "stint_#{planned.number}",
                   class: "flex flex-wrap items-end gap-3" do |f| %>
               <div><%= f.label :driver_id, "Driver", class: "block #{label}" %>
                 <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, class: field %></div>
@@ -53,12 +54,12 @@
               <div><%= f.label :pace_adjustment, "Pace Adjustment (s/lap)", class: "block #{label}" %>
                 <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: "#{field} w-24" %></div>
               <div><%= f.label :actual_end_time, "Actual End", class: "block #{label}" %>
-                <%= f.date_field :actual_end_date, value: stint.actual_end_date || row.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
+                <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
                 <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: "#{field} w-20" %></div>
               <div><%= f.label :actual_laps, "Actual Laps", class: "block #{label}" %>
-                <%= f.number_field :actual_laps, min: 0, placeholder: row.laps, class: "#{field} w-20" %></div>
+                <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, class: "#{field} w-20" %></div>
               <div><%= f.label :actual_in_lap, "Actual In-Lap", class: "block #{label}" %>
-                <%= f.number_field :actual_in_lap, min: 0, placeholder: row.ideal_in_lap, class: "#{field} w-20" %></div>
+                <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: "#{field} w-20" %></div>
               <%= f.submit "Save", class: "font-body text-sm font-medium px-3 py-1.5 rounded text-amber-400 border border-amber-400/40 hover:border-amber-400/70 cursor-pointer" %>
             <% end %>
           </div>

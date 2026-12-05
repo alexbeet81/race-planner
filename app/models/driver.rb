@@ -58,6 +58,7 @@ class Driver < ApplicationRecord
   # a blank cell removes its Reference Lap, a missing one is left alone. Returns error messages; nothing is saved if there are any.
   def enter_reference_laps(cells)
     errors = []
+    on_a_stint = RacePlan.for(race).stints.any? { it.driver == self } # before the change, which can empty the plan
     transaction do
       cells.each do |period, typed|
         ReferenceLap.fuel_modes.each_key do |mode|
@@ -71,12 +72,15 @@ class Driver < ApplicationRecord
           end
         end
       end
-      errors << "#{name} is on a Stint, so needs at least one standard Reference Lap" if stints.exists? && !reference_laps.standard.exists?
+      errors << "#{name} is on a Stint, so needs at least one standard Reference Lap" if on_a_stint && !standard_reference_lap?
       raise ActiveRecord::Rollback if errors.any?
     end
     reference_laps.reset
     errors
   end
+
+  # Needed before driving a Stint.
+  def standard_reference_lap? = reference_laps.standard.exists?
 
   private
 

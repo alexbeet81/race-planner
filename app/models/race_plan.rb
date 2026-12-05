@@ -11,7 +11,6 @@ class RacePlan
   end
 
   LastStintFuel = Data.define(:fuel_mode, :litres, :with_margin)
-  SLOT = 30.minutes.to_i # Availability slot, in seconds
 
   attr_reader :race, :stints
 
@@ -42,11 +41,11 @@ class RacePlan
   end
 
   # Clashes for one planned Stint. They warn, never block.
-  def warnings(row)
-    driver = row.driver or return []
+  def warnings(planned)
+    driver = planned.driver or return []
     warnings = []
-    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, row.start_at, row.actual_end_at || row.planned_end_at)
-    in_a_row = stints.first(row.number).reverse.take_while { it.driver == driver }.size
+    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, planned.start_at, planned.actual_end_at || planned.planned_end_at)
+    in_a_row = stints.first(planned.number).reverse.take_while { it.driver == driver }.size
     if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
       warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
     end
@@ -68,13 +67,13 @@ class RacePlan
 
   private
 
-  # Availability is in 30-minute Real Time slots; every slot the Stint touches must be open (a missing entry isn't).
+  # Every Availability slot the Stint touches must be open (a missing entry isn't).
   def open_throughout?(driver, from, to)
-    @open_slots ||= race.driver_availabilities.select(&:open?).map { [ it.driver_id, it.window_start_at.to_i ] }.to_set
-    slot = from.to_i - from.to_i % SLOT
-    while slot < to.to_r
-      return false unless @open_slots.include?([ driver.id, slot ])
-      slot += SLOT
+    @availability ||= DriverAvailability.by_slot(race.driver_availabilities)
+    slot = DriverAvailability.slot_start(from)
+    while slot < to
+      return false unless @availability[[ driver.id, slot.to_i ]]&.open?
+      slot += DriverAvailability::SLOT
     end
     true
   end
@@ -104,7 +103,7 @@ class RacePlan
       else
         planned_end = start + laps * lap + race.pit_stop_time + ((stint.change_tyres && race.tyre_change_time) || 0)
       end
-      in_lap += laps
+      in_lap += stint.actual_laps || laps
 
       planned << PlannedStint.new(stint:, driver:, start_at: start, laps:, lap_time: lap, planned_end_at: planned_end, ideal_in_lap: in_lap, last:)
       in_lap = stint.actual_in_lap || in_lap

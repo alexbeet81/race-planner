@@ -51,15 +51,7 @@
 .devcontainer/config/claude/ide/
 .devcontainer/config/claude/mcp-needs-auth-cache.json
 .devcontainer/config/claude/paste-cache/
-.devcontainer/config/claude/plugins/.last_inuse_sweep
-.devcontainer/config/claude/plugins/.trash/
-.devcontainer/config/claude/plugins/cache/
-.devcontainer/config/claude/plugins/installed_plugins.json
-.devcontainer/config/claude/plugins/known_marketplaces.json
-.devcontainer/config/claude/plugins/marketplaces/
-.devcontainer/config/claude/plugins/plugin-catalog-cache.json
-.devcontainer/config/claude/plugins/plugin-directory-cache-v2.json
-.devcontainer/config/claude/plugins/synced/
+.devcontainer/config/claude/plugins/
 .devcontainer/config/claude/policy-limits.json
 .devcontainer/config/claude/policy-limits.json.signature.json
 .devcontainer/config/claude/policy-limits.json.stamp.json

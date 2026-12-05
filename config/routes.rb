@@ -1,8 +1,9 @@
 Rails.application.routes.draw do
+  # Everything under a race is reached only through its Race Link token (ADR 0001): no shallow routes.
   resources :races do
-    resources :stints, shallow: true
-    resources :drivers, shallow: true
-    resources :driver_availabilities, path: "availability", shallow: true do
+    resources :stints
+    resources :drivers
+    resources :driver_availabilities, path: "availability" do
       collection do
         post :toggle_slot
       end

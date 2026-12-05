@@ -1,5 +1,5 @@
 class StintsController < ApplicationController
-  before_action :set_race,  only: %i[index new create]
+  before_action :set_race
   before_action :set_stint, only: %i[show edit update destroy]
 
   def index
@@ -15,7 +15,6 @@ class StintsController < ApplicationController
   end
 
   def edit
-    @race = @stint.race
     @drivers = @race.drivers.order(:name)
   end
 
@@ -25,7 +24,7 @@ class StintsController < ApplicationController
     respond_to do |format|
       if @stint.save
         format.html { redirect_to race_stints_path(@race), notice: "Stint was successfully created." }
-        format.json { render :show, status: :created, location: @stint }
+        format.json { render :show, status: :created, location: [ @race, @stint ] }
       else
         @drivers = @race.drivers.order(:name)
         format.html { render :new, status: :unprocessable_entity }
@@ -35,12 +34,10 @@ class StintsController < ApplicationController
   end
 
   def update
-    @race = @stint.race
-
     respond_to do |format|
       if @stint.update(stint_params)
         format.html { redirect_to race_stints_path(@race), notice: "Stint was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @stint }
+        format.json { render :show, status: :ok, location: [ @race, @stint ] }
       else
         @drivers = @race.drivers.order(:name)
         format.html { render :edit, status: :unprocessable_entity }
@@ -50,7 +47,6 @@ class StintsController < ApplicationController
   end
 
   def destroy
-    @race = @stint.race
     @stint.destroy!
 
     respond_to do |format|
@@ -62,11 +58,11 @@ class StintsController < ApplicationController
   private
 
   def set_race
-    @race = Race.find(params[:race_id])
+    @race = Race.find_by!(token: params[:race_id])
   end
 
   def set_stint
-    @stint = Stint.find(params[:id])
+    @stint = @race.stints.find(params[:id])
   end
 
   def stint_params

@@ -41,24 +41,24 @@ class DriverAvailabilitiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should show driver_availability" do
-    get driver_availability_url(@driver_availability)
+    get race_driver_availability_url(@race, @driver_availability)
     assert_response :success
   end
 
   test "should get edit" do
-    get edit_driver_availability_url(@driver_availability)
+    get edit_race_driver_availability_url(@race, @driver_availability)
     assert_response :success
   end
 
   test "should update driver_availability" do
-    patch driver_availability_url(@driver_availability), params: { driver_availability: { status: "blocked" } }
+    patch race_driver_availability_url(@race, @driver_availability), params: { driver_availability: { status: "blocked" } }
     assert_redirected_to race_driver_availabilities_url(@race)
     assert @driver_availability.reload.blocked?
   end
 
   test "should destroy driver_availability" do
     assert_difference("DriverAvailability.count", -1) do
-      delete driver_availability_url(@driver_availability)
+      delete race_driver_availability_url(@race, @driver_availability)
     end
 
     assert_redirected_to race_driver_availabilities_url(@race)

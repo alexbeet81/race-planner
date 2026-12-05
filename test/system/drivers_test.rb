@@ -18,7 +18,7 @@ class DriversTest < ApplicationSystemTestCase
   end
 
   test "editing a driver" do
-    visit edit_driver_url(@driver)
+    visit edit_race_driver_url(@race, @driver)
 
     fill_in "Name", with: "Renamed Driver"
     click_on "Update Driver"
@@ -28,7 +28,7 @@ class DriversTest < ApplicationSystemTestCase
   end
 
   test "removing a driver" do
-    visit driver_url(@driver)
+    visit race_driver_url(@race, @driver)
     accept_confirm { click_on "Destroy this driver" }
 
     assert_text "Driver was successfully removed"

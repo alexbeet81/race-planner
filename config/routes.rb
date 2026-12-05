@@ -4,6 +4,7 @@ Rails.application.routes.draw do
     delete :forget, on: :member
     resources :stints
     resources :drivers
+    resources :time_of_day_periods, path: "periods", only: %i[create update destroy]
     resources :driver_availabilities, path: "availability" do
       collection do
         post :toggle_slot

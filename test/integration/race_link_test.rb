@@ -8,7 +8,7 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
   end
 
   test "new races get a long random token used in their URLs" do
-    post races_url, params: { race: { name: "Le Mans" } }
+    post races_url, params: { race: race_settings }
     race = Race.last
 
     assert_operator race.token.length, :>=, 24

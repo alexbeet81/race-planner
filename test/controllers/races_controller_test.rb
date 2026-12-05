@@ -17,7 +17,7 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
 
   test "should create race" do
     assert_difference("Race.count") do
-      post races_url, params: { race: { name: "Le Mans" } }
+      post races_url, params: { race: race_settings }
     end
 
     assert_redirected_to race_stints_url(Race.last)
@@ -35,7 +35,7 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
 
   test "should update race" do
     patch race_url(@race), params: { race: { name: "Spa 24h" } }
-    assert_redirected_to race_stints_url(@race)
+    assert_redirected_to edit_race_url(@race)
     assert_equal "Spa 24h", @race.reload.name
   end
 

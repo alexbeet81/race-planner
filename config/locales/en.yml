@@ -29,3 +29,15 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      race:
+        race_duration: "Duration"
+        green_flag_at: "Green Flag"
+        green_flag_time_of_day: "Time of Day at Green Flag"
+        fuel_tank: "Tank size"
+        fuel_save_fuel_per_lap: "Fuel-save fuel per lap"
+        fuel_save_factor: "Fuel-save factor"
+        tyre_change_time: "Tyre change time"
+      time_of_day_period:
+        start_time_of_day: "Start"

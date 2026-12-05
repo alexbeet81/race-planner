@@ -1,4 +1,3 @@
-<turbo-frame id="race_core">
 <%# ── CORE HEADER ─────────────────────────────────────────────────── %>
 <div class="bg-zinc-900 border-b border-zinc-800">
   <div class="max-w-6xl mx-auto px-6 pt-6 pb-8">
@@ -6,14 +5,12 @@
     <%# Back + actions %>
     <div class="flex items-center justify-between mb-6">
       <%= link_to races_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" do %>
-        ← All Races
+        ← Home
       <% end %>
       <div class="flex items-center gap-2">
-        <%= link_to "Edit", edit_race_path(race), data: { turbo_frame: "race_core" },
-              class: "font-body text-sm font-medium text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-3 py-1.5 rounded transition-colors" %>
         <details class="relative">
           <summary class="list-none font-body text-sm font-medium text-red-600 hover:text-red-400 border border-red-900/60 hover:border-red-700 px-3 py-1.5 rounded transition-colors cursor-pointer">Delete</summary>
-          <%= form_with url: race_path(race), method: :delete, data: { turbo_frame: "_top" },
+          <%= form_with url: race_path(race), method: :delete,
                 class: "absolute right-0 mt-2 w-80 z-50 bg-zinc-950 border border-red-900/60 rounded-lg p-4 space-y-3" do |f| %>
             <%= f.label :confirm_name, class: "block font-body text-sm text-zinc-300" do %>
               This deletes the race for everyone with the link. Type <strong class="text-white"><%= race.display_name %></strong> to confirm.
@@ -40,44 +37,29 @@
 
     <%# Race name %>
     <h1 class="font-display font-black text-white uppercase leading-none tracking-tight text-5xl lg:text-7xl mb-8">
-      <%= race.name.presence || "Untitled Race" %>
+      <%= race.display_name %>
     </h1>
 
     <%# Stats strip %>
+    <% stats = {
+      "Duration" => format_interval(race.race_duration),
+      "Session Start" => race.session_start&.strftime("%-d %b %H:%M") || "—",
+      "Green Flag" => race.green_flag_at&.strftime("%H:%M") || "—",
+      "Time of Day at Green Flag" => race.green_flag_time_of_day&.strftime("%H:%M") || "—",
+      "Tank" => race.fuel_tank ? "#{race.fuel_tank.to_s("F")} L" : "—",
+      "Pit Stop" => race.pit_stop_time ? "#{race.pit_stop_time.to_f.round(1).to_s.delete_suffix(".0")} s" : "—"
+    } %>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Duration</p>
-        <p class="font-display text-xl font-bold text-white"><%= format_interval(race.race_duration) %></p>
-      </div>
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Session Start</p>
-        <p class="font-display text-xl font-bold text-white"><%= race.session_start&.strftime("%-d %b %H:%M") || "—" %></p>
-      </div>
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Green Flag</p>
-        <p class="font-display text-xl font-bold text-white">
-          <% if race.session_start && race.green_flag_offset %>
-            <%= (race.session_start + race.green_flag_offset).strftime("%H:%M") %>
-          <% else %>—<% end %>
-        </p>
-      </div>
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">In-Game Start</p>
-        <p class="font-display text-xl font-bold text-white"><%= race.ingame_start&.strftime("%H:%M") || "—" %></p>
-      </div>
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Fuel Tank</p>
-        <p class="font-display text-xl font-bold text-white"><%= race.fuel_tank ? "#{race.fuel_tank}L" : "—" %></p>
-      </div>
-      <div class="bg-zinc-950 rounded-lg px-4 py-3">
-        <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Avg Lap</p>
-        <p class="font-display text-xl font-bold text-white"><%= format_interval(race.average_lap_time) %></p>
-      </div>
+      <% stats.each do |label, value| %>
+        <div class="bg-zinc-950 rounded-lg px-4 py-3">
+          <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1"><%= label %></p>
+          <p class="font-display text-xl font-bold text-white"><%= value %></p>
+        </div>
+      <% end %>
     </div>
 
   </div>
 </div>
-</turbo-frame>
 
 <%# ── TAB BAR ──────────────────────────────────────────────────────── %>
 <div class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-40">
@@ -85,7 +67,8 @@
     <% [
       [ "stints",       "Stints",       race_stints_path(race),                race.stints.size ],
       [ "drivers",      "Drivers",      race_drivers_path(race),               race.drivers.size ],
-      [ "availability", "Availability", race_driver_availabilities_path(race), nil ]
+      [ "availability", "Availability", race_driver_availabilities_path(race), nil ],
+      [ "settings",     "Settings",     edit_race_path(race),                  nil ]
     ].each do |key, label, path, count| %>
       <%= link_to path,
             class: "font-display font-bold uppercase tracking-wide text-sm border-b-2 px-6 py-4 transition-colors #{ key == active_tab ? 'border-amber-400 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300' }" do %>

@@ -1,7 +1,84 @@
 require "test_helper"
 
 class RaceTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  def build_race(**overrides) = Race.new(race_settings(**overrides))
+
+  test "new races get the workbook's Time-of-Day Periods (one Night across midnight) and fuel-save factor" do
+    race = build_race
+    race.save!
+
+    periods = race.time_of_day_periods.reload.map { [ it.name, it.start_time_of_day.strftime("%H:%M"), it.factor.to_f ] }
+    assert_equal [ [ "Morning", "04:00", 1.0 ], [ "Afternoon", "11:00", 1.01 ], [ "Evening", "18:00", 0.99 ], [ "Night", "21:00", 0.99 ] ], periods
+    assert_equal 1.006, race.reload.fuel_save_factor.to_f
+    assert_equal "0.6", race.fuel_save_percent_slower
+  end
+
+  test "durations are typed in parts: hours and minutes, or minutes and seconds" do
+    race = build_race(race_duration_hours: "2", race_duration_minutes: "40",
+                      pit_stop_time_minutes: "2", pit_stop_time_seconds: "5.5",
+                      tyre_change_time_minutes: "", tyre_change_time_seconds: "25")
+    race.save!
+    race = Race.find(race.id)
+
+    assert_equal 160.minutes.to_i, race.race_duration.to_i
+    assert_equal 125.5, race.pit_stop_time.to_f
+    assert_equal 25, race.tyre_change_time.to_i
+    assert_equal [ 2, 40, 2, 5.5 ], [ race.race_duration_hours, race.race_duration_minutes, race.pit_stop_time_minutes, race.pit_stop_time_seconds ]
+  end
+
+  test "a bare number of hours is a whole race length, not seconds" do
+    race = build_race(race_duration_hours: "24", race_duration_minutes: "")
+    assert_equal 24.hours.to_i, race.race_duration.to_i
+  end
+
+  test "real times are typed as a date plus 24-hour time, and stored in UTC" do
+    race = build_race(green_flag_date: "2026-09-19", green_flag_time: "8:05")
+    race.save!
+
+    utc = Race.connection.select_value("SELECT green_flag_at FROM races WHERE id = #{race.id}")
+    assert_equal "2026-09-19 08:05:00", utc.to_s.first(19)
+    assert_equal [ "2026-09-19", "08:05" ], [ Race.find(race.id).green_flag_date, Race.find(race.id).green_flag_time ]
+  end
+
+  test "times not typed as HH:MM are refused" do
+    race = build_race(green_flag_time: "8pm", green_flag_time_of_day: "25:00")
+    assert_not race.valid?
+    assert_includes race.errors[:green_flag_at], "time must be typed as HH:MM, e.g. 08:00"
+    assert_includes race.errors[:green_flag_time_of_day], "must be typed as HH:MM, e.g. 08:00"
+  end
+
+  test "missing settings are rejected" do
+    race = Race.new
+    assert_not race.valid?
+    %i[session_start green_flag_at race_duration green_flag_time_of_day fuel_tank fuel_per_lap pit_stop_time].each do |attribute|
+      assert_includes race.errors[attribute], "can't be blank"
+    end
+  end
+
+  test "impossible settings are rejected" do
+    {
+      { fuel_tank: "0" } => [ :fuel_tank, "must be greater than 0" ],
+      { green_flag_time: "06:59" } => [ :green_flag_at, "can't be before Session Start" ],
+      { fuel_per_lap: "120" } => [ :fuel_per_lap, "can't be more than the tank" ],
+      { fuel_save_fuel_per_lap: "120" } => [ :fuel_save_fuel_per_lap, "can't be more than the tank" ],
+      { race_duration_hours: "0", race_duration_minutes: "0" } => [ :race_duration, "must be longer than zero" ],
+      { pit_stop_time_minutes: "0", pit_stop_time_seconds: "0" } => [ :pit_stop_time, "must be longer than zero" ],
+      { fuel_save_percent_slower: "-100" } => [ :fuel_save_factor, "must be greater than 0" ]
+    }.each do |settings, (attribute, message)|
+      race = build_race(**settings)
+      assert_not race.valid?, "#{settings} should be invalid"
+      assert_includes race.errors[attribute], message
+    end
+  end
+
+  test "the fuel-save factor is edited as a percentage" do
+    race = build_race(fuel_save_percent_slower: "1.5")
+    assert_equal BigDecimal("1.015"), race.fuel_save_factor
+  end
+
+  test "name is optional" do
+    race = build_race(name: "")
+    assert race.valid?
+    assert_equal "Untitled Race", race.display_name
+  end
 end

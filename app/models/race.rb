@@ -40,6 +40,10 @@ class Race < ApplicationRecord
 
   def display_name = name.presence || "Untitled Race"
 
+  # Its pages subscribe with `turbo_stream_from race.token` (races/_header): only the Race Link names the stream.
+  # The page that made the change ignores its own refresh (Turbo's request id).
+  def refresh_open_pages = Turbo::StreamsChannel.broadcast_refresh_to(token)
+
   # Deleting removes the Race for the whole team, so it needs the name typed out.
   def deletion_confirmed_by?(typed) = typed.to_s.strip.casecmp?(display_name.strip)
 

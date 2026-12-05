@@ -1,0 +1,85 @@
+# Race Planner
+
+Planning and running a sim-racing team's endurance race: who drives when, and how the plan holds up once the race is underway.
+
+## Language
+
+**Race**:
+One endurance event that a team plans together, stored on the server and reached through its **Race Link**.
+_Avoid_: Race plan, event, session
+
+**Race Link**:
+The unguessable URL of a **Race**. Anyone who has it can view and edit that **Race**.
+_Avoid_: Share link, invite, password
+
+**Remembered Races**:
+The **Races** a particular browser has created or opened, kept so its user can find them again without the **Race Link**.
+_Avoid_: My races, saved races, history
+
+**Driver**:
+A person on the team who may drive in a **Race**.
+_Avoid_: Racer, member
+
+## Schedule
+
+**Stint**:
+One tank of fuel: the stretch of a **Race** between two pit stops, driven by one **Driver**. A driver's turn in the car is one or more consecutive **Stints**.
+_Avoid_: Fuel stint, double stint (as a separate thing), shift
+
+**Planned End**:
+When a **Stint** is expected to finish, worked out from its start, its expected laps and pit time. Never typed in.
+_Avoid_: Estimated end, ETA
+
+**Actual End**:
+When a **Stint** really finished (the moment the car rejoins the track after the stop), recorded by the team during the **Race**. Each **Stint** starts at the previous one's **Actual End** if recorded, otherwise its **Planned End**.
+_Avoid_: Real end, finish time
+
+**Fuel Mode**:
+How hard a **Stint** is driven for fuel: standard or fuel-save. Fuel-save uses less fuel per lap but laps more slowly.
+_Avoid_: Stint type, lap type, strategy
+
+**In-Lap**:
+The race lap on which a **Stint** ends with the car entering the pits, planned (ideal) or recorded (actual).
+_Avoid_: Pit lap, box lap
+
+**Fair Share**:
+The minimum laps each **Driver** must complete: a quarter of the race laps divided by the number of **Drivers** who drive at least one **Stint**.
+_Avoid_: Minimum drive time, quota
+
+## Availability
+
+**Availability**:
+Whether a **Driver** can drive during a 30-minute slot of the **Race**: open, tentative, blocked, or unassigned (not answered yet).
+_Avoid_: Schedule, rota
+
+## Time
+
+**Real Time**:
+Wall-clock time of the **Race**, independent of any **Driver's** location.
+_Avoid_: GMT, server time
+
+**Time of Day**:
+The in-sim clock time, which differs from **Real Time** by a fixed offset set when the **Race** is configured.
+_Avoid_: ToD, in-game time, sim time
+
+**Local Time**:
+**Real Time** shown in a **Driver's** own time zone.
+_Avoid_: Driver time
+
+## Pace
+
+**Time-of-Day Period**:
+A named stretch of **Time of Day** (e.g. night, morning) with a factor saying how much faster or slower laps run in it than in other periods.
+_Avoid_: ToD factor, track factor, time slot
+
+**Reference Lap**:
+A lap time a **Driver** has entered for a **Time-of-Day Period** and **Fuel Mode**. A **Driver** may have at most one per period and **Fuel Mode**, and needs at least one standard one before driving a **Stint**.
+_Avoid_: Benchmark, base lap, PB
+
+**Lap Time**:
+How long a **Driver** is expected to take for one lap in a given **Time-of-Day Period** and **Fuel Mode**: their **Reference Lap** for that period and **Fuel Mode** if they have one, otherwise estimated from their nearest **Reference Lap** in the same **Fuel Mode** (the earlier one when two are equally near). A **Driver** with no fuel-save **Reference Laps** has fuel-save **Lap Times** estimated from their standard ones.
+_Avoid_: Pace, driver factor, laptime
+
+**Pace Adjustment**:
+Extra time added to every lap from a given **Stint** onwards, for things like damage or tyre wear that slow the car for the rest of the **Race**.
+_Avoid_: Pace modifier, penalty, offset

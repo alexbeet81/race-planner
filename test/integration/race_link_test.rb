@@ -33,8 +33,6 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     patch race_driver_url(@other, drivers(:one)), params: { driver: { name: "Hijack" } }
     assert_response :not_found
-    get edit_race_driver_availability_url(@other, driver_availabilities(:one))
-    assert_response :not_found
   end
 
   test "child records have no URL outside a race" do
@@ -47,8 +45,8 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
       patch race_stint_url(@other, 9), params: { stint: { driver_id: drivers(:one).id } }
     end
     assert_no_difference "DriverAvailability.count" do
-      post race_driver_availabilities_url(@other), params: { driver_availability: {
-        driver_id: drivers(:one).id, window_start_at: "2026-04-10 20:00", window_end_at: "2026-04-10 20:30" } }
+      post toggle_slot_race_driver_availabilities_url(@other), params: { driver_id: drivers(:one).id, slot_start: "2026-09-19 08:00" }
     end
+    assert_response :not_found
   end
 end

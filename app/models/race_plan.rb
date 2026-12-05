@@ -10,6 +10,8 @@ class RacePlan
     delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint
   end
 
+  SLOT = 30.minutes.to_i # Availability slot, in seconds
+
   attr_reader :race, :stints
 
   def self.for(race) = new(race)
@@ -26,7 +28,30 @@ class RacePlan
   # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
   def time_of_day(at) = race.green_flag_time_of_day + (at - race.green_flag_at)
 
+  # Clashes for one planned Stint. They warn, never block.
+  def warnings(row)
+    driver = row.driver or return []
+    warnings = []
+    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, row.start_at, row.actual_end_at || row.planned_end_at)
+    in_a_row = stints.first(row.number).reverse.take_while { it.driver == driver }.size
+    if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
+      warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
+    end
+    warnings
+  end
+
   private
+
+  # Availability is in 30-minute Real Time slots; every slot the Stint touches must be open (a missing entry isn't).
+  def open_throughout?(driver, from, to)
+    @open_slots ||= race.driver_availabilities.select(&:open?).map { [ it.driver_id, it.window_start_at.to_i ] }.to_set
+    slot = from.to_i - from.to_i % SLOT
+    while slot < to.to_r
+      return false unless @open_slots.include?([ driver.id, slot ])
+      slot += SLOT
+    end
+    true
+  end
 
   def schedule
     saved = race.stints.index_by(&:number)

@@ -34,6 +34,9 @@
               <span><%= row.laps %> laps of <%= format_lap_time(row.lap_time) %><%= " to the flag" if row.last %></span>
               <span>In-Lap <%= row.ideal_in_lap %></span>
             </div>
+            <% @plan.warnings(row).each do |warning| %>
+              <p class="font-body text-sm text-amber-400" role="status">⚠ <%= warning %></p>
+            <% end %>
 
             <%= form_with model: stint, url: race_stint_path(@race, row.number), method: :patch, namespace: "stint_#{row.number}",
                   class: "flex flex-wrap items-end gap-3" do |f| %>

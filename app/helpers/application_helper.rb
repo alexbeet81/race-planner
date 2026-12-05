@@ -8,6 +8,12 @@ module ApplicationHelper
     s > 0 ? format("%d:%02d:%02d", h, m, s) : format("%d:%02d", h, m)
   end
 
+  # Seconds as m:ss.sss, keeping at least one decimal: 118.8 → "1:58.8", 120 → "2:00.0".
+  def format_lap_time(seconds)
+    minutes, rest = seconds.to_d.round(3).divmod(60)
+    format("%d:%06.3f", minutes, rest).sub(/0{1,2}\z/, "")
+  end
+
   # A typed 24-hour "HH:MM" box: browsers' time pickers are slow and may show AM/PM.
   def hh_mm_field(form, attribute, value:, **options)
     form.text_field attribute, value: value.respond_to?(:strftime) ? value.strftime("%H:%M") : value,

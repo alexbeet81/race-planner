@@ -6,6 +6,9 @@ class Driver < ApplicationRecord
 
   has_many :stints, dependent: :nullify
   has_many :driver_availabilities, dependent: :destroy
+  has_many :reference_laps, dependent: :destroy
+
+  LapTime = Data.define(:seconds, :estimated)
 
   before_validation :assign_colour, on: :create
 
@@ -22,6 +25,56 @@ class Driver < ApplicationRecord
   def self.next_colour_for(race)
     used = race.drivers.pluck(:colour)
     PALETTE.find { !used.include?(it) } || PALETTE[used.size % PALETTE.size]
+  end
+
+  # The Lap Time for one Time-of-Day Period and Fuel Mode, or nil when there's nothing to estimate from:
+  # 1. the Reference Lap for that cell;
+  # 2. else the nearest Reference Lap in the same Fuel Mode (periods wrap round midnight; on a tie the one
+  #    before), scaled by the two periods' factors;
+  # 3. else, for fuel-save, the standard Lap Time × the Race's fuel-save factor.
+  def lap_time(period, fuel_mode)
+    fuel_mode = fuel_mode.to_s
+    laps = reference_laps.select { it.fuel_mode == fuel_mode }
+    entered = laps.find { it.time_of_day_period_id == period.id }
+    return LapTime.new(entered.lap_time, false) if entered
+
+    if laps.empty?
+      standard = lap_time(period, :standard) if fuel_mode == "fuel_save"
+      return standard && LapTime.new((standard.seconds * race.fuel_save_factor).round(3), true)
+    end
+
+    periods = race.time_of_day_periods.to_a
+    target = periods.index { it.id == period.id }
+    nearest = laps.min_by do |lap|
+      before = (target - periods.index { it.id == lap.time_of_day_period_id }) % periods.size
+      after = periods.size - before
+      before <= after ? [ before, 0 ] : [ after, 1 ]
+    end
+    source = periods.find { it.id == nearest.time_of_day_period_id }
+    LapTime.new((nearest.lap_time * period.factor / source.factor).round(3), true)
+  end
+
+  # Saves a whole Lap Time grid at once. cells: { period => { "standard" => "1:58.8", "fuel_save" => "" } };
+  # a blank cell removes its Reference Lap, a missing one is left alone. Returns error messages; nothing is saved if there are any.
+  def enter_reference_laps(cells)
+    errors = []
+    transaction do
+      cells.each do |period, typed|
+        ReferenceLap.fuel_modes.each_key do |mode|
+          next unless typed.key?(mode)
+          lap = reference_laps.find_or_initialize_by(time_of_day_period: period, fuel_mode: mode)
+          if typed[mode].blank?
+            lap.destroy! if lap.persisted?
+          else
+            lap.lap_time = typed[mode].to_s
+            errors += lap.errors.full_messages.map { "#{period.name} #{ReferenceLap.fuel_mode_label(mode)}: #{it}" } unless lap.save
+          end
+        end
+      end
+      raise ActiveRecord::Rollback if errors.any?
+    end
+    reference_laps.reset
+    errors
   end
 
   private

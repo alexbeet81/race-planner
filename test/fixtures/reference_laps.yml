@@ -1,0 +1,5 @@
+night:
+  driver: one
+  time_of_day_period: night
+  fuel_mode: standard
+  lap_time: 119.5

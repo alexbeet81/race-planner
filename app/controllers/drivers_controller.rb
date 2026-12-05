@@ -1,9 +1,12 @@
 class DriversController < ApplicationController
   before_action :set_race
-  before_action :set_driver, only: %i[update destroy]
+  before_action :set_driver, only: %i[show update destroy]
 
   def index
     @drivers = @race.drivers.order(:name)
+  end
+
+  def show
   end
 
   def create

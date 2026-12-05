@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_171204) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_172714) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_171204) do
     t.index ["token"], name: "index_races_on_token", unique: true
   end
 
+  create_table "reference_laps", force: :cascade do |t|
+    t.bigint "driver_id", null: false
+    t.bigint "time_of_day_period_id", null: false
+    t.string "fuel_mode", null: false
+    t.decimal "lap_time", precision: 7, scale: 3, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id", "time_of_day_period_id", "fuel_mode"], name: "index_reference_laps_one_per_cell", unique: true
+    t.index ["driver_id"], name: "index_reference_laps_on_driver_id"
+    t.index ["time_of_day_period_id"], name: "index_reference_laps_on_time_of_day_period_id"
+  end
+
   create_table "stints", force: :cascade do |t|
     t.integer "number"
     t.bigint "driver_id"
@@ -87,6 +99,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_171204) do
   add_foreign_key "driver_availabilities", "drivers"
   add_foreign_key "driver_availabilities", "races"
   add_foreign_key "drivers", "races"
+  add_foreign_key "reference_laps", "drivers"
+  add_foreign_key "reference_laps", "time_of_day_periods"
   add_foreign_key "stints", "drivers"
   add_foreign_key "stints", "races"
   add_foreign_key "time_of_day_periods", "races"

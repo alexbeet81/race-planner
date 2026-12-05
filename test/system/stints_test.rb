@@ -18,7 +18,7 @@ class StintsTest < ApplicationSystemTestCase
   end
 
   test "editing a stint" do
-    visit edit_stint_url(@stint)
+    visit edit_race_stint_url(@race, @stint)
 
     fill_in "Actual laps", with: 42
     click_on "Update Stint"

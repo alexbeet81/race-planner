@@ -69,9 +69,9 @@
                 </td>
                 <td class="px-4 py-3">
                   <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <%= link_to "Edit", edit_stint_path(stint),
+                    <%= link_to "Edit", edit_race_stint_path(@race, stint),
                           class: "font-body text-xs text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-2 py-1 rounded transition-colors" %>
-                    <%= button_to "Delete", stint, method: :delete,
+                    <%= button_to "Delete", [ @race, stint ], method: :delete,
                           form_class: "inline-flex",
                           class: "font-body text-xs text-red-600 hover:text-red-400 border border-red-900/50 hover:border-red-700 px-2 py-1 rounded transition-colors cursor-pointer",
                           data: { turbo_confirm: "Delete stint ##{stint.number}?" } %>

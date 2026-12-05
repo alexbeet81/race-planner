@@ -2,7 +2,6 @@ class RacesController < ApplicationController
   before_action :set_race, only: %i[show edit update destroy]
 
   def index
-    @races = Race.order(created_at: :desc)
   end
 
   def show
@@ -54,7 +53,7 @@ class RacesController < ApplicationController
   private
 
   def set_race
-    @race = Race.find(params.expect(:id))
+    @race = Race.find_by!(token: params.expect(:id))
   end
 
   def race_params

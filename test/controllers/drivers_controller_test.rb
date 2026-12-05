@@ -25,17 +25,17 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should show driver" do
-    get driver_url(@driver)
+    get race_driver_url(@race, @driver)
     assert_response :success
   end
 
   test "should get edit" do
-    get edit_driver_url(@driver)
+    get edit_race_driver_url(@race, @driver)
     assert_response :success
   end
 
   test "should update driver" do
-    patch driver_url(@driver), params: { driver: { name: "Renamed" } }
+    patch race_driver_url(@race, @driver), params: { driver: { name: "Renamed" } }
     assert_redirected_to race_drivers_url(@race)
     assert_equal "Renamed", @driver.reload.name
   end
@@ -44,7 +44,7 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
     stint = stints(:one)
 
     assert_difference({ "Driver.count" => -1, "DriverAvailability.count" => -1, "Stint.count" => 0 }) do
-      delete driver_url(@driver)
+      delete race_driver_url(@race, @driver)
     end
 
     assert_redirected_to race_drivers_url(@race)

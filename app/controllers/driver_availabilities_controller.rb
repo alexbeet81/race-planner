@@ -1,5 +1,5 @@
 class DriverAvailabilitiesController < ApplicationController
-  before_action :set_race,                 only: %i[index new create toggle_slot]
+  before_action :set_race
   before_action :set_driver_availability,  only: %i[show edit update destroy]
 
   def index
@@ -29,7 +29,6 @@ class DriverAvailabilitiesController < ApplicationController
   end
 
   def edit
-    @race = @driver_availability.race
     @drivers = @race.drivers.order(:name)
   end
 
@@ -39,7 +38,7 @@ class DriverAvailabilitiesController < ApplicationController
     respond_to do |format|
       if @driver_availability.save
         format.html { redirect_to race_driver_availabilities_path(@race), notice: "Availability was successfully created." }
-        format.json { render :show, status: :created, location: @driver_availability }
+        format.json { render :show, status: :created, location: [ @race, @driver_availability ] }
       else
         @drivers = @race.drivers.order(:name)
         format.html { render :new, status: :unprocessable_entity }
@@ -49,12 +48,10 @@ class DriverAvailabilitiesController < ApplicationController
   end
 
   def update
-    @race = @driver_availability.race
-
     respond_to do |format|
       if @driver_availability.update(driver_availability_params)
         format.html { redirect_to race_driver_availabilities_path(@race), notice: "Availability was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @driver_availability }
+        format.json { render :show, status: :ok, location: [ @race, @driver_availability ] }
       else
         @drivers = @race.drivers.order(:name)
         format.html { render :edit, status: :unprocessable_entity }
@@ -64,7 +61,6 @@ class DriverAvailabilitiesController < ApplicationController
   end
 
   def destroy
-    @race = @driver_availability.race
     @driver_availability.destroy!
 
     respond_to do |format|
@@ -114,11 +110,11 @@ class DriverAvailabilitiesController < ApplicationController
   private
 
   def set_race
-    @race = Race.find(params[:race_id])
+    @race = Race.find_by!(token: params[:race_id])
   end
 
   def set_driver_availability
-    @driver_availability = DriverAvailability.find(params[:id])
+    @driver_availability = @race.driver_availabilities.find(params[:id])
   end
 
   def driver_availability_params

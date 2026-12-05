@@ -33,24 +33,24 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should show stint" do
-    get stint_url(@stint)
+    get race_stint_url(@race, @stint)
     assert_response :success
   end
 
   test "should get edit" do
-    get edit_stint_url(@stint)
+    get edit_race_stint_url(@race, @stint)
     assert_response :success
   end
 
   test "should update stint" do
-    patch stint_url(@stint), params: { stint: { actual_laps: 42 } }
+    patch race_stint_url(@race, @stint), params: { stint: { actual_laps: 42 } }
     assert_redirected_to race_stints_url(@race)
     assert_equal 42, @stint.reload.actual_laps
   end
 
   test "should destroy stint" do
     assert_difference("Stint.count", -1) do
-      delete stint_url(@stint)
+      delete race_stint_url(@race, @stint)
     end
 
     assert_redirected_to race_stints_url(@race)

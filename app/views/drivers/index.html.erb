@@ -23,6 +23,7 @@
               <%= render "fields", f:, field:, swatch:, zones: %>
               <%= f.submit "Save", class: "#{button} text-amber-400 border border-amber-400/40 hover:border-amber-400/70" %>
             <% end %>
+            <%= link_to "Lap times", race_driver_path(@race, driver), class: "#{button} text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500" %>
             <%= button_to "Remove", [ @race, driver ], method: :delete, class: "#{button} text-red-600 hover:text-red-400",
                   data: { turbo_confirm: "Remove #{driver.name}? Their Stints become unassigned and their availability is deleted." } %>
           </div>

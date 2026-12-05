@@ -47,4 +47,24 @@ class DriversTest < ApplicationSystemTestCase
     assert_text "Alex removed."
     assert_no_field "Name", with: "Alex"
   end
+
+  test "entering, changing and clearing a Reference Lap" do
+    visit race_drivers_url(@race)
+    within("#driver_#{@driver.id}") { click_on "Lap times" }
+
+    fill_in "Morning standard", with: "1:58.8"
+    click_on "Save lap times"
+    assert_text "Lap times saved."
+    assert_field "Morning standard", with: "1:58.8"
+
+    fill_in "Morning standard", with: "1:57"
+    click_on "Save lap times"
+    assert_field "Morning standard", with: "1:57.0"
+
+    fill_in "Morning standard", with: ""
+    click_on "Save lap times"
+    assert_text "Lap times saved."
+    # Back to the estimate from Night's 1:59.5: 119.5 × 1.00 / 0.99
+    assert_field "Morning standard", with: "", placeholder: "2:00.707"
+  end
 end

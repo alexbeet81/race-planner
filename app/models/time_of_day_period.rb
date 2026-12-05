@@ -3,6 +3,7 @@ class TimeOfDayPeriod < ApplicationRecord
   include FactorAsPercent
 
   belongs_to :race
+  has_many :reference_laps, dependent: :destroy
 
   typed_time_of_day :start_time_of_day
   factor_as_percent :factor, as: :percent_slower

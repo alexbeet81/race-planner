@@ -50,6 +50,14 @@ class RacesController < ApplicationController
   end
 
   def destroy
+    unless @race.deletion_confirmed_by?(params[:confirm_name])
+      message = "The name didn't match, so the race wasn't deleted."
+      return respond_to do |format|
+        format.html { redirect_to race_stints_path(@race), alert: message, status: :see_other }
+        format.json { render json: { confirm_name: [ message ] }, status: :unprocessable_entity }
+      end
+    end
+
     @race.destroy!
     forget_race(@race.token)
 

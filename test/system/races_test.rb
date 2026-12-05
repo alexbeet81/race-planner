@@ -27,10 +27,23 @@ class RacesTest < ApplicationSystemTestCase
     assert_selector "h1", text: "SPA 24H"
   end
 
-  test "deleting a race" do
+  test "deleting a race needs its name typed" do
     visit race_stints_url(@race)
-    accept_confirm { click_on "Delete", match: :first }
+    find("summary", text: "Delete").click
+    fill_in "confirm_name", with: "Britcar 24h"
+    click_on "Delete race"
 
     assert_current_path races_path
+    assert_nil Race.find_by(id: @race.id)
+  end
+
+  test "a wrong name refuses the delete" do
+    visit race_stints_url(@race)
+    find("summary", text: "Delete").click
+    fill_in "confirm_name", with: "Spa 24h"
+    click_on "Delete race"
+
+    assert_text "The name didn't match, so the race wasn't deleted."
+    assert Race.exists?(@race.id)
   end
 end

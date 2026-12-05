@@ -26,7 +26,7 @@ class RememberedRacesTest < ActionDispatch::IntegrationTest
   end
 
   test "creating or opening a race adds it, most recent first" do
-    post races_url, params: { race: { name: "Le Mans" } }
+    post races_url, params: { race: race_settings }
     get race_stints_url(@race)
     get race_drivers_url(@other)
 

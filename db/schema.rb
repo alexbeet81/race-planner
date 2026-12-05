@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_141311) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_153817) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,13 +38,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_141311) do
     t.string "name"
     t.interval "race_duration"
     t.datetime "session_start"
-    t.datetime "ingame_start"
-    t.interval "green_flag_offset"
     t.decimal "fuel_tank"
-    t.interval "average_lap_time"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "token", null: false
+    t.datetime "green_flag_at"
+    t.time "green_flag_time_of_day"
+    t.decimal "fuel_per_lap"
+    t.decimal "fuel_save_fuel_per_lap"
+    t.decimal "fuel_save_factor", default: "1.006", null: false
+    t.interval "pit_stop_time"
+    t.interval "tyre_change_time"
     t.index ["token"], name: "index_races_on_token", unique: true
   end
 
@@ -66,9 +70,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_141311) do
     t.index ["race_id"], name: "index_stints_on_race_id"
   end
 
+  create_table "time_of_day_periods", force: :cascade do |t|
+    t.bigint "race_id", null: false
+    t.string "name", null: false
+    t.time "start_time_of_day", null: false
+    t.decimal "factor", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["race_id", "start_time_of_day"], name: "index_time_of_day_periods_on_race_id_and_start_time_of_day", unique: true
+    t.index ["race_id"], name: "index_time_of_day_periods_on_race_id"
+  end
+
   add_foreign_key "driver_availabilities", "drivers"
   add_foreign_key "driver_availabilities", "races"
   add_foreign_key "drivers", "races"
   add_foreign_key "stints", "drivers"
   add_foreign_key "stints", "races"
+  add_foreign_key "time_of_day_periods", "races"
 end

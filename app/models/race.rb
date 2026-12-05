@@ -1,9 +1,39 @@
 class Race < ApplicationRecord
+  include TypedTimeParts
+  include FactorAsPercent
+
+  # The workbook's periods: [name, start Time of Day, factor]. Its separate 00:00 Night isn't needed:
+  # the last period runs on past midnight until the first one starts.
+  DEFAULT_PERIODS = [
+    [ "Morning", "04:00", 1.00 ],
+    [ "Afternoon", "11:00", 1.01 ],
+    [ "Evening", "18:00", 0.99 ],
+    [ "Night", "21:00", 0.99 ]
+  ].freeze
+
   has_secure_token :token
 
   has_many :drivers, dependent: :destroy
   has_many :stints, dependent: :destroy
   has_many :driver_availabilities, dependent: :destroy
+  has_many :time_of_day_periods, -> { order(:start_time_of_day) }, dependent: :destroy
+
+  duration_parts :race_duration, :hours, :minutes
+  duration_parts :pit_stop_time, :minutes, :seconds
+  duration_parts :tyre_change_time, :minutes, :seconds
+  datetime_parts :session_start
+  datetime_parts :green_flag_at, as: :green_flag
+  typed_time_of_day :green_flag_time_of_day
+  factor_as_percent :fuel_save_factor, as: :fuel_save_percent_slower
+
+  validates :session_start, :green_flag_at, :race_duration, :green_flag_time_of_day,
+            :fuel_tank, :fuel_per_lap, :pit_stop_time, presence: true
+  validates :fuel_tank, :fuel_per_lap, numericality: { greater_than: 0 }, allow_nil: true
+  validates :fuel_save_fuel_per_lap, numericality: { greater_than: 0 }, allow_nil: true
+  validates :fuel_save_factor, numericality: { greater_than: 0 }
+  validate :sensible_settings
+
+  before_validation :add_default_periods, on: :create
 
   # The Race Link: URLs carry the token, never the integer id (ADR 0001).
   def to_param = token
@@ -12,4 +42,24 @@ class Race < ApplicationRecord
 
   # Deleting removes the Race for the whole team, so it needs the name typed out.
   def deletion_confirmed_by?(typed) = typed.to_s.strip.casecmp?(display_name.strip)
+
+  private
+
+  def add_default_periods
+    return if time_of_day_periods.any?
+
+    DEFAULT_PERIODS.each do |name, start, factor|
+      time_of_day_periods.build(name:, start_time_of_day: start, factor:)
+    end
+  end
+
+  def sensible_settings
+    errors.add(:green_flag_at, "can't be before Session Start") if green_flag_at && session_start && green_flag_at < session_start
+    errors.add(:race_duration, "must be longer than zero") if race_duration && race_duration <= 0
+    errors.add(:pit_stop_time, "must be longer than zero") if pit_stop_time && pit_stop_time <= 0
+    errors.add(:tyre_change_time, "can't be negative") if tyre_change_time&.negative?
+    { fuel_per_lap:, fuel_save_fuel_per_lap: }.each do |attribute, value|
+      errors.add(attribute, "can't be more than the tank") if value && fuel_tank && value > fuel_tank
+    end
+  end
 end

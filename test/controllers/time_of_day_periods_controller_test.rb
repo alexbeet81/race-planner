@@ -1,0 +1,57 @@
+require "test_helper"
+
+class TimeOfDayPeriodsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @race = races(:one)
+  end
+
+  test "settings page lists the race's periods" do
+    get edit_race_url(@race)
+    assert_response :success
+    assert_select "#time_of_day_periods input[value=Night]"
+    assert_select "#time_of_day_periods input[value=Morning]"
+  end
+
+  test "adds a period" do
+    assert_difference "@race.time_of_day_periods.count" do
+      post race_time_of_day_periods_url(@race), params: { time_of_day_period: { name: "Dawn", start_time_of_day: "06:00", percent_slower: "2" } }
+    end
+    assert_redirected_to edit_race_url(@race)
+  end
+
+  test "an invalid period is refused with a message" do
+    assert_no_difference "TimeOfDayPeriod.count" do
+      post race_time_of_day_periods_url(@race), params: { time_of_day_period: { name: "Twin", start_time_of_day: "04:00", percent_slower: "-100" } }
+    end
+    assert_redirected_to edit_race_url(@race)
+    assert_match "Start already starts another period", flash[:alert]
+    assert_match "Factor must be greater than 0", flash[:alert]
+  end
+
+  test "edits a period" do
+    patch race_time_of_day_period_url(@race, time_of_day_periods(:morning)),
+          params: { time_of_day_period: { name: "Dawn", start_time_of_day: "05:30", percent_slower: "0.5" } }
+
+    period = time_of_day_periods(:morning).reload
+    assert_equal [ "Dawn", "05:30", 1.005 ], [ period.name, period.start_time_of_day.strftime("%H:%M"), period.factor.to_f ]
+  end
+
+  test "a start not typed as HH:MM is refused" do
+    post race_time_of_day_periods_url(@race), params: { time_of_day_period: { name: "Dusk", start_time_of_day: "7pm", percent_slower: "0" } }
+    assert_match "Start must be typed as HH:MM", flash[:alert]
+  end
+
+  test "removes a period, but never the last one" do
+    delete race_time_of_day_period_url(@race, time_of_day_periods(:morning))
+    assert_equal 1, @race.time_of_day_periods.count
+
+    delete race_time_of_day_period_url(@race, time_of_day_periods(:night))
+    assert_equal 1, @race.time_of_day_periods.count
+    assert_equal "A race needs at least one Time-of-Day Period.", flash[:alert]
+  end
+
+  test "a period is reached only through its own race's token" do
+    patch race_time_of_day_period_url(races(:two), time_of_day_periods(:morning)), params: { time_of_day_period: { name: "Hijack" } }
+    assert_response :not_found
+  end
+end

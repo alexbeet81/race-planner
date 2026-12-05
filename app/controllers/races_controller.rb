@@ -34,7 +34,7 @@ class RacesController < ApplicationController
   def update
     respond_to do |format|
       if @race.update(race_params)
-        format.html { redirect_to race_stints_path(@race), notice: "Race was successfully updated.", status: :see_other }
+        format.html { redirect_to edit_race_path(@race), notice: "Settings saved.", status: :see_other }
         format.json { render :show, status: :ok, location: @race }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -74,6 +74,9 @@ class RacesController < ApplicationController
   end
 
   def race_params
-    params.expect(race: [ :name, :race_duration, :session_start, :ingame_start, :green_flag_offset, :fuel_tank, :average_lap_time ])
+    params.expect(race: [ :name, :session_start_date, :session_start_time, :green_flag_date, :green_flag_time,
+                          :race_duration_hours, :race_duration_minutes, :green_flag_time_of_day,
+                          :fuel_tank, :fuel_per_lap, :fuel_save_fuel_per_lap, :fuel_save_percent_slower,
+                          :pit_stop_time_minutes, :pit_stop_time_seconds, :tyre_change_time_minutes, :tyre_change_time_seconds ])
   end
 end

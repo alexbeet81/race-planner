@@ -1,84 +1,57 @@
-<% content_for :title, @race.new_record? ? "New Race" : "Edit Race" %>
+<% content_for :title, "Settings – #{@race.display_name}" %>
 
-<div class="w-full bg-zinc-950 min-h-screen">
-  <div class="max-w-6xl mx-auto px-6 pt-6 pb-8">
+<div class="w-full bg-zinc-950 min-h-screen font-body">
+  <%= render "races/header", race: @race, active_tab: "settings" %>
 
-    <turbo-frame id="race_core">
-      <%= form_with model: @race do |f| %>
+  <div class="max-w-6xl mx-auto px-6 py-8 space-y-12">
+    <section>
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-6">Race settings</h2>
+      <%= render "races/settings_form", race: @race %>
+    </section>
 
-        <%# Errors %>
-        <% if @race.errors.any? %>
-          <div class="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg font-body text-sm">
-            <% @race.errors.full_messages.each do |msg| %>
-              <p><%= msg %></p>
+    <section id="time_of_day_periods">
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Time-of-Day Periods</h2>
+      <p class="font-body text-sm text-zinc-500 mb-6">
+        How much slower (or, below zero, faster) laps run at each time of day. Each period lasts until the next one starts;
+        the last carries on past midnight.
+      </p>
+    
+      <% field = "bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
+      <% button = "font-body text-sm font-medium px-3 py-1.5 rounded transition-colors cursor-pointer" %>
+      <% periods = @race.time_of_day_periods.to_a %>
+    
+      <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
+        <% periods.each_with_index do |period, i| %>
+          <% ends = periods[(i + 1) % periods.size].start_time_of_day %>
+          <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id period %>">
+            <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3" do |f| %>
+              <%= f.label :name, "Name", class: "sr-only" %>
+              <%= f.text_field :name, required: true, class: "#{field} w-36" %>
+              <%= f.label :start_time_of_day, "Start", class: "sr-only" %>
+              <%= hh_mm_field f, :start_time_of_day, value: period.start_time_of_day, required: true, class: "#{field} w-20" %>
+              <span class="font-body text-sm text-zinc-500 w-20">→ <%= ends.strftime("%H:%M") %></span>
+              <%= f.label :percent_slower, "% slower", class: "sr-only" %>
+              <%= f.number_field :percent_slower, step: "any", required: true, class: "#{field} w-20" %>
+              <span class="font-body text-sm text-zinc-500">% slower</span>
+              <%= f.submit "Save", class: "#{button} text-amber-400 border border-amber-400/40 hover:border-amber-400/70" %>
             <% end %>
+            <%= button_to "Remove", [ @race, period ], method: :delete, class: "#{button} text-red-600 hover:text-red-400" %>
           </div>
         <% end %>
-
-        <%# Race name input — styled like the h1 %>
-        <div class="flex items-center gap-4 mb-8">
-          <%= f.text_field :name,
-                placeholder: "Untitled Race",
-                class: "flex-1 bg-transparent border-b-2 border-zinc-700 focus:border-amber-400 focus:outline-none text-white font-display font-black uppercase leading-none tracking-tight text-5xl lg:text-7xl placeholder-zinc-700 pb-1 transition-colors" %>
-        </div>
-
-        <%# Stats grid — inputs styled to match display tiles %>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :race_duration, "Duration", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.text_field :race_duration,
-                  placeholder: "6:00:00",
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-xl font-bold w-full placeholder-zinc-600 transition-colors" %>
-          </div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :session_start, "Session Start", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.datetime_local_field :session_start,
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-base font-bold w-full transition-colors [color-scheme:dark]" %>
-          </div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :green_flag_offset, "Flag Offset", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.text_field :green_flag_offset,
-                  placeholder: "0:15:00",
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-xl font-bold w-full placeholder-zinc-600 transition-colors" %>
-          </div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :ingame_start, "In-Game Start", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.datetime_local_field :ingame_start,
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-base font-bold w-full transition-colors [color-scheme:dark]" %>
-          </div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :fuel_tank, "Fuel Tank (L)", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.number_field :fuel_tank,
-                  step: "0.01",
-                  placeholder: "0",
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-xl font-bold w-full placeholder-zinc-600 transition-colors" %>
-          </div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3">
-            <%= f.label :average_lap_time, "Avg Lap", class: "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
-            <%= f.text_field :average_lap_time,
-                  placeholder: "1:45",
-                  class: "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-xl font-bold w-full placeholder-zinc-600 transition-colors" %>
-          </div>
-
-        </div>
-
-        <%# Actions %>
-        <div class="flex items-center gap-3">
-          <%= f.submit "Save",
-                class: "font-body text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 px-5 py-2 rounded transition-colors cursor-pointer" %>
-          <%= link_to "Cancel", @race.new_record? ? races_path : race_stints_path(@race),
-                class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors",
-                data: { turbo_frame: (@race.new_record? ? "_top" : "race_core") } %>
-        </div>
-
-      <% end %>
-    </turbo-frame>
-
+    
+        <%= form_with model: [ @race, TimeOfDayPeriod.new ], id: "new_time_of_day_period", namespace: "new_period",
+              class: "flex flex-wrap items-center gap-3 px-4 py-3 bg-zinc-900/50" do |f| %>
+          <%= f.label :name, "Name", class: "sr-only" %>
+          <%= f.text_field :name, required: true, placeholder: "Name", class: "#{field} w-36" %>
+          <%= f.label :start_time_of_day, "Start", class: "sr-only" %>
+          <%= hh_mm_field f, :start_time_of_day, value: nil, required: true, class: "#{field} w-20" %>
+          <span class="w-20"></span>
+          <%= f.label :percent_slower, "% slower", class: "sr-only" %>
+          <%= f.number_field :percent_slower, step: "any", value: 0, required: true, class: "#{field} w-20" %>
+          <span class="font-body text-sm text-zinc-500">% slower</span>
+          <%= f.submit "Add period", class: "#{button} bg-amber-400 hover:bg-amber-300 text-zinc-950" %>
+        <% end %>
+      </div>
+    </section>
   </div>
 </div>

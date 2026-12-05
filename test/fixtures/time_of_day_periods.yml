@@ -1,0 +1,11 @@
+night:
+  race: one
+  name: Night
+  start_time_of_day: "21:00"
+  factor: 0.99
+
+morning:
+  race: one
+  name: Morning
+  start_time_of_day: "04:00"
+  factor: 1.00

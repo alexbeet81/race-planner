@@ -1,0 +1,109 @@
+<%# Race settings, shared by the new-race page and the Settings tab. %>
+<% label_class = "font-body text-xs text-zinc-500 uppercase tracking-wider mb-1 block" %>
+<% input_class = "bg-transparent border-b border-zinc-700 focus:border-amber-400/80 focus:outline-none text-white font-display text-lg font-bold placeholder-zinc-600 transition-colors [color-scheme:dark]" %>
+<% unit_class = "font-body text-xs text-zinc-500" %>
+<% tile_class = "bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3" %>
+<% hint_class = "font-body text-xs text-zinc-600 mt-1" %>
+
+<%= form_with model: race, id: "race_settings" do |f| %>
+  <% if race.errors.any? %>
+    <div class="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg font-body text-sm">
+      <% race.errors.full_messages.each do |msg| %>
+        <p><%= msg %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="mb-8">
+    <%= f.label :name, "Race name", class: label_class %>
+    <%= f.text_field :name, placeholder: "Untitled Race",
+          class: "w-full bg-transparent border-b-2 border-zinc-700 focus:border-amber-400 focus:outline-none text-white font-display font-black uppercase leading-none tracking-tight text-4xl lg:text-5xl placeholder-zinc-700 pb-1 transition-colors" %>
+  </div>
+
+  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3">Timing</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+    <% { session_start: [ "Session Start", "When the race session opens" ],
+         green_flag: [ "Green Flag", "When racing starts" ] }.each do |prefix, (title, hint)| %>
+      <fieldset class="<%= tile_class %>">
+        <legend class="sr-only float-left"><%= title %></legend>
+        <p class="<%= label_class %>" aria-hidden="true"><%= title %> (UTC)</p>
+        <div class="flex gap-3">
+          <%= f.label :"#{prefix}_date", "#{title} date", class: "sr-only" %>
+          <%= f.date_field :"#{prefix}_date", class: "#{input_class} flex-1 min-w-0" %>
+          <%= f.label :"#{prefix}_time", "#{title} time", class: "sr-only" %>
+          <%= hh_mm_field f, :"#{prefix}_time", value: race.public_send(:"#{prefix}_time"), class: "#{input_class} w-16" %>
+        </div>
+        <p class="<%= hint_class %>"><%= hint %></p>
+      </fieldset>
+    <% end %>
+
+    <fieldset class="<%= tile_class %>">
+      <legend class="<%= label_class %> float-left w-full">Duration</legend>
+      <div class="flex items-baseline gap-2 clear-both">
+        <%= f.label :race_duration_hours, "Duration hours", class: "sr-only" %>
+        <%= f.number_field :race_duration_hours, min: 0, step: 1, placeholder: "24", class: "#{input_class} w-14" %>
+        <span class="<%= unit_class %>">h</span>
+        <%= f.label :race_duration_minutes, "Duration minutes", class: "sr-only" %>
+        <%= f.number_field :race_duration_minutes, min: 0, max: 59, step: 1, placeholder: "0", class: "#{input_class} w-12" %>
+        <span class="<%= unit_class %>">min</span>
+      </div>
+    </fieldset>
+
+    <div class="<%= tile_class %>">
+      <%= f.label :green_flag_time_of_day, "Time of Day at Green Flag", class: label_class %>
+      <%= hh_mm_field f, :green_flag_time_of_day, value: race.green_flag_time_of_day, class: "#{input_class} w-full" %>
+      <p class="<%= hint_class %>">In-sim clock; iRacing shows it when the race session starts</p>
+    </div>
+  </div>
+
+  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3">Fuel &amp; pits</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+    <div class="<%= tile_class %>">
+      <%= f.label :fuel_tank, "Tank size (L)", class: label_class %>
+      <%= f.number_field :fuel_tank, step: "any", min: 0, placeholder: "108.9", class: "#{input_class} w-full" %>
+    </div>
+    <div class="<%= tile_class %>">
+      <%= f.label :fuel_per_lap, "Fuel per lap, standard (L)", class: label_class %>
+      <%= f.number_field :fuel_per_lap, step: "any", min: 0, placeholder: "3.71", class: "#{input_class} w-full" %>
+    </div>
+    <div class="<%= tile_class %>">
+      <%= f.label :fuel_save_fuel_per_lap, "Fuel per lap, fuel-save (L)", class: label_class %>
+      <%= f.number_field :fuel_save_fuel_per_lap, step: "any", min: 0, placeholder: "3.61", class: "#{input_class} w-full" %>
+      <p class="<%= hint_class %>">Optional</p>
+    </div>
+    <% { pit_stop_time: [ "Pit stop time", "1", "14", nil ],
+         tyre_change_time: [ "Tyre change time", "0", "0", "Extra time when a Stint changes tyres. Optional" ] }.each do |attribute, (title, min_hint, sec_hint, hint)| %>
+      <fieldset class="<%= tile_class %>">
+        <legend class="<%= label_class %> float-left w-full"><%= title %></legend>
+        <div class="flex items-baseline gap-2 clear-both">
+          <%= f.label :"#{attribute}_minutes", "#{title} minutes", class: "sr-only" %>
+          <%= f.number_field :"#{attribute}_minutes", min: 0, step: 1, placeholder: min_hint, class: "#{input_class} w-12" %>
+          <span class="<%= unit_class %>">min</span>
+          <%= f.label :"#{attribute}_seconds", "#{title} seconds", class: "sr-only" %>
+          <%= f.number_field :"#{attribute}_seconds", min: 0, max: 59.999, step: "any", placeholder: sec_hint, class: "#{input_class} w-16" %>
+          <span class="<%= unit_class %>">s</span>
+        </div>
+        <% if hint %><p class="<%= hint_class %>"><%= hint %></p><% end %>
+      </fieldset>
+    <% end %>
+  </div>
+
+  <details class="mb-8 group">
+    <summary class="font-body text-sm text-zinc-500 hover:text-zinc-300 cursor-pointer">Advanced</summary>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+      <div class="<%= tile_class %>">
+        <%= f.label :fuel_save_percent_slower, "Fuel-save laps are slower by (%)", class: label_class %>
+        <%= f.number_field :fuel_save_percent_slower, step: "any", class: "#{input_class} w-full" %>
+        <p class="<%= hint_class %>">Used for Drivers who haven't entered a fuel-save lap time. Leave it unless your team has measured its own.</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit race.new_record? ? "Create race" : "Save settings",
+          class: "font-body text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 px-5 py-2 rounded transition-colors cursor-pointer" %>
+    <% if race.new_record? %>
+      <%= link_to "Cancel", root_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" %>
+    <% end %>
+  </div>
+<% end %>

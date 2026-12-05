@@ -1,0 +1,8 @@
+# No accounts: the Race Link is the access
+
+Anyone arriving from a forum post must be able to create and plan a race straight away, so there is no signup. A Race is stored on the server and identified by an unguessable token in its URL (the Race Link). Holding the link grants full edit access. The browser keeps a list of Remembered Races so a lost link doesn't mean a lost race. Accounts may be added later as an optional way to keep races permanently, attached to the same Races rather than replacing the link.
+
+## Consequences
+
+- Races must never be listed or found by sequential ID: no global index, no integer IDs in URLs.
+- Anyone a link is forwarded to can edit or delete the race. That's accepted in exchange for zero friction.

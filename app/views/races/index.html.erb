@@ -48,6 +48,25 @@
     </div>
   </section>
 
+  <%# ── YOUR RACES (Remembered Races) ──────────────────────────────── %>
+  <% if (races = remembered_races).any? %>
+    <section id="your-races" class="bg-zinc-950 border-b border-zinc-800 py-16">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="font-display font-black text-white uppercase leading-none text-4xl mb-6">Your races</h2>
+        <ul class="divide-y divide-zinc-800 border border-zinc-800 rounded-xl">
+          <% races.each do |race| %>
+            <li class="flex items-center justify-between gap-4 px-5 py-4">
+              <%= link_to race.name, race_stints_path(race), class: "font-display text-xl font-black text-white uppercase hover:text-amber-400" %>
+              <%= button_to "Forget", forget_race_path(race), method: :delete,
+                    title: "Remove from this browser only. The Race Link still works.",
+                    class: "font-body text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer" %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  <% end %>
+
   <%# ── STATS BAR ─────────────────────────────────────────────────────── %>
   <section class="bg-zinc-900 border-y border-zinc-800">
     <div class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">

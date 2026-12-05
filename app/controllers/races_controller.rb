@@ -1,5 +1,6 @@
 class RacesController < ApplicationController
   before_action :set_race, only: %i[show edit update destroy]
+  before_action -> { remember_race(@race) }, only: %i[show edit update]
 
   def index
   end
@@ -20,6 +21,7 @@ class RacesController < ApplicationController
 
     respond_to do |format|
       if @race.save
+        remember_race(@race)
         format.html { redirect_to race_stints_path(@race), notice: "Race was successfully created." }
         format.json { render :show, status: :created, location: @race }
       else
@@ -41,8 +43,15 @@ class RacesController < ApplicationController
     end
   end
 
+  # Removes the Race from this browser's Remembered Races only; its Race Link still works.
+  def forget
+    forget_race(params[:id])
+    redirect_to root_path, status: :see_other
+  end
+
   def destroy
     @race.destroy!
+    forget_race(@race.token)
 
     respond_to do |format|
       format.html { redirect_to races_path, notice: "Race was successfully destroyed.", status: :see_other }

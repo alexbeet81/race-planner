@@ -111,6 +111,7 @@ class DriverAvailabilitiesController < ApplicationController
 
   def set_race
     @race = Race.find_by!(token: params[:race_id])
+    remember_race(@race)
   end
 
   def set_driver_availability

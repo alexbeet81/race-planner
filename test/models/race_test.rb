@@ -81,4 +81,44 @@ class RaceTest < ActiveSupport::TestCase
     assert race.valid?
     assert_equal "Untitled Race", race.display_name
   end
+
+  test "copying a Race keeps its setup and the team's Stint choices, moved to the new start date, without actuals or Availability" do
+    race = races(:one)
+    race.update!(tyre_change_time: 25.seconds, fuel_save_factor: 1.01)
+    race.stints.find_by!(number: 1).update!(fuel_mode: "fuel_save", change_tyres: true, pace_adjustment: 0.5,
+                                            actual_end_at: Time.utc(2026, 9, 19, 9), actual_laps: 29, actual_in_lap: 29)
+    race.stints.create!(number: 3, change_tyres: true)
+
+    copy = race.copy(name: "Britcar 24h (2027)", start_date: "2027-03-06")
+
+    assert copy.persisted?
+    assert_not_equal race.token, copy.token
+    assert_equal "Britcar 24h (2027)", copy.name
+    assert_equal Time.utc(2027, 3, 6, 7), copy.session_start
+    assert_equal Time.utc(2027, 3, 6, 8), copy.green_flag_at
+    assert_equal [ 24.hours.to_i, 74, 25, "08:00", 108.9, 3.71, 3.61, 1.01 ],
+                 [ copy.race_duration.to_i, copy.pit_stop_time.to_i, copy.tyre_change_time.to_i, copy.green_flag_time_of_day.strftime("%H:%M"),
+                   copy.fuel_tank.to_f, copy.fuel_per_lap.to_f, copy.fuel_save_fuel_per_lap.to_f, copy.fuel_save_factor.to_f ]
+    assert_equal [ [ "Morning", "04:00", 1.0 ], [ "Night", "21:00", 0.99 ] ],
+                 copy.time_of_day_periods.map { [ it.name, it.start_time_of_day.strftime("%H:%M"), it.factor.to_f ] }
+
+    driver = copy.drivers.sole
+    assert_equal [ "Alex", "Europe/London", "#f59e0b", 2 ], [ driver.name, driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
+    assert_equal [ [ "Night", "standard", 119.5 ] ], driver.reference_laps.map { [ it.time_of_day_period.name, it.fuel_mode, it.lap_time.to_f ] }
+    assert_equal copy, driver.reference_laps.sole.time_of_day_period.race
+
+    stints = copy.stints.order(:number).map { [ it.number, it.driver, it.fuel_mode, it.change_tyres, it.pace_adjustment&.to_f, it.actual_end_at, it.actual_laps, it.actual_in_lap ] }
+    assert_equal [ [ 1, driver, "fuel_save", true, 0.5, nil, nil, nil ], [ 3, nil, "standard", true, nil, nil, nil, nil ] ], stints
+    assert_empty copy.driver_availabilities
+
+    copy.drivers.sole.update!(name: "Changed")
+    copy.update!(fuel_tank: 100)
+    assert_equal [ "Alex", 108.9 ], [ race.drivers.sole.reload.name, race.reload.fuel_tank.to_f ]
+  end
+
+  test "a copy needs a start date" do
+    copy = races(:one).copy(name: "Next", start_date: "")
+    assert_not copy.persisted?
+    assert_includes copy.errors[:session_start], "can't be blank"
+  end
 end

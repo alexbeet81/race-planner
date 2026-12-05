@@ -43,6 +43,26 @@ class Race < ApplicationRecord
   # Deleting removes the Race for the whole team, so it needs the name typed out.
   def deletion_confirmed_by?(typed) = typed.to_s.strip.casecmp?(display_name.strip)
 
+  # A new Race for the next event: settings, periods, Drivers, Reference Laps and the team's Stint choices,
+  # moved to start on start_date. Actuals and Availability stay behind. Returns the copy, unsaved if invalid.
+  def copy(name:, start_date:)
+    days = (Date.iso8601(start_date.to_s) - session_start.to_date).days rescue nil
+    copy = dup.tap { it.assign_attributes(token: Race.generate_unique_secure_token, name:, session_start: days && session_start + days, green_flag_at: days && green_flag_at + days) }
+
+    transaction do
+      periods = time_of_day_periods.to_h { [ it.id, copy.time_of_day_periods.build(it.slice(:name, :start_time_of_day, :factor)) ] }
+      raise ActiveRecord::Rollback unless copy.save
+
+      copied_drivers = drivers.includes(:reference_laps).to_h do |driver|
+        copied = copy.drivers.create!(driver.slice(:name, :time_zone, :colour, :max_stints_in_a_row))
+        driver.reference_laps.each { copied.reference_laps.create!(it.slice(:fuel_mode, :lap_time).merge(time_of_day_period: periods[it.time_of_day_period_id])) }
+        [ driver.id, copied ]
+      end
+      stints.each { copy.stints.create!(it.slice(:number, :fuel_mode, :change_tyres, :pace_adjustment).merge(driver: copied_drivers[it.driver_id])) }
+    end
+    copy
+  end
+
   private
 
   def add_default_periods

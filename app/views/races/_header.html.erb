@@ -9,6 +9,18 @@
       <% end %>
       <div class="flex items-center gap-2">
         <details class="relative">
+          <summary class="list-none font-body text-sm font-medium text-amber-400 border border-amber-400/40 hover:border-amber-400/70 px-3 py-1.5 rounded transition-colors cursor-pointer">Copy</summary>
+          <%= form_with url: copy_race_path(race),
+                class: "absolute right-0 mt-2 w-80 z-50 bg-zinc-950 border border-zinc-700 rounded-lg p-4 space-y-3" do |f| %>
+            <p class="font-body text-sm text-zinc-300">A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied.</p>
+            <%= f.label :name, "New race name", class: "block font-body text-sm text-zinc-300" %>
+            <%= f.text_field :name, value: race.name, class: "w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 font-body text-sm text-white" %>
+            <%= f.label :start_date, "New start date", class: "block font-body text-sm text-zinc-300" %>
+            <%= f.date_field :start_date, required: true, class: "w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 font-body text-sm text-white" %>
+            <%= f.submit "Copy race", class: "w-full font-body text-sm font-medium bg-amber-400 hover:bg-amber-300 text-zinc-950 px-3 py-1.5 rounded cursor-pointer" %>
+          <% end %>
+        </details>
+        <details class="relative">
           <summary class="list-none font-body text-sm font-medium text-red-600 hover:text-red-400 border border-red-900/60 hover:border-red-700 px-3 py-1.5 rounded transition-colors cursor-pointer">Delete</summary>
           <%= form_with url: race_path(race), method: :delete,
                 class: "absolute right-0 mt-2 w-80 z-50 bg-zinc-950 border border-red-900/60 rounded-lg p-4 space-y-3" do |f| %>

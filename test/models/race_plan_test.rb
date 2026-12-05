@@ -105,6 +105,54 @@ class RacePlanTest < ActiveSupport::TestCase
                  plan.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
   end
 
+  def available(driver, status, *hh_mms)
+    hh_mms.each { @race.driver_availabilities.create!(driver:, status:, window_start_at: at(it), window_end_at: at(it) + 30.minutes) }
+  end
+
+  def warnings = plan.stints.map { plan.warnings(it) }
+
+  test "a Stint warns when its Driver isn't open for every slot it touches, including the slot it ends in" do
+    two_hour_race
+    a = @race.drivers.first
+    stint 1, driver: a
+    # Stint 1 runs 08:00 to 08:59:14, so it touches the 08:30 slot right up to its end
+    available a, :open, "08:00"
+    available a, :tentative, "08:30"
+    assert_equal [ "A isn't open for all of this Stint" ], warnings.first
+
+    @race.driver_availabilities.find_by!(window_start_at: at("08:30")).open!
+    assert_empty warnings.first
+    # Unassigned Stints and unanswered slots for nobody: no warning
+    assert_empty warnings.last
+  end
+
+  test "a Stint ending exactly on a slot boundary doesn't touch the next slot" do
+    two_hour_race
+    a = @race.drivers.first
+    stint 1, driver: a, actual_end_at: at("09:00:00")
+    available a, :open, "08:00", "08:30"
+    available a, :blocked, "09:00"
+    assert_empty warnings.first
+  end
+
+  test "a missing entry is not open" do
+    two_hour_race
+    stint 1, driver: @race.drivers.first
+    assert_equal [ "A isn't open for all of this Stint" ], warnings.first
+  end
+
+  test "a Stint warns when its Driver goes past their most Stints in a row" do
+    @race.update!(race_duration_hours: "5")
+    a = driver("A", "2:00.0")
+    b = driver("B", "2:00.0")
+    a.update!(max_stints_in_a_row: 2)
+    available a, :open, *%w[08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30]
+    available b, :open, *%w[08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30]
+    [ a, a, a, b, a ].each.with_index(1) { |d, n| stint n, driver: d }
+
+    assert_equal [ [], [], [ "A is on 3 Stints in a row (most 2)" ], [], [], [] ], warnings
+  end
+
   # Two-hour race, all Morning at 2:00.0: Stints of 29, 29 and 1 laps.
   test "expected total laps count Actual Laps for finished Stints and expected laps for the rest" do
     two_hour_race

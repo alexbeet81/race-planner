@@ -11,6 +11,7 @@ class RacePlan
   end
 
   LastStintFuel = Data.define(:fuel_mode, :litres, :with_margin)
+  SLOT = 30.minutes.to_i # Availability slot, in seconds
 
   attr_reader :race, :stints
 
@@ -40,6 +41,18 @@ class RacePlan
     end
   end
 
+  # Clashes for one planned Stint. They warn, never block.
+  def warnings(row)
+    driver = row.driver or return []
+    warnings = []
+    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, row.start_at, row.actual_end_at || row.planned_end_at)
+    in_a_row = stints.first(row.number).reverse.take_while { it.driver == driver }.size
+    if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
+      warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
+    end
+    warnings
+  end
+
   # Actual Laps for finished Stints, expected laps for the rest.
   def expected_total_laps = stints.sum { stint_laps(it) }
 
@@ -54,6 +67,17 @@ class RacePlan
   end
 
   private
+
+  # Availability is in 30-minute Real Time slots; every slot the Stint touches must be open (a missing entry isn't).
+  def open_throughout?(driver, from, to)
+    @open_slots ||= race.driver_availabilities.select(&:open?).map { [ it.driver_id, it.window_start_at.to_i ] }.to_set
+    slot = from.to_i - from.to_i % SLOT
+    while slot < to.to_r
+      return false unless @open_slots.include?([ driver.id, slot ])
+      slot += SLOT
+    end
+    true
+  end
 
   def stint_laps(planned) = planned.actual_laps || planned.laps
 

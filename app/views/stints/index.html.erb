@@ -39,6 +39,9 @@
               <p class="text-sm text-amber-300">Fuel to the flag:
                 <%= safe_join(@plan.last_stint_fuel.map { "#{ReferenceLap.fuel_mode_label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }, " · ") %></p>
             <% end %>
+            <% @plan.warnings(row).each do |warning| %>
+              <p class="font-body text-sm text-amber-400" role="status">⚠ <%= warning %></p>
+            <% end %>
 
             <%= form_with model: stint, url: race_stint_path(@race, row.number), method: :patch, namespace: "stint_#{row.number}",
                   class: "flex flex-wrap items-end gap-3" do |f| %>

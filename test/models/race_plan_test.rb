@@ -96,7 +96,46 @@ class RacePlanTest < ActiveSupport::TestCase
     assert_equal [ 120, BigDecimal("121.2") ], plan.stints.first(2).map(&:lap_time)
   end
 
+  test "fuel for the last Stint: its laps × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
+    two_hour_race
+    stint 1, actual_end_at: at("08:30:00")
+    # Last Stint starts 09:29:14 with 1846 s to the flag: 16 laps of 120 s, or 16 of 120.72 s fuel-save
+    assert_equal({ "standard" => [ BigDecimal("59.36"), BigDecimal("63.07") ],
+                   "fuel_save" => [ BigDecimal("57.76"), BigDecimal("61.37") ] },
+                 plan.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
+  end
+
+  # Two-hour race, all Morning at 2:00.0: Stints of 29, 29 and 1 laps.
+  test "expected total laps count Actual Laps for finished Stints and expected laps for the rest" do
+    two_hour_race
+    assert_equal 59, plan.expected_total_laps
+
+    stint 1, actual_laps: 27
+    assert_equal 57, plan.expected_total_laps
+  end
+
+  test "Fair Share is a quarter of the expected total laps over the Drivers on a Stint" do
+    a = two_hour_race
+    b = driver("B", "2:00.0")
+    driver("C", "2:00.0") # on no Stint: not in the divisor
+    stint 1, driver: a, actual_laps: 27
+    stint 2, driver: b
+    stint 3, driver: a
+
+    plan = self.plan
+    # 57 ÷ 4 ÷ 2 = 7.125
+    assert_equal Rational(57, 8), plan.fair_share
+    assert_equal({ a => 28, b => 29 }, plan.driver_laps)
+  end
+
+  test "with no Driver on a Stint there is no Fair Share" do
+    two_hour_race
+    assert_nil plan.fair_share
+    assert_empty plan.driver_laps
+  end
+
   test "with no Reference Laps there is no schedule" do
     assert_empty plan.stints
+    assert_empty plan.last_stint_fuel
   end
 end

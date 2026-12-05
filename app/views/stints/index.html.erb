@@ -20,6 +20,7 @@
         <%= link_to "Drivers", race_drivers_path(@race), class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 px-4 py-2 rounded" %>
       </div>
     <% else %>
+      <%= render "summary", plan: @plan %>
       <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @plan.stints.each do |row| %>
           <% stint = row.stint %>
@@ -34,6 +35,10 @@
               <span><%= row.laps %> laps of <%= format_lap_time(row.lap_time) %><%= " to the flag" if row.last %></span>
               <span>In-Lap <%= row.ideal_in_lap %></span>
             </div>
+            <% if row.last %>
+              <p class="text-sm text-amber-300">Fuel to the flag:
+                <%= safe_join(@plan.last_stint_fuel.map { "#{ReferenceLap.fuel_mode_label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }, " · ") %></p>
+            <% end %>
 
             <%= form_with model: stint, url: race_stint_path(@race, row.number), method: :patch, namespace: "stint_#{row.number}",
                   class: "flex flex-wrap items-end gap-3" do |f| %>

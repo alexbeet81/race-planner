@@ -10,6 +10,8 @@ class RacePlan
     delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint
   end
 
+  LastStintFuel = Data.define(:fuel_mode, :litres, :with_margin)
+
   attr_reader :race, :stints
 
   def self.for(race) = new(race)
@@ -26,7 +28,34 @@ class RacePlan
   # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
   def time_of_day(at) = race.green_flag_time_of_day + (at - race.green_flag_at)
 
+  # Fuel to put in for the last Stint in each Fuel Mode: its laps to the flag × fuel per lap, and with one lap more.
+  def last_stint_fuel
+    last = stints.last or return []
+    period = period_at(last.start_at)
+    pace = last.lap_time - lap_time(last.driver, period, last.fuel_mode)
+    Stint.fuel_modes.keys.map do |mode|
+      per_lap = fuel_per_lap(mode)
+      laps = ((finish_at - last.start_at) / (lap_time(last.driver, period, mode) + pace)).ceil
+      LastStintFuel.new(fuel_mode: mode, litres: (laps * per_lap).round(2), with_margin: ((laps + 1) * per_lap).round(2))
+    end
+  end
+
+  # Actual Laps for finished Stints, expected laps for the rest.
+  def expected_total_laps = stints.sum { stint_laps(it) }
+
+  # iRacing's minimum laps per Driver: ¼ of the expected total laps ÷ the Drivers on at least one Stint.
+  def fair_share
+    Rational(expected_total_laps, 4 * driver_laps.size) if driver_laps.any?
+  end
+
+  # Each Driver on a Stint and their laps (actual + expected).
+  def driver_laps
+    @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
+  end
+
   private
+
+  def stint_laps(planned) = planned.actual_laps || planned.laps
 
   def schedule
     saved = race.stints.index_by(&:number)

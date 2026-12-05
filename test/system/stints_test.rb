@@ -56,6 +56,15 @@ class StintsTest < ApplicationSystemTestCase
     within("#stint_2") { assert_text "Start 09:10" }
   end
 
+  test "the last Stint shows the fuel needed to reach the flag" do
+    visit race_stints_url(@race)
+
+    within(all("div[id^='stint_']").last) do
+      assert_text(/Fuel to the flag: standard [\d.]+ L \([\d.]+ L with a lap spare\) · fuel-save [\d.]+ L/)
+    end
+    assert_text "Fuel to the flag", count: 1
+  end
+
   test "a Driver can't be put on a Stint without a standard Reference Lap" do
     add_driver "Jo"
     visit race_stints_url(@race)
@@ -78,5 +87,26 @@ class StintsTest < ApplicationSystemTestCase
     assert_text "Alex is on a Stint, so needs at least one standard Reference Lap"
     visit race_driver_url(@race, @alex)
     assert_field "Night standard", with: "1:59.5"
+  end
+  test "the summary shows expected total laps and each Driver's laps against Fair Share" do
+    add_driver "Jo", "1:50.0" # on no Stint: not shown, not in the divisor
+    visit race_stints_url(@race)
+
+    total = find("#expected_total_laps").text.to_i
+    assert_operator total, :>, 29 * 4 # Alex alone is short of ¼ of the race
+    within("#fair_share") do
+      assert_text "Alex 29 laps"
+      assert_text "not met"
+      assert_no_text "Jo"
+    end
+
+    within "#stint_1" do
+      fill_in "Actual Laps", with: "20"
+      click_on "Save"
+    end
+
+    assert_text "Stint 1 saved."
+    assert_selector "#expected_total_laps", text: (total - 9).to_s
+    within("#fair_share") { assert_text "Alex 20 laps" }
   end
 end

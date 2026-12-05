@@ -41,3 +41,5 @@ en:
         tyre_change_time: "Tyre change time"
       time_of_day_period:
         start_time_of_day: "Start"
+      driver:
+        max_stints_in_a_row: "Max Stints in a row"

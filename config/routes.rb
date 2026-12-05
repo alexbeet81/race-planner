@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   resources :races do
     delete :forget, on: :member
     resources :stints
-    resources :drivers
+    resources :drivers, only: %i[index create update destroy]
     resources :time_of_day_periods, path: "periods", only: %i[create update destroy]
     resources :driver_availabilities, path: "availability" do
       collection do

@@ -31,7 +31,7 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
 
     get edit_race_stint_url(@other, stints(:one))
     assert_response :not_found
-    get edit_race_driver_url(@other, drivers(:one))
+    patch race_driver_url(@other, drivers(:one)), params: { driver: { name: "Hijack" } }
     assert_response :not_found
     get edit_race_driver_availability_url(@other, driver_availabilities(:one))
     assert_response :not_found

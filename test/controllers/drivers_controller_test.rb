@@ -6,41 +6,37 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
     @race = @driver.race
   end
 
-  test "should get index" do
+  test "the Drivers tab lists the race's Drivers and an add form" do
     get race_drivers_url(@race)
     assert_response :success
+    assert_select "#drivers input[value=Alex]"
+    assert_select "#new_driver input[type=color][value='#{Driver::PALETTE[1]}']"
   end
 
-  test "should get new" do
-    get new_race_driver_url(@race)
-    assert_response :success
-  end
-
-  test "should create driver" do
+  test "adds a Driver" do
     assert_difference("@race.drivers.count") do
-      post race_drivers_url(@race), params: { driver: { name: "New Driver" } }
+      post race_drivers_url(@race), params: { driver: { name: "Jo", time_zone: "Asia/Tokyo", colour: "#38bdf8", max_stints_in_a_row: "" } }
     end
-
     assert_redirected_to race_drivers_url(@race)
+    driver = @race.drivers.find_by!(name: "Jo")
+    assert_equal [ "Asia/Tokyo", "#38bdf8", nil ], [ driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
   end
 
-  test "should show driver" do
-    get race_driver_url(@race, @driver)
-    assert_response :success
+  test "an invalid Driver is refused with a message" do
+    assert_no_difference("Driver.count") do
+      post race_drivers_url(@race), params: { driver: { name: "", time_zone: "Nowhere" } }
+    end
+    assert_match "Name can't be blank", flash[:alert]
+    assert_match "Time zone isn't a known time zone", flash[:alert]
   end
 
-  test "should get edit" do
-    get edit_race_driver_url(@race, @driver)
-    assert_response :success
-  end
-
-  test "should update driver" do
-    patch race_driver_url(@race, @driver), params: { driver: { name: "Renamed" } }
+  test "edits a Driver" do
+    patch race_driver_url(@race, @driver), params: { driver: { name: "Renamed", colour: "#4ade80", max_stints_in_a_row: "3" } }
     assert_redirected_to race_drivers_url(@race)
-    assert_equal "Renamed", @driver.reload.name
+    assert_equal [ "Renamed", "#4ade80", 3 ], @driver.reload.values_at(:name, :colour, :max_stints_in_a_row)
   end
 
-  test "should destroy driver, its availability, and unassign its stints" do
+  test "removes a Driver, its availability, and unassigns its stints" do
     stint = stints(:one)
 
     assert_difference({ "Driver.count" => -1, "DriverAvailability.count" => -1, "Stint.count" => 0 }) do

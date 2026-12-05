@@ -1,57 +1,34 @@
 class DriversController < ApplicationController
   before_action :set_race
-  before_action :set_driver, only: %i[show edit update destroy]
+  before_action :set_driver, only: %i[update destroy]
 
   def index
     @drivers = @race.drivers.order(:name)
   end
 
-  def show
-  end
-
-  def new
-    @driver = @race.drivers.build
-  end
-
-  def edit
-  end
-
   def create
-    @driver = @race.drivers.build(driver_params)
-
-    respond_to do |format|
-      if @driver.save
-        format.html { redirect_to race_drivers_path(@race), notice: "Driver was successfully created." }
-        format.json { render :show, status: :created, location: [ @race, @driver ] }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @driver.errors, status: :unprocessable_entity }
-      end
-    end
+    save_and_return @race.drivers.build(driver_params), "Driver added."
   end
 
   def update
-    respond_to do |format|
-      if @driver.update(driver_params)
-        format.html { redirect_to race_drivers_path(@race), notice: "Driver was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: [ @race, @driver ] }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @driver.errors, status: :unprocessable_entity }
-      end
-    end
+    @driver.assign_attributes(driver_params)
+    save_and_return @driver, "Driver saved."
   end
 
   def destroy
     @driver.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to race_drivers_path(@race), notice: "Driver was successfully removed.", status: :see_other }
-      format.json { head :no_content }
-    end
+    redirect_to race_drivers_path(@race), notice: "#{@driver.name} removed.", status: :see_other
   end
 
   private
+
+  def save_and_return(driver, notice)
+    if driver.save
+      redirect_to race_drivers_path(@race), notice:, status: :see_other
+    else
+      redirect_to race_drivers_path(@race), alert: driver.errors.full_messages.to_sentence, status: :see_other
+    end
+  end
 
   def set_race
     @race = Race.find_by!(token: params[:race_id])
@@ -63,6 +40,6 @@ class DriversController < ApplicationController
   end
 
   def driver_params
-    params.expect(driver: [ :name ])
+    params.expect(driver: [ :name, :time_zone, :colour, :max_stints_in_a_row ])
   end
 end

@@ -1,64 +1,39 @@
-<% content_for :title, "Drivers – #{@race.name.presence || 'Untitled Race'}" %>
+<% content_for :title, "Drivers – #{@race.display_name}" %>
 
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "drivers" %>
 
   <div class="max-w-6xl mx-auto px-6 py-8">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm">Driver Roster</h2>
-      <%= link_to "+ Add Driver", new_race_driver_path(@race),
-            class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-3 py-1.5 rounded transition-colors" %>
-    </div>
+    <section id="drivers">
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Drivers</h2>
+      <p class="font-body text-sm text-zinc-500 mb-6">
+        Everyone who may drive. Time zone is where the Driver is, for showing them times in their own Local Time.
+        Leave the Stints limit empty for no limit.
+      </p>
 
-    <% if @drivers.any? %>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% field = "bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
+      <% button = "font-body text-sm font-medium px-3 py-1.5 rounded transition-colors cursor-pointer" %>
+      <% swatch = "h-8 w-10 bg-transparent border border-zinc-700 rounded cursor-pointer" %>
+      <% zones = Driver.time_zone_options %>
+
+      <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @drivers.each do |driver| %>
-          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-4 flex items-center justify-between group">
-            <div>
-              <p class="font-display font-bold text-white text-xl uppercase tracking-wide"><%= driver.name %></p>
-              <p class="font-body text-xs text-zinc-500 mt-0.5">
-                <%= @race.stints.where(driver: driver).count %> stint<%= @race.stints.where(driver: driver).count == 1 ? "" : "s" %>
-              </p>
-            </div>
-            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <%= link_to "Edit", edit_race_driver_path(@race, driver),
-                    class: "font-body text-xs text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-500 px-2 py-1.5 rounded transition-colors" %>
-              <%= button_to "Delete", [ @race, driver ], method: :delete,
-                    form_class: "inline-flex",
-                    class: "font-body text-xs text-red-600 hover:text-red-400 border border-red-900/50 hover:border-red-700 px-2 py-1.5 rounded transition-colors cursor-pointer",
-                    data: { turbo_confirm: "Remove #{driver.name} from this race?" } %>
-            </div>
+          <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id driver %>">
+            <%= form_with model: [ @race, driver ], namespace: dom_id(driver), class: "flex flex-wrap items-center gap-3" do |f| %>
+              <%= render "fields", f:, field:, swatch:, zones: %>
+              <%= f.submit "Save", class: "#{button} text-amber-400 border border-amber-400/40 hover:border-amber-400/70" %>
+            <% end %>
+            <%= button_to "Remove", [ @race, driver ], method: :delete, class: "#{button} text-red-600 hover:text-red-400",
+                  data: { turbo_confirm: "Remove #{driver.name}? Their Stints become unassigned and their availability is deleted." } %>
           </div>
         <% end %>
 
-        <%# Quick-add inline card %>
-        <div class="bg-zinc-900/50 border border-zinc-800 border-dashed rounded-xl px-5 py-4">
-          <%= form_with url: race_drivers_path(@race), method: :post, class: "flex items-center gap-3" do |f| %>
-            <%= f.text_field :name,
-                  placeholder: "Driver name…",
-                  class: "flex-1 bg-zinc-950 border border-zinc-700 focus:border-amber-400/70 focus:outline-none text-white text-sm font-body rounded-lg px-3 py-2 placeholder-zinc-600 transition-colors",
-                  name: "driver[name]",
-                  required: true %>
-            <%= f.submit "+ Add",
-                  class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-3 py-2 rounded-lg transition-colors cursor-pointer whitespace-nowrap" %>
-          <% end %>
-        </div>
+        <%= form_with model: [ @race, Driver.new(race: @race, colour: Driver.next_colour_for(@race)) ], id: "new_driver", namespace: "new_driver",
+              class: "flex flex-wrap items-center gap-3 px-4 py-3 bg-zinc-900/50" do |f| %>
+          <%= render "fields", f:, field:, swatch:, zones: %>
+          <%= f.submit "Add driver", class: "#{button} bg-amber-400 hover:bg-amber-300 text-zinc-950" %>
+        <% end %>
       </div>
-    <% else %>
-      <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-16 gap-6">
-        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No drivers yet</p>
-        <div class="w-full max-w-sm">
-          <%= form_with url: race_drivers_path(@race), method: :post, class: "flex items-center gap-3" do |f| %>
-            <%= f.text_field :name,
-                  placeholder: "Driver name…",
-                  class: "flex-1 bg-zinc-900 border border-zinc-700 focus:border-amber-400/70 focus:outline-none text-white text-sm font-body rounded-lg px-3 py-2.5 placeholder-zinc-600 transition-colors",
-                  name: "driver[name]",
-                  required: true %>
-            <%= f.submit "+ Add",
-                  class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap" %>
-          <% end %>
-        </div>
-      </div>
-    <% end %>
+    </section>
   </div>
 </div>

@@ -1,0 +1,102 @@
+require "test_helper"
+
+# Seam 1: give RacePlan a Race, assert on the plan it returns.
+# Default periods: Morning 04:00 1.00, Afternoon 11:00 1.01, Evening 18:00 0.99, Night 21:00 0.99.
+# Green Flag 08:00 real time and 08:00 Time of Day, so the two clocks match until midnight.
+class RacePlanTest < ActiveSupport::TestCase
+  setup do
+    @race = Race.create!(race_settings(fuel_save_fuel_per_lap: "3.61"))
+    @morning = @race.time_of_day_periods.find_by!(name: "Morning")
+  end
+
+  def driver(name, morning_lap)
+    @race.drivers.create!(name:).tap { it.reference_laps.create!(time_of_day_period: @morning, fuel_mode: "standard", lap_time: morning_lap) }
+  end
+
+  def stint(number, **attributes) = @race.stints.create!(number:, **attributes)
+
+  def plan = RacePlan.for(@race.reload)
+
+  def at(hh_mm_ss) = Time.zone.parse("2026-09-19 #{hh_mm_ss}")
+
+  # A hand-worked example of the workbook's rules for its inputs: 4 drivers, 24h, 108.9 L tank,
+  # 3.71 / 3.61 L per lap, 74 s pit stop.
+  test "the workbook's numbers" do
+    drivers = { "A" => "2:00.0", "B" => "2:01.0", "C" => "1:59.0", "D" => "2:02.0" }.map { |name, lap| driver(name, lap) }
+    stint 1, driver: drivers[0]
+    stint 2, driver: drivers[1]
+    stint 3, driver: drivers[2]
+    stint 4, driver: drivers[3], fuel_mode: "fuel_save"
+
+    rows = plan.stints.first(5).map { [ it.number, it.driver&.name, it.start_at, it.laps, it.lap_time, it.planned_end_at, it.ideal_in_lap ] }
+
+    assert_equal [
+      # 108.9 ÷ 3.71 = 29 laps; 29 × 120 + 74 = 3554 s
+      [ 1, "A", at("08:00:00"), 29, 120, at("08:59:14"), 29 ],
+      [ 2, "B", at("08:59:14"), 29, 121, at("09:58:57"), 58 ],
+      [ 3, "C", at("09:58:57"), 29, 119, at("10:57:42"), 87 ],
+      # Fuel-save, started in the Morning: 108.9 ÷ 3.61 = 30 laps of 122 × 1.006 = 122.732; 3681.96 + 74 s
+      [ 4, "D", at("10:57:42"), 30, BigDecimal("122.732"), at("12:00:17.96"), 117 ],
+      # Unassigned, started in the Afternoon: team average of 121.2, 122.21, 120.19, 123.22
+      [ 5, nil, at("12:00:17.96"), 29, BigDecimal("121.705"), at("13:00:21.405"), 146 ]
+    ], rows
+  end
+
+  def two_hour_race
+    @race.update!(race_duration_hours: "2")
+    driver("A", "2:00.0")
+  end
+
+  def ends = plan.stints.map { [ it.number, it.start_at, it.laps, it.planned_end_at, it.last ] }
+
+  test "Stints fill the race and the last one is cut short at the flag, with no pit stop" do
+    two_hour_race
+    assert_equal [
+      [ 1, at("08:00:00"), 29, at("08:59:14"), false ],
+      [ 2, at("08:59:14"), 29, at("09:58:28"), false ],
+      # 92 s left at the flag: the lap in progress is finished
+      [ 3, at("09:58:28"), 1, at("10:00:28"), true ]
+    ], ends
+  end
+
+  test "an Actual End moves every later Stint; Stints past the flag disappear and new ones appear" do
+    two_hour_race
+    stint 1, actual_end_at: at("09:00:00"), actual_in_lap: 28
+    assert_equal [ 2, at("09:00:00"), 29, at("09:59:14"), false ], ends[1]
+    assert_equal [ 3, at("09:59:14"), 1, at("10:01:14"), true ], ends[2]
+    # Later ideal In-Laps count on from the actual In-Lap
+    assert_equal [ 29, 57, 58 ], plan.stints.map(&:ideal_in_lap)
+
+    stint 2, actual_end_at: at("10:00:30")
+    assert_equal 2, plan.stints.size
+
+    @race.stints.find_by!(number: 2).update!(actual_end_at: nil)
+    @race.stints.find_by!(number: 1).update!(actual_end_at: at("08:00:30"))
+    assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
+  end
+
+  test "a Pace Adjustment slows its Stint and every later one; tyres add their change time" do
+    two_hour_race
+    @race.update!(tyre_change_time_seconds: "20")
+    stint 2, pace_adjustment: 1, change_tyres: true
+    stint 3, pace_adjustment: 0.5
+
+    assert_equal [ 120, 121, BigDecimal("121.5") ], plan.stints.map(&:lap_time)
+    # 29 × 121 + 74 + 20 = 3603 s
+    assert_equal at("09:59:17"), plan.stints[1].planned_end_at
+  end
+
+  test "Time of Day runs from its setting at the Green Flag and picks the period a Stint starts in" do
+    @race.update!(green_flag_time_of_day: "10:30")
+    driver("A", "2:00.0")
+    plan = self.plan
+
+    assert_equal "11:29", plan.time_of_day(at("08:59:14")).strftime("%H:%M")
+    # Stint 2 starts at 11:29 Time of Day: Afternoon, 1.01
+    assert_equal [ 120, BigDecimal("121.2") ], plan.stints.first(2).map(&:lap_time)
+  end
+
+  test "with no Reference Laps there is no schedule" do
+    assert_empty plan.stints
+  end
+end

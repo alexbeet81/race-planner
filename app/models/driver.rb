@@ -71,6 +71,7 @@ class Driver < ApplicationRecord
           end
         end
       end
+      errors << "#{name} is on a Stint, so needs at least one standard Reference Lap" if stints.exists? && !reference_laps.standard.exists?
       raise ActiveRecord::Rollback if errors.any?
     end
     reference_laps.reset

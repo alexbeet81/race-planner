@@ -22,8 +22,10 @@ driver's availability windows.
 - `Stint` belongs to a race and optionally a driver
 - `DriverAvailability` belongs to a driver and race; `status` enum `open | tentative | blocked`;
   requires `window_start_at` and `window_end_at`
-- Routes nest under `resources :races` with `shallow: true`; availability is at `/races/:race_id/availability`
-  with `POST toggle_slot`. Root is `races#index`.
+- A Race is reached only by its token (`to_param`), never its id (ADR 0001). Everything nests fully under
+  `resources :races` (no `shallow`), so helpers are `race_stint_url(race, stint)` and so on. Availability is at
+  `/races/:token/availability`
+  with `POST toggle_slot`. Root is `races#index`, which lists this browser's Remembered Races (signed cookie).
 
 ## Dev container
 - `.devcontainer/` is a compose setup: `rails-app`, `postgres` (18), `selenium`. Workspace: `/workspaces/race-planner`.

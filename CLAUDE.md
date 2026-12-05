@@ -36,3 +36,17 @@ driver's availability windows.
 ## Conventions
 - Never read or commit `.env*` or `config/master.key`.
 - Keep the production `Dockerfile` and `.devcontainer/Dockerfile` separate; `.dockerignore` excludes `.devcontainer/`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for alexbeet81/race-planner (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

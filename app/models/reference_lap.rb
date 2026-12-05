@@ -5,6 +5,8 @@ class ReferenceLap < ApplicationRecord
   belongs_to :driver
   belongs_to :time_of_day_period
 
+  delegate :race, to: :driver
+
   enum :fuel_mode, { standard: "standard", fuel_save: "fuel_save" }, validate: true
 
   validates :lap_time, numericality: { greater_than: 0 }, unless: -> { @mistyped }

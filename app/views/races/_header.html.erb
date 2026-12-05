@@ -1,3 +1,7 @@
+<%# Live updates: refresh this page when anyone changes the Race (Race#refresh_open_pages). %>
+<%= turbo_stream_from race.token %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
 <%# ── CORE HEADER ─────────────────────────────────────────────────── %>
 <div class="bg-zinc-900 border-b border-zinc-800">
   <div class="max-w-6xl mx-auto px-6 pt-6 pb-8">

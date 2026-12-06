@@ -31,8 +31,8 @@
           <thead>
             <tr class="text-left text-xs text-zinc-500 uppercase tracking-wider">
               <th class="font-normal pr-6 pb-2">Time-of-Day Period</th>
-              <% ReferenceLap.fuel_modes.each_key do |mode| %>
-                <th class="font-normal pr-6 pb-2"><%= ReferenceLap.fuel_mode_label(mode) %></th>
+              <% FuelMode::MODES.each do |mode| %>
+                <th class="font-normal pr-6 pb-2"><%= FuelMode.label(mode) %></th>
               <% end %>
             </tr>
           </thead>
@@ -43,11 +43,11 @@
                   <%= period.name %>
                   <span class="text-zinc-500 ml-1"><%= period.start_time_of_day.strftime("%H:%M") %>–<%= periods[(i + 1) % periods.size].start_time_of_day.strftime("%H:%M") %></span>
                 </th>
-                <% ReferenceLap.fuel_modes.each_key do |mode| %>
+                <% FuelMode::MODES.each do |mode| %>
                   <% lap = @driver.lap_time(period, mode) %>
                   <% name = "lap_times[#{period.id}][#{mode}]" %>
                   <td class="pr-6 py-1.5">
-                    <%= label_tag "lap_time_#{period.id}_#{mode}", "#{period.name} #{ReferenceLap.fuel_mode_label(mode)}", class: "sr-only" %>
+                    <%= label_tag "lap_time_#{period.id}_#{mode}", "#{period.name} #{FuelMode.label(mode)}", class: "sr-only" %>
                     <%= text_field_tag name,
                           @typed ? @typed.dig(period.id.to_s, mode) : (format_lap_time(lap.seconds) if lap && !lap.estimated),
                           placeholder: lap&.estimated ? format_lap_time(lap.seconds) : "m:ss.sss",

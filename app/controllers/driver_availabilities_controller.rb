@@ -6,9 +6,7 @@ class DriverAvailabilitiesController < ApplicationController
   def index
     @drivers = @race.drivers.order(:name)
     @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
-    finish = Schedule.for(@race).finish_at
-    first = DriverAvailability.slot_start(@race.green_flag_at)
-    @slots = (first.to_i...finish.to_i).step(DriverAvailability::SLOT).map { Time.zone.at(it) }
+    @slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
   end
 
   # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).

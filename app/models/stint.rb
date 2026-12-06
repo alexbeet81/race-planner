@@ -2,11 +2,10 @@
 # (actuals). Schedule works out the rest; a Stint the team hasn't touched has no row and uses the defaults.
 class Stint < ApplicationRecord
   include TypedTimeParts
+  include FuelMode
 
   belongs_to :driver, optional: true
   belongs_to :race
-
-  enum :fuel_mode, { standard: "standard", fuel_save: "fuel_save" }, validate: true
 
   datetime_parts :actual_end_at, as: :actual_end
 

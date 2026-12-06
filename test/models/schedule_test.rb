@@ -104,6 +104,16 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
   end
 
+  test "a Stint whose fuel runs out before the flag but whose pit stop ends after it is the last, with a warning" do
+    two_hour_race
+    stint 1, actual_end_at: at("09:01:00")
+    # Stint 2's 29 laps end at 09:59:00, 60 s before the flag; the 74 s pit stop ends after it
+    assert_equal [ 2, at("09:01:00"), 29, at("10:00:14"), true ], ends.last
+    assert_equal 1, schedule.stints.last.laps_short
+    assert_equal [ "Fuel runs out 1 lap before the flag: plan a fuel-save Stint or a splash" ], warnings.last
+    assert_equal %w[standard fuel_save], schedule.last_stint_fuel.map(&:fuel_mode)
+  end
+
   test "the running ideal In-Lap counts recorded Actual Laps" do
     two_hour_race
     stint 1, actual_laps: 27
@@ -126,7 +136,7 @@ class ScheduleTest < ActiveSupport::TestCase
     driver("A", "2:00.0")
     schedule = self.schedule
 
-    assert_equal "11:29", schedule.time_of_day(at("08:59:14")).strftime("%H:%M")
+    assert_equal "11:29", @race.time_of_day(at("08:59:14")).strftime("%H:%M")
     # Stint 2 starts at 11:29 Time of Day: Afternoon, 1.01
     assert_equal [ 120, BigDecimal("121.2") ], schedule.stints.first(2).map(&:lap_time)
   end
@@ -168,6 +178,15 @@ class ScheduleTest < ActiveSupport::TestCase
     available a, :open, "08:00", "08:30"
     available a, :blocked, "09:00"
     assert_empty warnings.first
+  end
+
+  test "the last Stint's laps past the flag don't need Availability: the grid stops at the flag" do
+    two_hour_race
+    a = @race.drivers.first
+    (1..3).each { stint it, driver: a }
+    # The last Stint ends at 10:00:28, in the 10:00 slot, which isn't on the grid
+    available a, :open, *%w[08:00 08:30 09:00 09:30]
+    assert_equal [ [], [], [] ], warnings
   end
 
   test "a missing entry is not open" do

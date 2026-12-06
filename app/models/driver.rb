@@ -61,14 +61,14 @@ class Driver < ApplicationRecord
     on_a_stint = Schedule.for(race).stints.any? { it.driver == self } # before the change, which can empty the Schedule
     transaction do
       cells.each do |period, typed|
-        ReferenceLap.fuel_modes.each_key do |mode|
+        FuelMode::MODES.each do |mode|
           next unless typed.key?(mode)
           lap = reference_laps.find_or_initialize_by(time_of_day_period: period, fuel_mode: mode)
           if typed[mode].blank?
             lap.destroy! if lap.persisted?
           else
             lap.lap_time = typed[mode].to_s
-            errors += lap.errors.full_messages.map { "#{period.name} #{ReferenceLap.fuel_mode_label(mode)}: #{it}" } unless lap.save
+            errors += lap.errors.full_messages.map { "#{period.name} #{FuelMode.label(mode)}: #{it}" } unless lap.save
           end
         end
       end

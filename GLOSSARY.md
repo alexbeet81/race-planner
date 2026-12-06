@@ -70,6 +70,17 @@ _Avoid_: ToD, in-game time, sim time
 **Real Time** shown in a **Driver's** own time zone.
 _Avoid_: Driver time
 
+**Session Start**:
+The **Real Time** the **Race's** session opens in the sim, before racing begins.
+
+**Green Flag**:
+The **Real Time** racing starts. The first **Stint** starts here, and **Time of Day** is set from it.
+_Avoid_: Race start, lights out
+
+**Chequered Flag**:
+The **Real Time** the **Race** ends: the **Green Flag** plus the race's length. "The flag" on its own means this one.
+_Avoid_: Finish, race end
+
 ## Pace
 
 **Time-of-Day Period**:

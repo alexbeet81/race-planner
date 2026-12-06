@@ -121,4 +121,14 @@ class RaceTest < ActiveSupport::TestCase
     assert_not copy.persisted?
     assert_includes copy.errors[:session_start], "can't be blank"
   end
+
+  test "a copy that can't be completed keeps nothing and says why" do
+    race = races(:one)
+    drivers(:one).update_column(:colour, "red") # saved before colours were checked
+
+    copy = nil
+    assert_no_difference([ "Race.count", "Driver.count" ]) { copy = race.copy(name: "Next", start_date: "2027-03-06") }
+    assert_not copy.persisted?
+    assert_equal [ "Driver Colour must be a colour like #f59e0b" ], copy.errors.full_messages
+  end
 end

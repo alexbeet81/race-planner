@@ -44,30 +44,54 @@ class Race < ApplicationRecord
   # The page that made the change ignores its own refresh (Turbo's request id).
   def refresh_open_pages = Turbo::StreamsChannel.broadcast_refresh_to(token)
 
+  # Its children answer `race` too, so live updates find the Race the same way for every record.
+  def race = self
+
+  # When the Race ends ("the flag").
+  def chequered_flag_at = green_flag_at + race_duration
+
+  # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
+  def time_of_day(at) = green_flag_time_of_day + (at - green_flag_at)
+
+  def fuel_per_lap_for(fuel_mode) = (fuel_save_fuel_per_lap if fuel_mode.to_s.inquiry.fuel_save?) || fuel_per_lap
+
   # Deleting removes the Race for the whole team, so it needs the name typed out.
   def deletion_confirmed_by?(typed) = typed.to_s.strip.casecmp?(display_name.strip)
 
   # A new Race for the next event: settings, periods, Drivers, Reference Laps and the team's Stint choices,
   # moved to start on start_date. Actuals and Availability stay behind. Returns the copy, unsaved if invalid.
   def copy(name:, start_date:)
-    days = (Date.iso8601(start_date.to_s) - session_start.to_date).days rescue nil
-    copy = dup.tap { it.assign_attributes(token: Race.generate_unique_secure_token, name:, session_start: days && session_start + days, green_flag_at: days && green_flag_at + days) }
+    shift = days_until(start_date)
+    new_race = dup.tap do
+      it.assign_attributes(token: Race.generate_unique_secure_token, name:,
+                           session_start: shift && session_start + shift, green_flag_at: shift && green_flag_at + shift)
+    end
 
     transaction do
-      periods = time_of_day_periods.to_h { [ it.id, copy.time_of_day_periods.build(it.slice(:name, :start_time_of_day, :factor)) ] }
-      raise ActiveRecord::Rollback unless copy.save
+      periods = time_of_day_periods.to_h { [ it.id, new_race.time_of_day_periods.build(it.slice(:name, :start_time_of_day, :factor)) ] }
+      raise ActiveRecord::Rollback unless new_race.save
 
       copied_drivers = drivers.includes(:reference_laps).to_h do |driver|
-        copied = copy.drivers.create!(driver.slice(:name, :time_zone, :colour, :max_stints_in_a_row))
+        copied = new_race.drivers.create!(driver.slice(:name, :time_zone, :colour, :max_stints_in_a_row))
         driver.reference_laps.each { copied.reference_laps.create!(it.slice(:fuel_mode, :lap_time).merge(time_of_day_period: periods[it.time_of_day_period_id])) }
         [ driver.id, copied ]
       end
-      stints.each { copy.stints.create!(it.slice(:number, :fuel_mode, :change_tyres, :pace_adjustment).merge(driver: copied_drivers[it.driver_id])) }
+      stints.each { new_race.stints.create!(it.slice(:number, :fuel_mode, :change_tyres, :pace_adjustment).merge(driver: copied_drivers[it.driver_id])) }
     end
-    copy
+    new_race
+  rescue ActiveRecord::RecordInvalid => invalid # a Driver, Reference Lap or Stint that won't copy: nothing is kept
+    new_race.errors.add(:base, "#{invalid.record.model_name.human} #{invalid.record.errors.full_messages.to_sentence}")
+    new_race
   end
 
   private
+
+  # Whole days from the Session Start's date to start_date ("2027-03-06"), or nil if that isn't a date.
+  def days_until(start_date)
+    (Date.iso8601(start_date.to_s) - session_start.to_date).days
+  rescue Date::Error
+    nil
+  end
 
   def add_default_periods
     return if time_of_day_periods.any?

@@ -11,12 +11,18 @@ class StintsHelperTest < ActionView::TestCase
   end
 
   test "a moment reads in Real Time and Time of Day" do
-    assert_equal "08:00 · Time of Day 14:00", strip_tags(stint_clocks(@schedule, @schedule.stints.first.start_at))
+    assert_equal "08:00 · Time of Day 14:00", strip_tags(stint_clocks(@race, @schedule.stints.first.start_at))
   end
 
   test "every Stint, assigned or not, shows its times in each Driver's Local Time, one line per time zone" do
     # Unassigned Stint 1: 08:00 to 08:59:14 UTC
     assert_equal [ "Alex, Sam 09:00–09:59 BST", "Jo 04:00–04:59 EDT" ],
-                 Nokogiri::HTML.fragment(local_times(@schedule, @schedule.stints.first)).css("p").map(&:text)
+                 Nokogiri::HTML.fragment(local_times(@race.drivers, @schedule.stints.first)).css("p").map(&:text)
+  end
+
+  test "Local Time ends at the Actual End once it's recorded" do
+    @race.stints.create!(number: 1, actual_end_at: Time.zone.parse("2026-09-19 09:10"))
+    assert_equal "Alex, Sam 09:00–10:10 BST",
+                 Nokogiri::HTML.fragment(local_times(@race.drivers, Schedule.for(@race.reload).stints.first)).css("p").first.text
   end
 end

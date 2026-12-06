@@ -40,6 +40,13 @@ class Race < ApplicationRecord
 
   def display_name = name.presence || "Untitled Race"
 
+  # Its pages subscribe with `turbo_stream_from race.token` (races/_header): only the Race Link names the stream.
+  # The page that made the change ignores its own refresh (Turbo's request id).
+  def refresh_open_pages = Turbo::StreamsChannel.broadcast_refresh_to(token)
+
+  # Its children answer `race` too, so live updates find the Race the same way for every record.
+  def race = self
+
   # When the Race ends ("the flag").
   def chequered_flag_at = green_flag_at + race_duration
 

@@ -22,6 +22,10 @@ _Avoid_: Racer, member
 
 ## Schedule
 
+**Schedule**:
+The **Stints** of a **Race** in order, each with its start, laps and **Planned End**, through to the flag, plus the fuel needed for the last one. Worked out from the **Race's** settings, **Drivers**, **Reference Laps** and what the team has entered on each **Stint**; never typed in.
+_Avoid_: Race plan, plan, stint list
+
 **Stint**:
 One tank of fuel: the stretch of a **Race** between two pit stops, driven by one **Driver**. A driver's turn in the car is one or more consecutive **Stints**.
 _Avoid_: Fuel stint, double stint (as a separate thing), shift
@@ -65,6 +69,17 @@ _Avoid_: ToD, in-game time, sim time
 **Local Time**:
 **Real Time** shown in a **Driver's** own time zone.
 _Avoid_: Driver time
+
+**Session Start**:
+The **Real Time** the **Race's** session opens in the sim, before racing begins.
+
+**Green Flag**:
+The **Real Time** racing starts. The first **Stint** starts here, and **Time of Day** is set from it.
+_Avoid_: Race start, lights out
+
+**Chequered Flag**:
+The **Real Time** the **Race** ends: the **Green Flag** plus the race's length. "The flag" on its own means this one.
+_Avoid_: Finish, race end
 
 ## Pace
 

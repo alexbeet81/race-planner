@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_172714) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_181140) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_172714) do
     t.integer "actual_in_lap"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "fuel_mode", default: "standard", null: false
+    t.boolean "change_tyres", default: false, null: false
+    t.decimal "pace_adjustment", precision: 6, scale: 3
+    t.datetime "actual_end_at"
     t.index ["driver_id"], name: "index_stints_on_driver_id"
     t.index ["race_id"], name: "index_stints_on_race_id"
   end

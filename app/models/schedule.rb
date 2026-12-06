@@ -1,0 +1,73 @@
+# The Schedule of a Race, calculated from its settings, Drivers, Reference Laps and each Stint's inputs and
+# actuals. Nothing here is stored: pages (and live updates) render Schedule.for(race).
+#
+# The rule, as the workbook: laps = floor(tank ÷ fuel per lap for the Fuel Mode); duration =
+# laps × (Lap Time + Pace Adjustments so far) + pit stop (+ tyre change); the Lap Time is the Driver's (or the
+# team average when unassigned) for the Time-of-Day Period the Stint starts in. Each Stint starts at the previous
+# one's Actual End, else its Planned End, and Stints are added until one reaches the flag, which cuts it short.
+class Schedule
+  PlannedStint = Data.define(:stint, :driver, :start_at, :laps, :lap_time, :planned_end_at, :ideal_in_lap, :last) do
+    delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint
+
+    def end_at = actual_end_at || planned_end_at
+  end
+
+  attr_reader :race, :stints
+
+  def self.for(race) = new(race)
+
+  def initialize(race)
+    @race = race
+    @drivers = race.drivers.index_by(&:id)
+    @periods = race.time_of_day_periods.to_a
+    @stints = build_stints
+  end
+
+  private
+
+  def build_stints
+    saved = race.stints.index_by(&:number)
+    start = race.green_flag_at
+    in_lap = 0
+    pace_adjustment = 0
+    planned = []
+
+    while start < race.chequered_flag_at
+      stint = saved[planned.size + 1] || Stint.new(race:, number: planned.size + 1)
+      driver = @drivers[stint.driver_id]
+      pace_adjustment += stint.pace_adjustment || 0
+      base = lap_time(driver, period_at(start), stint.fuel_mode)
+      return [] unless base # nobody has a Reference Lap yet
+
+      lap = base + pace_adjustment
+      laps = (race.fuel_tank / race.fuel_per_lap_for(stint.fuel_mode)).floor
+      laps_to_flag = ((race.chequered_flag_at - start) / lap).ceil
+      last = laps >= laps_to_flag
+      if last
+        laps = laps_to_flag
+        planned_end = start + laps * lap
+      else
+        planned_end = start + laps * lap + race.pit_stop_time + ((stint.change_tyres && race.tyre_change_time) || 0)
+      end
+      in_lap += stint.actual_laps || laps
+
+      planned << PlannedStint.new(stint:, driver:, start_at: start, laps:, lap_time: lap, planned_end_at: planned_end, ideal_in_lap: in_lap, last:)
+      in_lap = stint.actual_in_lap || in_lap
+      start = stint.actual_end_at || planned_end
+    end
+    planned
+  end
+
+  def period_at(at)
+    seconds = race.time_of_day(at).seconds_since_midnight
+    @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
+  end
+
+  # The Driver's Lap Time, or for an unassigned Stint the average of every Driver who has one.
+  def lap_time(driver, period, fuel_mode)
+    return driver.lap_time(period, fuel_mode)&.seconds if driver
+
+    times = @drivers.values.filter_map { it.lap_time(period, fuel_mode)&.seconds }
+    (times.sum / times.size).round(3) if times.any?
+  end
+end

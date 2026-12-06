@@ -40,6 +40,14 @@ class Race < ApplicationRecord
 
   def display_name = name.presence || "Untitled Race"
 
+  # When the Race ends ("the flag").
+  def chequered_flag_at = green_flag_at + race_duration
+
+  # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
+  def time_of_day(at) = green_flag_time_of_day + (at - green_flag_at)
+
+  def fuel_per_lap_for(fuel_mode) = (fuel_save_fuel_per_lap if fuel_mode.to_s.inquiry.fuel_save?) || fuel_per_lap
+
   # Deleting removes the Race for the whole team, so it needs the name typed out.
   def deletion_confirmed_by?(typed) = typed.to_s.strip.casecmp?(display_name.strip)
 

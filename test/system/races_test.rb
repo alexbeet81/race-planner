@@ -98,4 +98,21 @@ class RacesTest < ApplicationSystemTestCase
     assert_text "The name didn't match, so the race wasn't deleted."
     assert Race.exists?(@race.id)
   end
+
+  test "copying a race for the next event opens the copy and remembers it" do
+    visit race_stints_url(@race)
+    find("summary", text: "Copy").click
+    fill_in "New race name", with: "Britcar 24h 2027"
+    fill_in "New start date", with: Date.new(2027, 3, 6)
+    click_on "Copy race"
+
+    assert_text "Race copied."
+    assert_selector "h1", text: /Britcar 24h 2027/i
+    copy = Race.find_by!(name: "Britcar 24h 2027")
+    assert_current_path race_stints_path(copy)
+    assert_equal Time.utc(2027, 3, 6, 8), copy.green_flag_at
+
+    visit root_url
+    assert_selector "#your-races li:first-child", text: /Britcar 24h 2027/i
+  end
 end

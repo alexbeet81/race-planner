@@ -36,6 +36,13 @@
               <span>In-Lap <%= planned.ideal_in_lap %></span>
             </div>
             <div class="text-xs text-zinc-500">Local Time <%= local_times(@race.drivers, planned) %></div>
+            <% if planned.last %>
+              <p class="text-sm text-amber-300">Fuel to the flag:
+                <%= safe_join(@schedule.last_stint_fuel.map { "#{FuelMode.label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }, " · ") %></p>
+            <% end %>
+            <% @schedule.warnings(planned).each do |warning| %>
+              <p class="font-body text-sm text-amber-400" role="status">⚠ <%= warning %></p>
+            <% end %>
 
             <%= form_with model: stint, url: race_stint_path(@race, planned.number), method: :patch, namespace: "stint_#{planned.number}",
                   class: "flex flex-wrap items-end gap-3" do |f| %>

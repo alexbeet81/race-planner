@@ -104,6 +104,18 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
   end
 
+  def warnings = schedule.stints.map { schedule.warnings(it) }
+
+  test "a Stint whose fuel runs out before the flag but whose pit stop ends after it is the last, with a warning" do
+    two_hour_race
+    stint 1, actual_end_at: at("09:01:00")
+    # Stint 2's 29 laps end at 09:59:00, 60 s before the flag; the 74 s pit stop ends after it
+    assert_equal [ 2, at("09:01:00"), 29, at("10:00:14"), true ], ends.last
+    assert_equal 1, schedule.stints.last.laps_short
+    assert_equal [ "Fuel runs out 1 lap before the flag: plan a fuel-save Stint or a splash" ], warnings.last
+    assert_equal %w[standard fuel_save], schedule.last_stint_fuel.map(&:fuel_mode)
+  end
+
   test "the running ideal In-Lap counts recorded Actual Laps" do
     two_hour_race
     stint 1, actual_laps: 27
@@ -131,7 +143,17 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal [ 120, BigDecimal("121.2") ], schedule.stints.first(2).map(&:lap_time)
   end
 
+  test "fuel for the last Stint: time to the flag ÷ Lap Time × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
+    two_hour_race
+    stint 1, actual_end_at: at("08:30:00")
+    # Last Stint starts 09:29:14 with 1846 s to the flag: 15.383 laps of 120 s, or 15.292 of 120.72 s fuel-save
+    assert_equal({ "standard" => [ BigDecimal("57.07"), BigDecimal("60.78") ],
+                   "fuel_save" => [ BigDecimal("55.2"), BigDecimal("58.81") ] },
+                 schedule.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
+  end
+
   test "with no Reference Laps there is no schedule" do
     assert_empty schedule.stints
+    assert_empty schedule.last_stint_fuel
   end
 end

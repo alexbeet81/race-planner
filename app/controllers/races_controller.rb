@@ -1,5 +1,5 @@
 class RacesController < ApplicationController
-  before_action :set_race, only: %i[show edit update destroy]
+  before_action :set_race, only: %i[show edit update copy destroy]
   before_action -> { remember_race(@race) }, only: %i[show edit update]
 
   def index
@@ -47,6 +47,16 @@ class RacesController < ApplicationController
   def forget
     forget_race(params[:id])
     redirect_to root_path, status: :see_other
+  end
+
+  def copy
+    new_race = @race.copy(name: params[:name], start_date: params[:start_date])
+    if new_race.persisted?
+      remember_race(new_race)
+      redirect_to race_stints_path(new_race), notice: "Race copied.", status: :see_other
+    else
+      redirect_to race_stints_path(@race), alert: "Couldn't copy: #{new_race.errors.full_messages.to_sentence}", status: :see_other
+    end
   end
 
   def destroy

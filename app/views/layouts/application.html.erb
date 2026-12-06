@@ -22,7 +22,8 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body style="margin:0;padding:0;<%= content_for(:body_style) %>">
+  <body style="margin:0;padding:0;<%= content_for(:body_style) %>" data-controller="unsaved-fields"
+        data-action="turbo:submit-start->unsaved-fields#submitStart turbo:submit-end->unsaved-fields#submitEnd turbo:render@document->unsaved-fields#rendered turbo:before-morph-element->unsaved-fields#keepUnsaved">
     <main>
       <%= yield %>
     </main>

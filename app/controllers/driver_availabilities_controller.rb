@@ -1,78 +1,19 @@
+# The Availability grid: one 30-minute Real Time slot per cell, from the Green Flag to the flag, per Driver.
+# Anyone with the Race Link can set any Driver's slots.
 class DriverAvailabilitiesController < ApplicationController
   before_action :set_race
-  before_action :set_driver_availability,  only: %i[show edit update destroy]
 
   def index
-    @driver_availabilities = @race.driver_availabilities.includes(:driver).order(:window_start_at)
     @drivers = @race.drivers.order(:name)
-
-    if @race.session_start && @race.race_duration
-      race_end = @race.session_start + @race.race_duration
-      @slots = []
-      slot = @race.session_start
-      while slot < race_end
-        @slots << slot
-        slot += 30.minutes
-      end
-      @slot_map = @driver_availabilities.each_with_object({}) do |da, h|
-        h[[ da.driver_id, da.window_start_at.to_i ]] = da
-      end
-    end
+    @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
+    @slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
   end
 
-  def show
-  end
-
-  def new
-    @driver_availability = @race.driver_availabilities.build
-    @drivers = @race.drivers.order(:name)
-  end
-
-  def edit
-    @drivers = @race.drivers.order(:name)
-  end
-
-  def create
-    @driver_availability = @race.driver_availabilities.build(driver_availability_params)
-
-    respond_to do |format|
-      if @driver_availability.save
-        format.html { redirect_to race_driver_availabilities_path(@race), notice: "Availability was successfully created." }
-        format.json { render :show, status: :created, location: [ @race, @driver_availability ] }
-      else
-        @drivers = @race.drivers.order(:name)
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @driver_availability.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  def update
-    respond_to do |format|
-      if @driver_availability.update(driver_availability_params)
-        format.html { redirect_to race_driver_availabilities_path(@race), notice: "Availability was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: [ @race, @driver_availability ] }
-      else
-        @drivers = @race.drivers.order(:name)
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @driver_availability.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  def destroy
-    @driver_availability.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to race_driver_availabilities_path(@race), notice: "Availability was successfully removed.", status: :see_other }
-      format.json { head :no_content }
-    end
-  end
-
+  # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).
   def toggle_slot
     driver     = @race.drivers.find(params[:driver_id])
     slot_start = Time.zone.parse(params[:slot_start])
-    slot_end   = slot_start + 30.minutes
+    slot_end   = slot_start + DriverAvailability::SLOT
 
     existing = DriverAvailability.find_by(
       driver: driver, race: @race,
@@ -112,13 +53,5 @@ class DriverAvailabilitiesController < ApplicationController
   def set_race
     @race = Race.find_by!(token: params[:race_id])
     remember_race(@race)
-  end
-
-  def set_driver_availability
-    @driver_availability = @race.driver_availabilities.find(params[:id])
-  end
-
-  def driver_availability_params
-    params.expect(driver_availability: [ :status, :driver_id, :window_start_at, :window_end_at ])
   end
 end

@@ -1,57 +1,17 @@
 class StintsController < ApplicationController
   before_action :set_race
-  before_action :set_stint, only: %i[show edit update destroy]
 
   def index
-    @stints = @race.stints.includes(:driver).order(:number)
+    @schedule = Schedule.for(@race)
   end
 
-  def show
-  end
-
-  def new
-    @stint = @race.stints.build
-    @drivers = @race.drivers.order(:name)
-  end
-
-  def edit
-    @drivers = @race.drivers.order(:name)
-  end
-
-  def create
-    @stint = @race.stints.build(stint_params)
-
-    respond_to do |format|
-      if @stint.save
-        format.html { redirect_to race_stints_path(@race), notice: "Stint was successfully created." }
-        format.json { render :show, status: :created, location: [ @race, @stint ] }
-      else
-        @drivers = @race.drivers.order(:name)
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @stint.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
+  # Stints are addressed by number: one the team hasn't touched yet gets its row on first save.
   def update
-    respond_to do |format|
-      if @stint.update(stint_params)
-        format.html { redirect_to race_stints_path(@race), notice: "Stint was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: [ @race, @stint ] }
-      else
-        @drivers = @race.drivers.order(:name)
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @stint.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  def destroy
-    @stint.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to race_stints_path(@race), notice: "Stint was successfully removed.", status: :see_other }
-      format.json { head :no_content }
+    stint = @race.stints.find_or_initialize_by(number: params[:id])
+    if stint.update(stint_params)
+      redirect_to race_stints_path(@race), notice: "Stint #{stint.number} saved.", status: :see_other
+    else
+      redirect_to race_stints_path(@race), alert: stint.errors.full_messages.to_sentence, status: :see_other
     end
   end
 
@@ -62,11 +22,8 @@ class StintsController < ApplicationController
     remember_race(@race)
   end
 
-  def set_stint
-    @stint = @race.stints.find(params[:id])
-  end
-
   def stint_params
-    params.expect(stint: [ :number, :driver_id, :start_at, :end_at, :ingame_start_at, :ingame_end_at, :calculated_laps, :actual_laps, :ideal_in_lap, :actual_in_lap ])
+    params.expect(stint: [ :driver_id, :fuel_mode, :change_tyres, :pace_adjustment,
+                           :actual_end_date, :actual_end_time, :actual_laps, :actual_in_lap ])
   end
 end

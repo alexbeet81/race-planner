@@ -5,12 +5,15 @@
 # laps × (Lap Time + Pace Adjustments so far) + pit stop (+ tyre change); the Lap Time is the Driver's (or the
 # team average when unassigned) for the Time-of-Day Period the Stint starts in. Each Stint starts at the previous
 # one's Actual End, else its Planned End, and Stints are added until one reaches the flag, which cuts it short.
+# A Stint whose fuel runs out before the flag but whose pit stop ends after it is also the last, short of fuel.
 class Schedule
-  PlannedStint = Data.define(:stint, :driver, :start_at, :laps, :lap_time, :planned_end_at, :ideal_in_lap, :last) do
+  PlannedStint = Data.define(:stint, :driver, :start_at, :laps, :lap_time, :planned_end_at, :ideal_in_lap, :last, :laps_short) do
     delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint
 
     def end_at = actual_end_at || planned_end_at
   end
+
+  LastStintFuel = Data.define(:fuel_mode, :litres, :with_margin)
 
   attr_reader :race, :stints
 
@@ -23,7 +26,55 @@ class Schedule
     @stints = build_stints
   end
 
+  # Fuel to put in for the last Stint in each Fuel Mode: time to the flag ÷ Lap Time × fuel per lap, and with
+  # one lap more. Laps stay fractional, as the workbook's Final Fuel Stint Calculator.
+  def last_stint_fuel
+    last = stints.last or return []
+    period = period_at(last.start_at)
+    pace_adjustment = last.lap_time - lap_time(last.driver, period, last.fuel_mode)
+    FuelMode::MODES.map do |mode|
+      per_lap = race.fuel_per_lap_for(mode)
+      laps = (race.chequered_flag_at - last.start_at).to_d / (lap_time(last.driver, period, mode) + pace_adjustment)
+      LastStintFuel.new(fuel_mode: mode, litres: (laps * per_lap).round(2), with_margin: ((laps + 1) * per_lap).round(2))
+    end
+  end
+
+  # Clashes for one planned Stint. They warn, never block.
+  def warnings(planned)
+    warnings = []
+    warnings << "Fuel runs out #{planned.laps_short} #{"lap".pluralize(planned.laps_short)} before the flag: plan a fuel-save Stint or a splash" if planned.laps_short
+    driver = planned.driver or return warnings
+    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, planned.start_at, planned.end_at)
+    in_a_row = stints.first(planned.number).reverse.take_while { it.driver == driver }.size
+    if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
+      warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
+    end
+    warnings
+  end
+
+  # Actual Laps for finished Stints, expected laps for the rest.
+  def expected_total_laps = stints.sum { stint_laps(it) }
+
+  # iRacing's minimum laps per Driver: ¼ of the expected total laps ÷ the Drivers on at least one Stint.
+  def fair_share
+    Rational(expected_total_laps, 4 * driver_laps.size) if driver_laps.any?
+  end
+
+  # Each Driver on a Stint and their laps (actual + expected).
+  def driver_laps
+    @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
+  end
+
   private
+
+  # Every Availability slot the Stint touches up to the flag must be open (a missing entry isn't). Slots past the
+  # flag aren't on the Availability grid, so nobody could open them.
+  def open_throughout?(driver, from, to)
+    @availability ||= DriverAvailability.by_slot(race.driver_availabilities)
+    DriverAvailability.slots(from, [ to, race.chequered_flag_at ].min).all? { @availability[[ driver.id, it.to_i ]]&.open? }
+  end
+
+  def stint_laps(planned) = planned.actual_laps || planned.laps
 
   def build_stints
     saved = race.stints.index_by(&:number)
@@ -42,16 +93,19 @@ class Schedule
       lap = base + pace_adjustment
       laps = (race.fuel_tank / race.fuel_per_lap_for(stint.fuel_mode)).floor
       laps_to_flag = ((race.chequered_flag_at - start) / lap).ceil
-      last = laps >= laps_to_flag
-      if last
+      laps_short = nil
+      if laps >= laps_to_flag
+        last = true
         laps = laps_to_flag
         planned_end = start + laps * lap
       else
         planned_end = start + laps * lap + race.pit_stop_time + ((stint.change_tyres && race.tyre_change_time) || 0)
+        last = (stint.actual_end_at || planned_end) >= race.chequered_flag_at # the pit stop runs past the flag
+        laps_short = laps_to_flag - laps if last
       end
       in_lap += stint.actual_laps || laps
 
-      planned << PlannedStint.new(stint:, driver:, start_at: start, laps:, lap_time: lap, planned_end_at: planned_end, ideal_in_lap: in_lap, last:)
+      planned << PlannedStint.new(stint:, driver:, start_at: start, laps:, lap_time: lap, planned_end_at: planned_end, ideal_in_lap: in_lap, last:, laps_short:)
       in_lap = stint.actual_in_lap || in_lap
       start = stint.actual_end_at || planned_end
     end

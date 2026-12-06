@@ -15,9 +15,10 @@ class TimeOfDayPeriodsController < ApplicationController
     # Every Time of Day must fall in some period, so the last one stays.
     if @race.time_of_day_periods.count == 1
       redirect_to edit_race_path(@race), alert: "A race needs at least one Time-of-Day Period.", status: :see_other
-    else
-      @period.destroy!
+    elsif @period.destroy
       redirect_to edit_race_path(@race), notice: "Period removed.", status: :see_other
+    else
+      redirect_to edit_race_path(@race), alert: @period.errors.full_messages.to_sentence, status: :see_other
     end
   end
 

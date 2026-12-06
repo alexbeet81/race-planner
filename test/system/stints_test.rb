@@ -1,28 +1,115 @@
 require "application_system_test_case"
 
+# Race one: Green Flag 08:00 UTC at 08:00 Time of Day, 24h, 108.9 L / 3.71 L per lap (29 laps), 74 s pit.
+# Alex (Europe/London) is on Stint 1 with a Night Reference Lap of 1:59.5: 2:00.707 in the Morning.
 class StintsTest < ApplicationSystemTestCase
   setup do
-    @stint = stints(:one)
-    @race = @stint.race
+    @race = races(:one)
+    @alex = drivers(:one)
   end
 
-  test "adding a stint" do
+  def add_driver(name, morning_lap = nil)
+    @race.drivers.create!(name:).tap do |driver|
+      driver.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: morning_lap) if morning_lap
+    end
+  end
+
+  test "the schedule lists every Stint with planned times, laps, In-Laps and the three clocks" do
     visit race_stints_url(@race)
-    click_on "+ Add Stint"
 
-    fill_in "Number", with: 2
-    select @stint.driver.name, from: "Driver"
-    click_on "Create Stint"
-
-    assert_text "Stint was successfully created"
+    within "#stint_1" do
+      assert_text "Alex"
+      assert_text "08:00 · Time of Day 08:00"
+      assert_text "Alex 09:00–09:59 BST" # Alex's Local Time
+      assert_text "08:59" # 29 × 120.707 + 74 s
+      assert_text "29 laps"
+      assert_text "In-Lap 29"
+    end
+    within "#stint_2" do # unassigned, still in every Driver's Local Time
+      assert_text "In-Lap 58"
+      assert_text "Alex 09:59–"
+    end
+    assert_selector "[id^='stint_']", minimum: 20
   end
 
-  test "editing a stint" do
-    visit edit_race_stint_url(@race, @stint)
+  test "changing a Stint's Driver recalculates later Stints" do
+    add_driver "Jo", "1:50.0"
+    visit race_stints_url(@race)
 
-    fill_in "Actual laps", with: 42
-    click_on "Update Stint"
+    within "#stint_1" do
+      select "Jo", from: "Driver"
+      click_on "Save"
+    end
 
-    assert_text "Stint was successfully updated"
+    assert_text "Stint 1 saved."
+    # 29 × 110 + 74 = 3264 s
+    within("#stint_2") { assert_text "Start 08:54" }
+  end
+
+  test "recording an Actual End shifts every later Stint" do
+    visit race_stints_url(@race)
+
+    within "#stint_1" do
+      fill_in "Actual End", with: "09:10"
+      fill_in "Actual Laps", with: "29"
+      click_on "Save"
+    end
+
+    assert_text "Stint 1 saved."
+    within("#stint_2") { assert_text "Start 09:10" }
+  end
+
+  test "the last Stint shows the fuel needed to reach the flag" do
+    visit race_stints_url(@race)
+
+    within(all("div[id^='stint_']").last) do
+      assert_text(/Fuel to the flag: standard [\d.]+ L \([\d.]+ L with a lap spare\) · fuel-save [\d.]+ L/)
+    end
+    assert_text "Fuel to the flag", count: 1
+  end
+
+  test "a Driver can't be put on a Stint without a standard Reference Lap" do
+    add_driver "Jo"
+    visit race_stints_url(@race)
+
+    within "#stint_2" do
+      select "Jo", from: "Driver"
+      click_on "Save"
+    end
+
+    assert_text "Driver needs a standard Reference Lap first"
+    within("#stint_2") { assert_select "Driver", selected: "Unassigned" }
+  end
+
+  test "a Driver on a Stint can't remove their last standard Reference Lap" do
+    visit race_driver_url(@race, @alex)
+
+    fill_in "Night standard", with: ""
+    click_on "Save lap times"
+
+    assert_text "Alex is on a Stint, so needs at least one standard Reference Lap"
+    visit race_driver_url(@race, @alex)
+    assert_field "Night standard", with: "1:59.5"
+  end
+  test "the summary shows expected total laps and each Driver's laps against Fair Share" do
+    add_driver "Jo", "1:50.0" # on no Stint: not shown, not in the divisor
+    visit race_stints_url(@race)
+
+    total = find("#expected_total_laps").text.to_i
+    assert_operator total, :>, 29 * 4 # Alex alone is short of ¼ of the race
+    within("#fair_share") do
+      assert_text "Alex 29 laps"
+      assert_text "not met"
+      assert_no_text "Jo"
+    end
+
+    within "#stint_1" do
+      fill_in "Actual Laps", with: "20"
+      click_on "Save"
+    end
+
+    assert_text "Stint 1 saved."
+    assert_selector "#expected_total_laps", text: (total - 9).to_s
+    within("#fair_share") { assert_text "Alex 20 laps" }
   end
 end

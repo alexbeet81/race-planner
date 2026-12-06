@@ -1,9 +1,9 @@
 require "test_helper"
 
-# Seam 1: give RacePlan a Race, assert on the plan it returns.
+# Seam 1: give Schedule a Race, assert on the Schedule it returns.
 # Default periods: Morning 04:00 1.00, Afternoon 11:00 1.01, Evening 18:00 0.99, Night 21:00 0.99.
 # Green Flag 08:00 real time and 08:00 Time of Day, so the two clocks match until midnight.
-class RacePlanTest < ActiveSupport::TestCase
+class ScheduleTest < ActiveSupport::TestCase
   setup do
     @race = Race.create!(race_settings(fuel_save_fuel_per_lap: "3.61"))
     @morning = @race.time_of_day_periods.find_by!(name: "Morning")
@@ -15,7 +15,7 @@ class RacePlanTest < ActiveSupport::TestCase
 
   def stint(number, **attributes) = @race.stints.create!(number:, **attributes)
 
-  def plan = RacePlan.for(@race.reload)
+  def schedule = Schedule.for(@race.reload)
 
   def at(hh_mm_ss) = Time.zone.parse("2026-09-19 #{hh_mm_ss}")
 
@@ -28,7 +28,7 @@ class RacePlanTest < ActiveSupport::TestCase
     stint 3, driver: drivers[2]
     stint 4, driver: drivers[3], fuel_mode: "fuel_save"
 
-    rows = plan.stints.first(5).map { [ it.number, it.driver&.name, it.start_at, it.laps, it.lap_time, it.planned_end_at, it.ideal_in_lap ] }
+    rows = schedule.stints.first(5).map { [ it.number, it.driver&.name, it.start_at, it.laps, it.lap_time, it.planned_end_at, it.ideal_in_lap ] }
 
     assert_equal [
       # 108.9 ÷ 3.71 = 29 laps; 29 × 120 + 74 = 3554 s
@@ -59,7 +59,7 @@ class RacePlanTest < ActiveSupport::TestCase
     stint 4, driver: stephen, fuel_mode: "fuel_save"
     stint 5, driver: stephen, fuel_mode: "fuel_save"
 
-    rows = plan.stints.first(5).map { [ it.start_at, it.laps, it.planned_end_at.round, it.ideal_in_lap ] }
+    rows = schedule.stints.first(5).map { [ it.start_at, it.laps, it.planned_end_at.round, it.ideal_in_lap ] }
 
     # Workbook columns: GMT Start, Calc Laps, GMT End (to the second, as the sheet shows it), Ideal In-Lap
     assert_equal [
@@ -76,7 +76,7 @@ class RacePlanTest < ActiveSupport::TestCase
     driver("A", "2:00.0")
   end
 
-  def ends = plan.stints.map { [ it.number, it.start_at, it.laps, it.planned_end_at, it.last ] }
+  def ends = schedule.stints.map { [ it.number, it.start_at, it.laps, it.planned_end_at, it.last ] }
 
   test "Stints fill the race and the last one is cut short at the flag, with no pit stop" do
     two_hour_race
@@ -94,10 +94,10 @@ class RacePlanTest < ActiveSupport::TestCase
     assert_equal [ 2, at("09:00:00"), 29, at("09:59:14"), false ], ends[1]
     assert_equal [ 3, at("09:59:14"), 1, at("10:01:14"), true ], ends[2]
     # Later ideal In-Laps count on from the actual In-Lap
-    assert_equal [ 29, 57, 58 ], plan.stints.map(&:ideal_in_lap)
+    assert_equal [ 29, 57, 58 ], schedule.stints.map(&:ideal_in_lap)
 
     stint 2, actual_end_at: at("10:00:30")
-    assert_equal 2, plan.stints.size
+    assert_equal 2, schedule.stints.size
 
     @race.stints.find_by!(number: 2).update!(actual_end_at: nil)
     @race.stints.find_by!(number: 1).update!(actual_end_at: at("08:00:30"))
@@ -107,7 +107,7 @@ class RacePlanTest < ActiveSupport::TestCase
   test "the running ideal In-Lap counts recorded Actual Laps" do
     two_hour_race
     stint 1, actual_laps: 27
-    assert_equal [ 27, 56, 57 ], plan.stints.map(&:ideal_in_lap)
+    assert_equal [ 27, 56, 57 ], schedule.stints.map(&:ideal_in_lap)
   end
 
   test "a Pace Adjustment slows its Stint and every later one; tyres add their change time" do
@@ -116,19 +116,19 @@ class RacePlanTest < ActiveSupport::TestCase
     stint 2, pace_adjustment: 1, change_tyres: true
     stint 3, pace_adjustment: 0.5
 
-    assert_equal [ 120, 121, BigDecimal("121.5") ], plan.stints.map(&:lap_time)
+    assert_equal [ 120, 121, BigDecimal("121.5") ], schedule.stints.map(&:lap_time)
     # 29 × 121 + 74 + 20 = 3603 s
-    assert_equal at("09:59:17"), plan.stints[1].planned_end_at
+    assert_equal at("09:59:17"), schedule.stints[1].planned_end_at
   end
 
   test "Time of Day runs from its setting at the Green Flag and picks the period a Stint starts in" do
     @race.update!(green_flag_time_of_day: "10:30")
     driver("A", "2:00.0")
-    plan = self.plan
+    schedule = self.schedule
 
-    assert_equal "11:29", plan.time_of_day(at("08:59:14")).strftime("%H:%M")
+    assert_equal "11:29", schedule.time_of_day(at("08:59:14")).strftime("%H:%M")
     # Stint 2 starts at 11:29 Time of Day: Afternoon, 1.01
-    assert_equal [ 120, BigDecimal("121.2") ], plan.stints.first(2).map(&:lap_time)
+    assert_equal [ 120, BigDecimal("121.2") ], schedule.stints.first(2).map(&:lap_time)
   end
 
   test "fuel for the last Stint: time to the flag ÷ Lap Time × fuel per lap in each Fuel Mode, and with one more lap as a margin" do
@@ -137,14 +137,14 @@ class RacePlanTest < ActiveSupport::TestCase
     # Last Stint starts 09:29:14 with 1846 s to the flag: 15.383 laps of 120 s, or 15.292 of 120.72 s fuel-save
     assert_equal({ "standard" => [ BigDecimal("57.07"), BigDecimal("60.78") ],
                    "fuel_save" => [ BigDecimal("55.2"), BigDecimal("58.81") ] },
-                 plan.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
+                 schedule.last_stint_fuel.to_h { [ it.fuel_mode, [ it.litres, it.with_margin ] ] })
   end
 
   def available(driver, status, *hh_mms)
     hh_mms.each { @race.driver_availabilities.create!(driver:, status:, window_start_at: at(it), window_end_at: at(it) + 30.minutes) }
   end
 
-  def warnings = plan.stints.map { plan.warnings(it) }
+  def warnings = schedule.stints.map { schedule.warnings(it) }
 
   test "a Stint warns when its Driver isn't open for every slot it touches, including the slot it ends in" do
     two_hour_race
@@ -191,10 +191,10 @@ class RacePlanTest < ActiveSupport::TestCase
   # Two-hour race, all Morning at 2:00.0: Stints of 29, 29 and 1 laps.
   test "expected total laps count Actual Laps for finished Stints and expected laps for the rest" do
     two_hour_race
-    assert_equal 59, plan.expected_total_laps
+    assert_equal 59, schedule.expected_total_laps
 
     stint 1, actual_laps: 27
-    assert_equal 57, plan.expected_total_laps
+    assert_equal 57, schedule.expected_total_laps
   end
 
   test "Fair Share is a quarter of the expected total laps over the Drivers on a Stint" do
@@ -205,20 +205,20 @@ class RacePlanTest < ActiveSupport::TestCase
     stint 2, driver: b
     stint 3, driver: a
 
-    plan = self.plan
+    schedule = self.schedule
     # 57 ÷ 4 ÷ 2 = 7.125
-    assert_equal Rational(57, 8), plan.fair_share
-    assert_equal({ a => 28, b => 29 }, plan.driver_laps)
+    assert_equal Rational(57, 8), schedule.fair_share
+    assert_equal({ a => 28, b => 29 }, schedule.driver_laps)
   end
 
   test "with no Driver on a Stint there is no Fair Share" do
     two_hour_race
-    assert_nil plan.fair_share
-    assert_empty plan.driver_laps
+    assert_nil schedule.fair_share
+    assert_empty schedule.driver_laps
   end
 
   test "with no Reference Laps there is no schedule" do
-    assert_empty plan.stints
-    assert_empty plan.last_stint_fuel
+    assert_empty schedule.stints
+    assert_empty schedule.last_stint_fuel
   end
 end

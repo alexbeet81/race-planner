@@ -22,6 +22,10 @@ _Avoid_: Racer, member
 
 ## Schedule
 
+**Schedule**:
+The **Stints** of a **Race** in order, each with its start, laps and **Planned End**, through to the flag, plus the fuel needed for the last one. Worked out from the **Race's** settings, **Drivers**, **Reference Laps** and what the team has entered on each **Stint**; never typed in.
+_Avoid_: Race plan, plan, stint list
+
 **Stint**:
 One tank of fuel: the stretch of a **Race** between two pit stops, driven by one **Driver**. A driver's turn in the car is one or more consecutive **Stints**.
 _Avoid_: Fuel stint, double stint (as a separate thing), shift

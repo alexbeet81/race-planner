@@ -1,4 +1,4 @@
-# Stints keep only inputs and actuals; planned times, laps and In-Laps are calculated by RacePlan.
+# Stints keep only inputs and actuals; planned times, laps and In-Laps are calculated by Schedule.
 class StintPlanInputs < ActiveRecord::Migration[8.1]
   def change
     change_table :stints, bulk: true do |t|

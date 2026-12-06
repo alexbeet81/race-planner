@@ -81,14 +81,14 @@ class LapTimeTest < ActiveSupport::TestCase
     assert_equal 2, @driver.reference_laps.reload.size
   end
 
-  test "the last standard Reference Lap is kept only while the Driver is on a Stint in the plan" do
+  test "the last standard Reference Lap is kept only while the Driver is on a Stint in the Schedule" do
     @race.update!(race_duration_hours: "2") # Stints 1 to 3
     enter :night, "2:00.0"
     @race.stints.create!(number: 1, driver: @driver)
     assert_equal [ "Alex is on a Stint, so needs at least one standard Reference Lap" ],
                  @driver.enter_reference_laps(@periods[:night] => { "standard" => "" })
 
-    @race.stints.find_by!(number: 1).update_columns(number: 9) # past the flag: not in the plan
+    @race.stints.find_by!(number: 1).update_columns(number: 9) # past the flag: not in the Schedule
     assert_empty @driver.reload.enter_reference_laps(@periods[:night] => { "standard" => "" })
   end
 

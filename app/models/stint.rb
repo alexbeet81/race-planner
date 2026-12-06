@@ -1,5 +1,5 @@
 # A Stint row holds only what the team chose (Driver, Fuel Mode, tyres, Pace Adjustment) and what happened
-# (actuals). RacePlan works out the rest; a Stint the team hasn't touched has no row and uses the defaults.
+# (actuals). Schedule works out the rest; a Stint the team hasn't touched has no row and uses the defaults.
 class Stint < ApplicationRecord
   include TypedTimeParts
 

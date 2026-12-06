@@ -2,7 +2,7 @@ class StintsController < ApplicationController
   before_action :set_race
 
   def index
-    @plan = RacePlan.for(@race)
+    @schedule = Schedule.for(@race)
   end
 
   # Stints are addressed by number: one the team hasn't touched yet gets its row on first save.

@@ -58,7 +58,7 @@ class Driver < ApplicationRecord
   # a blank cell removes its Reference Lap, a missing one is left alone. Returns error messages; nothing is saved if there are any.
   def enter_reference_laps(cells)
     errors = []
-    on_a_stint = RacePlan.for(race).stints.any? { it.driver == self } # before the change, which can empty the plan
+    on_a_stint = Schedule.for(race).stints.any? { it.driver == self } # before the change, which can empty the Schedule
     transaction do
       cells.each do |period, typed|
         ReferenceLap.fuel_modes.each_key do |mode|

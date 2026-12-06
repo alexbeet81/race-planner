@@ -72,11 +72,11 @@ class RacesTest < ApplicationSystemTestCase
     assert_text "Period saved."
     assert_equal 1.002, time_of_day_periods(:morning).reload.factor.to_f
 
-    within "#time_of_day_period_#{time_of_day_periods(:night).id}" do
+    within "#time_of_day_period_#{time_of_day_periods(:morning).id}" do # Night holds Alex's Reference Lap
       click_on "Remove"
     end
     assert_text "Period removed."
-    assert_equal %w[Morning Dusk], @race.time_of_day_periods.pluck(:name)
+    assert_equal %w[Dusk Night], @race.time_of_day_periods.pluck(:name)
   end
 
   test "deleting a race needs its name typed" do

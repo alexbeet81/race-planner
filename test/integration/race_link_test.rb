@@ -26,10 +26,10 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
   end
 
   test "child pages exist only under their own race's token" do
-    get edit_race_stint_url(@race, stints(:one))
+    get race_driver_url(@race, drivers(:one))
     assert_response :success
 
-    get edit_race_stint_url(@other, stints(:one))
+    get race_driver_url(@other, drivers(:one))
     assert_response :not_found
     patch race_driver_url(@other, drivers(:one)), params: { driver: { name: "Hijack" } }
     assert_response :not_found
@@ -44,7 +44,7 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
 
   test "a driver from another race can't be attached" do
     assert_no_difference "Stint.count" do
-      post race_stints_url(@other), params: { stint: { number: 9, driver_id: drivers(:one).id } }
+      patch race_stint_url(@other, 9), params: { stint: { driver_id: drivers(:one).id } }
     end
     assert_no_difference "DriverAvailability.count" do
       post race_driver_availabilities_url(@other), params: { driver_availability: {

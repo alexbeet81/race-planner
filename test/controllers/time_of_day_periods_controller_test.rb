@@ -54,4 +54,15 @@ class TimeOfDayPeriodsControllerTest < ActionDispatch::IntegrationTest
     patch race_time_of_day_period_url(races(:two), time_of_day_periods(:morning)), params: { time_of_day_period: { name: "Hijack" } }
     assert_response :not_found
   end
+
+  test "a period can't take a Driver on a Stint's last standard Reference Lap with it" do
+    driver = drivers(:one) # its only Reference Lap is a standard one at Night
+    @race.stints.find_or_create_by!(number: 1).update!(driver:)
+
+    assert_no_difference("TimeOfDayPeriod.count") { delete race_time_of_day_period_url(@race, time_of_day_periods(:night)) }
+    assert_equal "Alex is on a Stint and would have no standard Reference Lap left", flash[:alert]
+
+    driver.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "2:00")
+    assert_difference("TimeOfDayPeriod.count", -1) { delete race_time_of_day_period_url(@race, time_of_day_periods(:night)) }
+  end
 end

@@ -65,3 +65,4 @@
 .devcontainer/config/claude/shell-snapshots/
 .devcontainer/config/claude/skills/.trash/
 .devcontainer/config/claude/skills/synced/
+/node_modules

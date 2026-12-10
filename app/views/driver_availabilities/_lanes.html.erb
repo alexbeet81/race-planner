@@ -1,0 +1,87 @@
+<%# Availability lanes (desktop): one per Driver plus Unassigned. Availability is painted behind, the Stints sit on top.
+    Pick a status, then click a half-hour or drag along a lane (lanes_controller). %>
+<% zone = clock && you ? you.time_zone : "UTC" %>
+<% slot_rem = "width: #{DriverAvailabilitiesHelper::LANE_REM}rem" %>
+<% tool = "min-h-9 flex items-center rounded border px-3 font-body text-sm" %>
+
+<div class="hidden sm:block space-y-4" data-controller="lanes">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="font-body text-sm text-zinc-400 mr-1">Paint:</span>
+    <% DriverAvailability::PAINT_STATUSES.each do |value| %>
+      <%= link_to value.capitalize, race_driver_availabilities_path(race, status: value, clock:),
+            aria: { current: (value == status).to_s },
+            class: "#{tool} #{slot_colours(value == "clear" ? nil : value)} #{"ring-2 ring-sky-400" if value == status}" %>
+    <% end %>
+  </div>
+
+  <div class="overflow-x-auto pb-2">
+    <div class="min-w-max space-y-1">
+      <div id="time_rows" class="space-y-1">
+        <div class="flex items-center">
+          <nav class="w-44 shrink-0 flex gap-1 pr-3 font-body text-xs">
+            <%= link_to "Real Time (UTC)", race_driver_availabilities_path(race, status:), aria: { current: (!clock).to_s },
+                  class: clock ? "text-zinc-500 hover:text-sky-400" : "text-white" %>
+            <% if you %>
+              <span class="text-zinc-700">/</span>
+              <%= link_to "My Local Time (#{slots.first.in_time_zone(you.time_zone).strftime("%Z")})",
+                    race_driver_availabilities_path(race, status:, clock: "local"), aria: { current: clock.present?.to_s },
+                    class: clock ? "text-white" : "text-zinc-500 hover:text-sky-400" %>
+            <% end %>
+          </nav>
+          <% slots.each_slice(2) do |hour| %>
+            <span data-real-time class="shrink-0 font-body text-xs text-zinc-400 tabular-nums" style="width: <%= DriverAvailabilitiesHelper::LANE_REM * hour.size %>rem">
+              <%= hour.first.in_time_zone(zone).strftime("%H:%M") %>
+            </span>
+          <% end %>
+        </div>
+        <div class="flex items-center">
+          <span class="w-44 shrink-0 pr-3 font-body text-xs text-zinc-500">Time of Day</span>
+          <% slots.each_with_index do |slot, i| %>
+            <span class="shrink-0 h-5 font-body text-xs text-zinc-500 tabular-nums <%= "bg-indigo-950/70" if schedule.period_at(slot)&.name == "Night" %>" style="<%= slot_rem %>">
+              <%= race.time_of_day(slot).strftime("%H:%M") if i.even? %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <% [ *drivers, nil ].each do |driver| %>
+        <% stints = schedule.stints.select { it.driver == driver } %>
+        <div data-lane="<%= driver&.name || "Unassigned" %>" class="flex items-stretch">
+          <div class="w-44 shrink-0 pr-3 py-1 border-l-4 pl-2" style="border-color: <%= driver&.colour || "#52525b" %>">
+            <p class="font-body font-semibold text-sm text-white truncate"><%= driver ? "#{driver.name}#{" (you)" if driver == you}" : "Unassigned" %></p>
+            <p class="font-body text-xs text-zinc-500">
+              <%= driver || stints.none? ? pluralize(stints.size, "Stint") : "#{stints.size} need a Driver" %>
+            </p>
+          </div>
+          <div class="relative select-none">
+            <% if driver %>
+              <%= form_with url: paint_race_driver_availabilities_path(race), class: "flex h-12",
+                    data: { action: "pointerdown->lanes#start pointerup->lanes#end" } do |f| %>
+                <%= f.hidden_field :driver_id, value: driver.id %>
+                <%= f.hidden_field :status, value: status %>
+                <%= f.hidden_field :clock, value: clock %>
+                <%= f.hidden_field :from, value: "" %>
+                <% slots.each do |slot| %>
+                  <% slot_status = slot_map[[driver.id, slot.to_i]]&.status %>
+                  <% label = "#{driver.name} #{slot.strftime('%H:%M')} UTC (#{slot.in_time_zone(driver.time_zone).strftime('%H:%M %Z')}): #{slot_status&.capitalize || 'Not set'}" %>
+                  <button type="submit" name="to" value="<%= slot.iso8601 %>" id="slot_<%= driver.id %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
+                          class="shrink-0 border cursor-pointer <%= slot_colours(slot_status) %>" style="<%= slot_rem %>"></button>
+                <% end %>
+              <% end %>
+            <% else %>
+              <div class="h-12 bg-zinc-900 border border-zinc-800" style="width: <%= DriverAvailabilitiesHelper::LANE_REM * slots.size %>rem"></div>
+            <% end %>
+            <% stints.each do |planned| %>
+              <% fuel_save = planned.fuel_mode.to_s.inquiry.fuel_save? %>
+              <span class="pointer-events-none absolute top-2.5 bottom-2.5 overflow-hidden rounded px-1 font-body font-bold text-xs leading-7 text-zinc-950 ring-1 ring-zinc-950/60"
+                    title="Stint <%= planned.number %>: <%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC<%= ", fuel-save" if fuel_save %>"
+                    style="<%= lane_position(race, planned) %>; background-color: <%= driver&.colour || "#a1a1aa" %>;<%= " background-image: repeating-linear-gradient(45deg, rgb(0 0 0 / 0.3) 0 3px, transparent 3px 7px)" if fuel_save %>">#<%= planned.number %></span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <p class="font-body text-xs text-zinc-600">Pick Open, Tentative, Blocked or Clear, then click a half-hour or drag along a lane. Stints warn when their Driver isn't open.</p>
+</div>

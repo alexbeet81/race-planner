@@ -17,7 +17,6 @@ Rails.application.routes.draw do
     resources :time_of_day_periods, path: "periods", only: %i[create update destroy]
     resources :driver_availabilities, path: "availability", only: :index do
       collection do
-        post :toggle_slot
         post :paint
       end
     end

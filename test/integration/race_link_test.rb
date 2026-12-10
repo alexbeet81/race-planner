@@ -45,7 +45,7 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
       patch race_stint_url(@other, 9), params: { stint: { driver_id: drivers(:one).id } }
     end
     assert_no_difference "DriverAvailability.count" do
-      post toggle_slot_race_driver_availabilities_url(@other), params: { driver_id: drivers(:one).id, slot_start: "2026-09-19 08:00" }
+      post paint_race_driver_availabilities_url(@other), params: { driver_id: drivers(:one).id, status: "open", to: "2026-09-19T08:00:00Z" }
     end
     assert_response :not_found
   end

@@ -7,22 +7,56 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     @driver = drivers(:one)
   end
 
-  test "the grid covers the Race in 30-minute slots, in Real Time and each Driver's Local Time" do
-    visit race_driver_availabilities_url(@race)
+  test "lanes for each Driver plus Unassigned, your lane first, with Stints on top" do
+    @race.drivers.create!(name: "Ann", colour: "#22c55e")
+    unassigned = Schedule.for(@race).stints.count { !it.driver }
 
-    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Unassigned"
-    assert_selector :button, "Alex 07:30 UTC (08:30 BST): Unassigned"
-    assert_selector "[id^='slot_#{@driver.id}_']", count: 48
+    visit race_driver_availabilities_url(@race)
+    assert_equal [ "Alex", "Ann", "Unassigned" ], all("[data-lane]").map { it["data-lane"] }
+    within("[data-lane='Alex']") { assert_text "1 Stint"; assert_text "#1" }
+    within("[data-lane='Unassigned']") { assert_text "#{unassigned} need a Driver"; assert_text "#2" }
+
+    select "Ann", from: "Who are you?"
+    click_on "Set"
+    within("[data-lane='Ann']") { assert_text "Ann (you)"; assert_text "0 Stints" }
+    assert_equal [ "Ann", "Alex", "Unassigned" ], all("[data-lane]").map { it["data-lane"] }
   end
 
-  test "clicking a slot cycles its status" do
+  test "the time row switches between Real Time (UTC) and My Local Time, under the in-game Time of Day row" do
+    visit race_driver_availabilities_url(@race)
+    select "Alex", from: "Who are you?"
+    click_on "Set"
+
+    within("#time_rows") do
+      assert_text "Time of Day"
+      assert_selector "[data-real-time]", text: "08:00", match: :first
+      click_on "My Local Time (BST)"
+      assert_selector "[data-real-time]", text: "09:00", match: :first
+      click_on "Real Time (UTC)"
+      assert_selector "[data-real-time]", text: "08:00", match: :first
+    end
+  end
+
+  test "clicking a half-hour paints it with the chosen status, and Clear removes it" do
     visit race_driver_availabilities_url(@race)
 
-    find(:button, "Alex 08:00 UTC (09:00 BST): Unassigned").click
-    find(:button, "Alex 08:00 UTC (09:00 BST): Open").click
+    click_on "Tentative"
+    find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Tentative"
+
+    click_on "Clear"
     find(:button, "Alex 08:00 UTC (09:00 BST): Tentative").click
-    find(:button, "Alex 08:00 UTC (09:00 BST): Blocked").click
-    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Unassigned"
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
+  end
+
+  test "dragging along a lane paints the whole range" do
+    visit race_driver_availabilities_url(@race)
+
+    find(:button, "Alex 08:00 UTC (09:00 BST): Not set").drag_to find(:button, "Alex 09:00 UTC (10:00 BST): Not set")
+    assert_selector :button, "Alex 09:00 UTC (10:00 BST): Open"
+    assert_selector :button, "Alex 08:30 UTC (09:30 BST): Open"
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Open"
+    assert_selector :button, "Alex 09:30 UTC (10:30 BST): Not set"
   end
 
   test "a Stint warns when its Driver isn't open for it, but is still saved" do
@@ -30,8 +64,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     within("#stint_1") { assert_text "Alex isn't open for all of this Stint" }
 
     visit race_driver_availabilities_url(@race)
-    find(:button, "Alex 08:00 UTC (09:00 BST): Unassigned").click
-    find(:button, "Alex 08:30 UTC (09:30 BST): Unassigned").click
+    find(:button, "Alex 08:00 UTC (09:00 BST): Not set").drag_to find(:button, "Alex 08:30 UTC (09:30 BST): Not set")
     assert_selector :button, "Alex 08:30 UTC (09:30 BST): Open"
 
     visit race_stints_url(@race)

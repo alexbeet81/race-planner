@@ -1,0 +1,104 @@
+<%# The planning grid (desktop): a timing sheet, one row per Stint, every cell autosaving its own field.
+    Rows are CSS grids sharing one column template; it scrolls sideways (and down) under a sticky header. %>
+<% field = "w-full bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 py-1 text-sm text-white placeholder-zinc-500 [color-scheme:dark]" %>
+<% actuals = race.started? %><%# the actual columns: once the race is running, and still editable afterwards %>
+<% columns = [ [ "Stint · Driver", "13rem" ], [ "Fuel", "4.5rem" ], [ "Tyres", "3.5rem" ], [ "Pace adj. (s)", "5.5rem" ],
+               [ "Start (UTC)", "5rem" ], [ "Planned End", "5.5rem" ],
+               *([ [ "Actual End", "13rem" ], [ "Actual Laps", "5.5rem" ], [ "In-Lap", "5rem" ] ] if actuals),
+               [ "Time of Day", "5.5rem" ], [ "Laps", "5.5rem" ], [ "Lap Time", "5.5rem" ], [ "Driver's local time", "12rem" ],
+               [ "Warnings", "minmax(16rem, 1fr)" ], [ "Status", "8rem" ] ] %>
+<% row = "grid gap-x-3 items-center px-3 min-w-full w-max" %>
+<% template = "grid-template-columns: #{columns.map(&:last).join(" ")}" %>
+<% sr = "sr-only" %>
+
+<div id="stint_grid" role="table" aria-label="Schedule" data-controller="grid" data-action="keydown->grid#move"
+     class="hidden sm:block max-h-[75vh] overflow-auto rounded-xl border border-zinc-800 tabular-nums">
+  <div role="row" class="<%= row %> sticky top-0 z-10 py-2 bg-zinc-900 border-b border-zinc-800" style="<%= template %>">
+    <% columns.each do |name, _| %>
+      <span role="columnheader" class="text-xs text-zinc-500 uppercase tracking-wider whitespace-nowrap"><%= name %></span>
+    <% end %>
+  </div>
+
+  <% schedule.stints.each do |planned| %>
+    <% stint = planned.stint %>
+    <% n = planned.number %>
+    <% yours = planned.driver && planned.driver == you %>
+    <% on_track_here = n == on_track&.number %>
+    <% warnings = planned.driver ? schedule.warnings(planned) : [ "No Driver", *schedule.warnings(planned) ] %>
+    <div id="stint_<%= n %>" role="row" data-grid-row
+         class="<%= row %> py-1.5 border-b border-zinc-800 border-l-4 text-sm text-zinc-300 <%= on_track_here ? "bg-yellow-400/10" : "bg-zinc-950" %>"
+         style="<%= template %>; border-left-color: <%= yours ? planned.driver.colour : "transparent" %>">
+      <%= form_with model: stint, url: race_stint_path(race, n), method: :patch, namespace: "stint_#{n}", class: "contents",
+            data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+        <span role="cell" class="flex items-center">
+          <span class="shrink-0 rounded-l px-2 py-1 border border-r-0 border-transparent font-bold text-zinc-950"
+                style="background-color: <%= planned.driver&.colour || "#52525b" %>">#<%= n %></span>
+          <%= f.label :driver_id, "Driver for Stint #{n}", class: sr %>
+          <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, class: "#{field} rounded-l-none" %>
+        </span>
+
+        <span role="cell" class="group relative">
+          <%= f.label :fuel_mode, "Fuel-save for Stint #{n}", class: sr %>
+          <%= f.check_box :fuel_mode, { class: "peer absolute inset-0 size-full appearance-none rounded cursor-pointer" }, "fuel_save", "standard" %>
+          <span aria-hidden="true" class="block rounded border px-2 py-1 text-center text-xs font-bold border-zinc-700 text-zinc-300
+                peer-checked:bg-yellow-400 peer-checked:border-yellow-400 peer-checked:text-zinc-950">
+            <span class="group-has-[:checked]:hidden">STD</span><span class="hidden group-has-[:checked]:inline">SAVE</span>
+          </span>
+        </span>
+
+        <span role="cell" class="relative size-8">
+          <%= f.label :change_tyres, "Change tyres for Stint #{n}", class: sr %>
+          <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full appearance-none rounded-full cursor-pointer" %>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-8 text-zinc-700 peer-checked:text-sky-400">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="4" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+        </span>
+
+        <span role="cell">
+          <%= f.label :pace_adjustment, "Pace Adjustment for Stint #{n}", class: sr %>
+          <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: field %>
+        </span>
+
+        <span role="cell" data-column="start"><%= tag.time(planned.start_at.strftime("%H:%M"), datetime: planned.start_at.iso8601) %></span>
+        <span role="cell" data-column="planned_end"><%= tag.time(planned.planned_end_at.strftime("%H:%M"), datetime: planned.planned_end_at.iso8601) %></span>
+
+        <% if actuals %>
+          <span role="cell" class="flex gap-1">
+            <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date for Stint #{n}", class: field %>
+            <%= f.label :actual_end_time, "Actual End for Stint #{n}", class: sr %>
+            <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: "#{field} w-20" %>
+          </span>
+          <span role="cell">
+            <%= f.label :actual_laps, "Actual Laps for Stint #{n}", class: sr %>
+            <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, class: field %>
+          </span>
+          <span role="cell">
+            <%= f.label :actual_in_lap, "Actual In-Lap for Stint #{n}", class: sr %>
+            <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: field %>
+          </span>
+        <% end %>
+
+        <span role="cell" data-column="time_of_day"><%= race.time_of_day(planned.start_at).strftime("%H:%M") %>
+          <span class="text-xs text-zinc-500"><%= schedule.period_at(planned.start_at)&.name %></span></span>
+        <span role="cell" data-column="laps" class="<%= "text-yellow-400" if planned.last %>"><%= planned.laps %><%= " → flag" if planned.last %></span>
+        <span role="cell" data-column="lap_time"><%= format_lap_time(planned.lap_time) %></span>
+        <span role="cell" class="text-xs text-zinc-400"><%= local_times(planned.driver ? [ planned.driver ] : race.drivers, planned) %></span>
+
+        <span role="cell" data-column="warnings" class="text-xs text-amber-400 space-y-0.5">
+          <% warnings.each do |warning| %><span class="block">⚠ <%= warning %></span><% end %>
+          <% if planned.last %>
+            <span class="block text-amber-300">Fuel to the flag:
+              <%= safe_join(schedule.last_stint_fuel.map { "#{FuelMode.label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }, " · ") %></span>
+          <% end %>
+        </span>
+
+        <span role="cell" class="text-xs">
+          <% if on_track_here %><span class="rounded-full bg-yellow-400 px-2 font-medium text-zinc-950">On track</span><% end %>
+          <% if yours %><span class="font-medium uppercase tracking-wider text-zinc-400">Your Stint</span><% end %>
+          <span id="stint_<%= n %>_status" role="status" data-turbo-permanent data-autosave-target="status" class="block text-zinc-400"></span>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

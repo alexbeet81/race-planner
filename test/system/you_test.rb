@@ -11,11 +11,11 @@ class YouTest < ApplicationSystemTestCase
 
     select "Alex", from: "Who are you?"
     click_on "Set"
-    within("#stint_1") { assert_text "Alex (you)" }
+    within("#stint_1") { assert_text(/Your Stint/i) }
     visit race_stints_url(@race) # reload
 
     assert_select "Who are you?", selected: "Alex"
-    within("#stint_1") { assert_text "Alex (you)"; assert_text(/Your Stint/i) }
+    within("#stint_1") { assert_text(/Your Stint/i) }
     within("#stint_2") { assert_no_text(/Your Stint/i) }
     visit race_driver_availabilities_url(@race)
     assert_text(/Alex \(you\)/i)

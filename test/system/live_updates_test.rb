@@ -47,30 +47,30 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     visit race_stints_url(race)
     within("#stint_1") { assert_no_button "Save" }
     within("#stint_3") do
-      fill_in "Pace Adjustment (s/lap)", with: "5.5\n" # Enter saves, and the server refuses it
+      fill_in "Pace Adjustment", with: "5.5\n" # Enter saves, and the server refuses it
       assert_text "Not saved: Pace adjustment must be between -5 and 5 seconds"
-      assert_field "Pace Adjustment (s/lap)", with: "5.5" # the typing is kept
+      assert_field "Pace Adjustment", with: "5.5" # the typing is kept
     end
     within("#save_status") { assert_text "1 change not saved" }
-    within("#stint_2") { fill_in "Pace Adjustment (s/lap)", with: "0.75" } # focused, not yet saved
+    within("#stint_2") { fill_in "Pace Adjustment", with: "0.75" } # focused, not yet saved
     teammate = current_window
 
     within_window open_new_window do
       visit race_stints_url(race)
-      within("#stint_2") { select "fuel-save", from: "Fuel Mode" }
+      within("#stint_2") { check "Fuel-save for Stint 2" }
       within("#stint_2") { assert_text "Saved" }
     end
 
     within_window(teammate) do
-      within("#stint_2") { assert_select "Fuel Mode", selected: "fuel-save" } # the teammate's save arrived
-      within("#stint_2") { assert_field "Pace Adjustment (s/lap)", with: "0.75" } # the focused typing survived it
-      within("#stint_3") { assert_field "Pace Adjustment (s/lap)", with: "5.5" }  # and so did the refused value
+      within("#stint_2") { assert_checked_field "Fuel-save for Stint 2" } # the teammate's save arrived
+      within("#stint_2") { assert_field "Pace Adjustment", with: "0.75" } # the focused typing survived it
+      within("#stint_3") { assert_field "Pace Adjustment", with: "5.5" }  # and so did the refused value
       within("#stint_2") do
-        find_field("Pace Adjustment (s/lap)").send_keys(:enter)
+        find_field("Pace Adjustment").send_keys(:enter)
         assert_text "Saved"
       end
       within("#stint_3") do
-        fill_in "Pace Adjustment (s/lap)", with: "-5\n"
+        fill_in "Pace Adjustment", with: "-5\n"
         assert_text "Saved"
       end
       within("#save_status") { assert_text "All changes saved" }
@@ -84,10 +84,10 @@ class LiveUpdatesTest < ApplicationSystemTestCase
   test "Esc puts back the last saved value before it saves" do
     visit race_stints_url(races(:one))
     within("#stint_1") do
-      field = find_field("Pace Adjustment (s/lap)")
+      field = find_field("Pace Adjustment")
       field.fill_in with: "3"
       field.send_keys(:escape)
-      assert_field "Pace Adjustment (s/lap)", with: ""
+      assert_field "Pace Adjustment", with: ""
       find_field("Driver").click # blur: nothing left to save
     end
     assert_nil races(:one).stints.find_by(number: 1).pace_adjustment

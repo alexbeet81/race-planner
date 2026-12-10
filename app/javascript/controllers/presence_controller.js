@@ -96,7 +96,7 @@ export default class extends Controller {
         status = document.createElement("span")
         status.dataset.changedBy = ""
         status.setAttribute("role", "status")
-        status.className = "block font-body text-xs text-sky-400"
+        status.className = "block col-span-full font-body text-xs text-sky-400" // a row of its own in the grid
         row.append(status)
       }
       if (live) status.textContent = `${by} changed this`

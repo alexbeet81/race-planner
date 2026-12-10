@@ -98,3 +98,17 @@ _Avoid_: Pace, driver factor, laptime
 **Pace Adjustment**:
 Extra time added to every lap from a given **Stint** onwards, for things like damage or tyre wear that slow the car for the rest of the **Race**.
 _Avoid_: Pace modifier, penalty, offset
+
+## Creating a Race
+
+**Preset**:
+A well-known sim event (e.g. Le Mans 24) a new **Race** can start from: its length, **Time Slots**, **Time-of-Day Periods** and rough **Car Class** figures. Kept in the repo as data; a **Race** copies what it needs, so changing a **Preset** never changes a **Race**.
+_Avoid_: Template, event
+
+**Time Slot**:
+One of a **Preset's** start times: its **Session Start**, **Green Flag** and **Time of Day** at the **Green Flag**.
+_Avoid_: Session, start time
+
+**Car Class**:
+A group of similar cars (GTP, LMP2, GT3) with rough tank size, fuel per lap, pit stop time and typical lap, used for a new **Race's** settings until the team measures its own.
+_Avoid_: Car, category

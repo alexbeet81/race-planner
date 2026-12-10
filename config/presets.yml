@@ -1,0 +1,90 @@
+# Presets: the well-known sim events a new Race can start from (GLOSSARY: Preset). Data, not tables: a Race copies
+# what it needs, so editing this file never changes an existing Race.
+#
+# PLACEHOLDERS: every date, Time Slot and figure below is a rough guess, not iRacing's published schedule.
+# Fill in the real special-event dates and slots before release.
+#
+# slots: Session Start and Green Flag in UTC, time_of_day = Time of Day at the Green Flag (HH:MM).
+# car_classes: rough fuel_tank (L), fuel_per_lap (L), pit_stop_seconds and typical_lap (m:ss.s) at this track.
+
+periods: &periods
+  - { name: Morning, start: "04:00", factor: 1.00 }
+  - { name: Afternoon, start: "11:00", factor: 1.01 }
+  - { name: Evening, start: "18:00", factor: 0.99 }
+  - { name: Night, start: "21:00", factor: 0.99 }
+
+# For a custom race: the same Car Classes with track-less guesses.
+car_classes:
+  - { name: GTP, fuel_tank: 88, fuel_per_lap: 3.0, pit_stop_seconds: 75, typical_lap: "1:45.0" }
+  - { name: LMP2, fuel_tank: 75, fuel_per_lap: 2.7, pit_stop_seconds: 70, typical_lap: "1:49.0" }
+  - { name: GT3, fuel_tank: 100, fuel_per_lap: 3.5, pit_stop_seconds: 75, typical_lap: "1:58.0" }
+
+presets:
+  - key: daytona-24
+    name: Daytona 24
+    track: Daytona International Speedway, Road Course
+    hours: 24
+    placeholder: true
+    periods: *periods
+    slots:
+      - { session_start: "2027-01-23 12:00", green_flag_at: "2027-01-23 12:45", time_of_day: "13:40" }
+      - { session_start: "2027-01-23 18:00", green_flag_at: "2027-01-23 18:45", time_of_day: "13:40" }
+      - { session_start: "2027-01-24 06:00", green_flag_at: "2027-01-24 06:45", time_of_day: "13:40" }
+    car_classes:
+      - { name: GTP, fuel_tank: 88, fuel_per_lap: 2.9, pit_stop_seconds: 75, typical_lap: "1:35.0" }
+      - { name: LMP2, fuel_tank: 75, fuel_per_lap: 2.6, pit_stop_seconds: 70, typical_lap: "1:39.0" }
+      - { name: GT3, fuel_tank: 100, fuel_per_lap: 3.3, pit_stop_seconds: 75, typical_lap: "1:46.0" }
+
+  - key: sebring-12
+    name: Sebring 12
+    track: Sebring International Raceway
+    hours: 12
+    placeholder: true
+    periods: *periods
+    slots:
+      - { session_start: "2027-03-20 13:00", green_flag_at: "2027-03-20 13:45", time_of_day: "10:40" }
+      - { session_start: "2027-03-20 19:00", green_flag_at: "2027-03-20 19:45", time_of_day: "10:40" }
+    car_classes:
+      - { name: GTP, fuel_tank: 88, fuel_per_lap: 3.2, pit_stop_seconds: 75, typical_lap: "1:50.0" }
+      - { name: LMP2, fuel_tank: 75, fuel_per_lap: 2.9, pit_stop_seconds: 70, typical_lap: "1:53.0" }
+      - { name: GT3, fuel_tank: 100, fuel_per_lap: 3.6, pit_stop_seconds: 75, typical_lap: "2:02.0" }
+
+  - key: le-mans-24
+    name: Le Mans 24
+    track: Circuit de la Sarthe
+    hours: 24
+    placeholder: true
+    periods: *periods
+    slots:
+      - { session_start: "2027-06-12 13:00", green_flag_at: "2027-06-12 14:00", time_of_day: "16:00" }
+      - { session_start: "2027-06-12 19:00", green_flag_at: "2027-06-12 20:00", time_of_day: "16:00" }
+    car_classes:
+      - { name: GTP, fuel_tank: 88, fuel_per_lap: 6.5, pit_stop_seconds: 80, typical_lap: "3:30.0" }
+      - { name: LMP2, fuel_tank: 75, fuel_per_lap: 5.9, pit_stop_seconds: 75, typical_lap: "3:36.0" }
+      - { name: GT3, fuel_tank: 100, fuel_per_lap: 7.2, pit_stop_seconds: 80, typical_lap: "3:58.0" }
+
+  - key: spa-24
+    name: Spa 24
+    track: Circuit de Spa-Francorchamps
+    hours: 24
+    placeholder: true
+    periods: *periods
+    slots:
+      - { session_start: "2027-07-24 14:00", green_flag_at: "2027-07-24 14:45", time_of_day: "16:30" }
+      - { session_start: "2027-07-24 20:00", green_flag_at: "2027-07-24 20:45", time_of_day: "16:30" }
+    car_classes:
+      - { name: GT3, fuel_tank: 100, fuel_per_lap: 4.1, pit_stop_seconds: 78, typical_lap: "2:18.0" }
+
+  - key: petit-le-mans
+    name: Petit Le Mans 10
+    track: Road Atlanta
+    hours: 10
+    placeholder: true
+    periods: *periods
+    slots:
+      - { session_start: "2027-10-09 15:00", green_flag_at: "2027-10-09 15:45", time_of_day: "11:10" }
+      - { session_start: "2027-10-09 21:00", green_flag_at: "2027-10-09 21:45", time_of_day: "11:10" }
+    car_classes:
+      - { name: GTP, fuel_tank: 88, fuel_per_lap: 2.4, pit_stop_seconds: 70, typical_lap: "1:10.5" }
+      - { name: LMP2, fuel_tank: 75, fuel_per_lap: 2.2, pit_stop_seconds: 65, typical_lap: "1:13.0" }
+      - { name: GT3, fuel_tank: 100, fuel_per_lap: 2.7, pit_stop_seconds: 70, typical_lap: "1:20.0" }

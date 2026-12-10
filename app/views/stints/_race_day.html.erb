@@ -20,10 +20,11 @@
           <%= on_track.laps %> laps · In-Lap <%= on_track.ideal_in_lap %> ·
           <%= FuelMode.label(on_track.fuel_mode) %><%= " · tyres" if on_track.change_tyres %>
         </p>
-        <p class="text-sm text-zinc-300">About lap <%= ((now - on_track.start_at) / on_track.lap_time).floor.clamp(0, on_track.laps - 1) + 1 %> of <%= on_track.laps %></p>
+        <% elapsed = now - on_track.start_at %>
         <% length = on_track.planned_end_at - on_track.start_at %>
+        <p class="text-sm text-zinc-300">About lap <%= (elapsed / on_track.lap_time).floor.clamp(0, on_track.laps - 1) + 1 %> of <%= on_track.laps %></p>
         <progress class="w-full accent-yellow-400" aria-label="Stint progress"
-                  max="<%= length.to_i %>" value="<%= (now - on_track.start_at).clamp(0, length).to_i %>"></progress>
+                  max="<%= length.to_i %>" value="<%= elapsed.clamp(0, length).to_i %>"></progress>
       </div>
 
       <%= form_with url: race_stint_path(race, on_track.number), method: :patch, scope: :stint, namespace: "race_day",

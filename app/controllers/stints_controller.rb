@@ -1,6 +1,17 @@
 class StintsController < ApplicationController
   before_action :set_race
 
+  # Stint columns the Undo toast describes, in display order.
+  UNDO_LABELS = {
+    "driver_id" => "Driver",
+    "fuel_mode" => "Fuel Mode",
+    "change_tyres" => "Change tyres",
+    "pace_adjustment" => "Pace Adjustment",
+    "actual_end_at" => "Actual End",
+    "actual_laps" => "Actual Laps",
+    "actual_in_lap" => "Actual In-Lap"
+  }.freeze
+
   def index
     @schedule = Schedule.for(@race)
   end
@@ -10,11 +21,9 @@ class StintsController < ApplicationController
     stint = @race.stints.find_or_initialize_by(number: params[:id])
     before = stint_params.keys.index_with { stint.public_send(it) }
     if stint.update(stint_params)
-      if (undo = undo_for(stint, before))
-        redirect_to race_stints_path(@race), flash: { undo: }, status: :see_other
-      else
-        redirect_to race_stints_path(@race), notice: "Stint #{stint.number} saved.", status: :see_other
-      end
+      undo = undo_for(stint, before)
+      message = undo ? { undo: } : { notice: "Stint #{stint.number} saved." }
+      redirect_to race_stints_path(@race), flash: message, status: :see_other
     else
       redirect_to race_stints_path(@race), alert: stint.errors.full_messages.to_sentence, status: :see_other
     end
@@ -32,10 +41,6 @@ class StintsController < ApplicationController
     changes = columns.map { "#{UNDO_LABELS[it]} → #{undo_value(stint, it)}" }
     { "stint" => stint.number, "description" => "Stint #{stint.number}: #{changes.join(", ")}", "values" => values }
   end
-
-  UNDO_LABELS = { "driver_id" => "Driver", "fuel_mode" => "Fuel Mode", "change_tyres" => "Change tyres",
-                  "pace_adjustment" => "Pace Adjustment", "actual_end_at" => "Actual End",
-                  "actual_laps" => "Actual Laps", "actual_in_lap" => "Actual In-Lap" }.freeze
 
   # actual_end_date / actual_end_time are typed parts of actual_end_at.
   def column_for(param) = param.to_s.sub(/\Aactual_end_(date|time)\z/, "actual_end_at")

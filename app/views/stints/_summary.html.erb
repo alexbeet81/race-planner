@@ -8,10 +8,10 @@
     <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">
       Fair Share<%= ": #{schedule.fair_share.to_f.round(1)} laps each" if schedule.fair_share %>
     </p>
-    <ul class="font-body text-sm text-zinc-300 space-y-0.5">
+    <ul class="font-body text-sm text-zinc-300 flex gap-2 overflow-x-auto sm:block sm:space-y-0.5">
       <% schedule.driver_laps.each do |driver, laps| %>
         <% met = laps >= schedule.fair_share %>
-        <li>
+        <li class="shrink-0 whitespace-nowrap rounded-full bg-zinc-800 px-3 py-1 sm:bg-transparent sm:p-0 sm:rounded-none">
           <span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background-color: <%= driver.colour %>"></span>
           <%= driver.name %> <%= laps %> laps
           <span class="<%= met ? "text-green-400" : "text-red-400" %>"><%= met ? "met" : "not met" %></span>

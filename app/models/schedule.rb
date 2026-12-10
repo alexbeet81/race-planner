@@ -65,6 +65,12 @@ class Schedule
     @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
   end
 
+  # The Time-of-Day Period a moment falls in.
+  def period_at(at)
+    seconds = race.time_of_day(at).seconds_since_midnight
+    @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
+  end
+
   private
 
   # Every Availability slot the Stint touches up to the flag must be open (a missing entry isn't). Slots past the
@@ -110,11 +116,6 @@ class Schedule
       start = stint.actual_end_at || planned_end
     end
     planned
-  end
-
-  def period_at(at)
-    seconds = race.time_of_day(at).seconds_since_midnight
-    @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
   end
 
   # The Driver's Lap Time, or for an unassigned Stint the average of every Driver who has one.

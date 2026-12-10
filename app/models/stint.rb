@@ -7,6 +7,8 @@ class Stint < ApplicationRecord
   belongs_to :driver, optional: true
   belongs_to :race
 
+  scope :assigned, -> { where.not(driver_id: nil) }
+
   datetime_parts :actual_end_at, as: :actual_end
 
   validates :number, numericality: { only_integer: true, greater_than: 0 }, uniqueness: { scope: :race_id }

@@ -31,7 +31,7 @@ class StintsController < ApplicationController
 
   # "Unassign all Stints" (Availability tab): one operation on the Race, clearing only each Stint's Driver.
   def unassign_all
-    assigned = @race.stints.where.not(driver_id: nil)
+    assigned = @race.stints.assigned
     drivers = assigned.pluck(:number, :driver_id).to_h { |number, driver_id| [ number.to_s, driver_id.to_s ] }
     assigned.update_all(driver_id: nil)
     @race.refresh_open_pages

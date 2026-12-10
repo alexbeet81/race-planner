@@ -20,16 +20,21 @@ class DriversTest < ApplicationSystemTestCase
     assert_field "Name", with: "Jo"
   end
 
-  test "editing a driver" do
+  test "editing a driver autosaves; a refused change is shown in place and keeps the typing" do
     visit race_drivers_url(@race)
 
     within "#driver_#{@driver.id}" do
-      fill_in "Name", with: "Renamed"
-      click_on "Save"
+      assert_no_button "Save"
+      fill_in "Name", with: "Renamed\n"
+      assert_text "Saved"
+      select "(GMT+09:00) Asia/Tokyo", from: "Time zone"
+      assert_text "Saved"
+      fill_in "Max Stints in a row", with: "0\n"
+      assert_text "Not saved"
+      assert_field "Max Stints in a row", with: "0"
     end
 
-    assert_text "Driver saved."
-    assert_field "Name", with: "Renamed"
+    assert_equal [ "Renamed", "Asia/Tokyo" ], @driver.reload.values_at(:name, :time_zone)
   end
 
   test "a driver without a name is refused" do
@@ -52,18 +57,22 @@ class DriversTest < ApplicationSystemTestCase
     visit race_drivers_url(@race)
     within("#driver_#{@driver.id}") { click_on "Lap times" }
 
-    fill_in "Morning standard", with: "1:58.8"
-    click_on "Save lap times"
-    assert_text "Lap times saved."
+    assert_no_button "Save lap times"
+    fill_in "Morning standard", with: "1:58.8\n"
+    within("#lap_time_grid") { assert_text "Saved" }
     assert_field "Morning standard", with: "1:58.8"
 
-    fill_in "Morning standard", with: "1:57"
-    click_on "Save lap times"
+    fill_in "Morning standard", with: "1:57\n"
     assert_field "Morning standard", with: "1:57.0"
 
+    fill_in "Morning standard", with: "118.8\n"
+    within("#lap_time_grid") { assert_text "Not saved: Morning standard: Lap time must be typed as m:ss.sss" }
+    assert_field "Morning standard", with: "118.8"
+    within("#save_status") { assert_text "1 change not saved" }
+
     fill_in "Morning standard", with: ""
-    click_on "Save lap times"
-    assert_text "Lap times saved."
+    find_field("Morning standard").send_keys(:enter)
+    within("#save_status") { assert_text "All changes saved" }
     # Back to the estimate from Night's 1:59.5: 119.5 × 1.00 / 0.99
     assert_field "Morning standard", with: "", placeholder: "2:00.707"
   end

@@ -46,4 +46,11 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to race_drivers_url(@race)
     assert_nil stint.reload.driver_id
   end
+
+  test "a refused autosave answers 422 with the reason, keeping the Driver" do
+    patch race_driver_url(@race, @driver), params: { driver: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_equal "Name can't be blank", response.body
+    assert_equal "Alex", @driver.reload.name
+  end
 end

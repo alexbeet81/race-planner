@@ -65,4 +65,10 @@ class TimeOfDayPeriodsControllerTest < ActionDispatch::IntegrationTest
     driver.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "2:00")
     assert_difference("TimeOfDayPeriod.count", -1) { delete race_time_of_day_period_url(@race, time_of_day_periods(:night)) }
   end
+
+  test "a refused autosave answers 422 with the reason" do
+    patch race_time_of_day_period_url(@race, time_of_day_periods(:morning)), params: { time_of_day_period: { start_time_of_day: "7pm" } }
+    assert_response :unprocessable_entity
+    assert_match "Start must be typed as HH:MM", response.body
+  end
 end

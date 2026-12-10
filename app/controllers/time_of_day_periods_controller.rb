@@ -7,8 +7,12 @@ class TimeOfDayPeriodsController < ApplicationController
   end
 
   def update
-    @period.assign_attributes(period_params)
-    save_and_return @period, "Period saved."
+    if @period.update(period_params)
+      redirect_to edit_race_path(@race), status: :see_other
+    else
+      # Autosave shows this next to the field, keeping what was typed (plain text: Turbo renders nothing over the page).
+      render plain: @period.errors.full_messages.to_sentence, status: :unprocessable_entity
+    end
   end
 
   def destroy

@@ -5,7 +5,7 @@
 <% tile_class = "bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3" %>
 <% hint_class = "font-body text-xs text-zinc-600 mt-1" %>
 
-<%= form_with model: race, id: "race_settings" do |f| %>
+<%= form_with model: race, id: "race_settings", data: (race.persisted? ? { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } : {}) do |f| %>
   <% if race.errors.any? %>
     <div class="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg font-body text-sm">
       <% race.errors.full_messages.each do |msg| %>
@@ -100,10 +100,11 @@
   </details>
 
   <div class="flex items-center gap-3">
-    <%= f.submit race.new_record? ? "Create race" : "Save settings",
-          class: "font-body text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 px-5 py-2 rounded transition-colors cursor-pointer" %>
     <% if race.new_record? %>
+      <%= f.submit "Create race", class: "font-body text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 px-5 py-2 rounded transition-colors cursor-pointer" %>
       <%= link_to "Cancel", root_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" %>
+    <% else %>
+      <span id="race_settings_status" role="status" data-turbo-permanent data-autosave-target="status" class="font-body text-sm text-zinc-400"></span>
     <% end %>
   </div>
 <% end %>

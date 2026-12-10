@@ -56,4 +56,10 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
       assert_equal "The name didn't match, so the race wasn't deleted.", flash[:alert]
     end
   end
+
+  test "a refused settings autosave answers 422 with the reason" do
+    patch race_url(@race), params: { race: { fuel_tank: "0" } }
+    assert_response :unprocessable_entity
+    assert_match "must be greater than 0", response.body
+  end
 end

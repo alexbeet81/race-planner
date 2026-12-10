@@ -34,10 +34,11 @@ class RacesController < ApplicationController
   def update
     respond_to do |format|
       if @race.update(race_params)
-        format.html { redirect_to edit_race_path(@race), notice: "Settings saved.", status: :see_other }
+        format.html { redirect_to edit_race_path(@race), status: :see_other }
         format.json { render :show, status: :ok, location: @race }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        # Autosave shows this next to the field, keeping what was typed. Plain text, or Turbo renders it as the page.
+        format.html { render plain: @race.errors.full_messages.to_sentence, content_type: "text/plain", status: :unprocessable_entity }
         format.json { render json: @race.errors, status: :unprocessable_entity }
       end
     end

@@ -36,20 +36,20 @@ class RacesTest < ApplicationSystemTestCase
 
   test "impossible settings are refused" do
     visit edit_race_url(@race)
-    fill_in "Tank size (L)", with: "0"
-    click_on "Save settings"
+    assert_no_button "Save settings"
+    fill_in "Tank size (L)", with: "0\n"
 
-    assert_text "Tank size must be greater than 0"
+    within("#race_settings") { assert_text "Not saved: Tank size must be greater than 0" }
+    assert_field "Tank size (L)", with: "0"
     assert_equal 108.9, @race.reload.fuel_tank.to_f
   end
 
   test "Time of Day at Green Flag can be changed once the race session starts" do
     visit race_stints_url(@race)
     click_on "Settings"
-    fill_in "Time of Day at Green Flag", with: "09:30"
-    click_on "Save settings"
+    fill_in "Time of Day at Green Flag", with: "09:30\n"
 
-    assert_text "Settings saved."
+    within("#race_settings") { assert_text "Saved" }
     assert_equal "09:30", @race.reload.green_flag_time_of_day.strftime("%H:%M")
   end
 
@@ -66,10 +66,10 @@ class RacesTest < ApplicationSystemTestCase
 
     within "#time_of_day_period_#{time_of_day_periods(:morning).id}" do
       assert_text "→ 19:00"
-      fill_in "% slower", with: "0.2"
-      click_on "Save"
+      assert_no_button "Save"
+      fill_in "% slower", with: "0.2\n"
+      assert_text "Saved"
     end
-    assert_text "Period saved."
     assert_equal 1.002, time_of_day_periods(:morning).reload.factor.to_f
 
     within "#time_of_day_period_#{time_of_day_periods(:morning).id}" do # Night holds Alex's Reference Lap

@@ -89,9 +89,9 @@ class StintsTest < ApplicationSystemTestCase
     visit race_driver_url(@race, @alex)
 
     fill_in "Night standard", with: ""
-    click_on "Save lap times"
+    find_field("Night standard").send_keys(:enter)
 
-    assert_text "Alex is on a Stint, so needs at least one standard Reference Lap"
+    assert_text "Not saved: Alex is on a Stint, so needs at least one standard Reference Lap"
     visit race_driver_url(@race, @alex)
     assert_field "Night standard", with: "1:59.5"
   end

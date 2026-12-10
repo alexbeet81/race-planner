@@ -12,33 +12,30 @@ class LiveUpdatesTest < ApplicationSystemTestCase
     within_window open_new_window do
       visit race_drivers_url(race)
       within("#driver_#{drivers(:one).id}") do
-        fill_in "Name", with: "Alexandra"
-        click_on "Save"
+        fill_in "Name", with: "Alexandra\n"
+        assert_text "Saved"
       end
-      assert_text "Driver saved."
     end
 
     within_window(teammate) { within("#stint_1") { assert_text "Alexandra" } }
   end
 
-  test "a teammate's save doesn't wipe what another teammate is still typing" do
+  test "a teammate's Settings autosave appears live, and each save keeps the other's field" do
     race = races(:one)
     visit edit_race_url(race)
-    fill_in "Tank size (L)", with: "99.5"
     teammate = current_window
 
     within_window open_new_window do
       visit edit_race_url(race)
-      fill_in "Duration hours", with: "12"
-      click_on "Save settings"
-      assert_text "Settings saved."
+      fill_in "Duration hours", with: "12\n"
+      within("#race_settings") { assert_text "Saved" }
     end
 
     within_window(teammate) do
-      assert_field "Duration hours", with: "12"     # the other save arrived
-      assert_field "Tank size (L)", with: "99.5"    # and the unsaved typing survived it
-      click_on "Save settings"
-      assert_text "Settings saved."
+      assert_field "Duration hours", with: "12" # arrived without a reload
+      fill_in "Tank size (L)", with: "99.5\n"
+      within("#race_settings") { assert_text "Saved" }
+      within("#save_status") { assert_text "All changes saved" }
     end
 
     race.reload

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Autosave a Stint form (ADR 0002): a select or checkbox saves on change, a text or number field on blur or Enter,
+// Autosave a form (ADR 0002): a select or checkbox saves on change, a text or number field on blur or Enter,
 // and Esc puts back the last saved value. Each save sends only the changed field, so two teammates editing
 // different fields of one Stint both keep theirs (last write wins per field).
 // Saves run one at a time: Turbo cancels a form submission still in flight when the next one starts.
@@ -65,9 +65,9 @@ export default class extends Controller {
   }
 }
 
-// actual_end_date and actual_end_time are typed parts of one value, so they save together.
+// Typed parts of one value save together: a date and time (actual_end_date/_time), a duration's hours/minutes/seconds.
 function groupOf(name) {
-  return name.replace(/_(date|time)\]$/, "]")
+  return name.replace(/_(date|time|hours|minutes|seconds)\]$/, "]")
 }
 
 function restore(field) {

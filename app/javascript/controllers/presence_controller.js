@@ -99,7 +99,8 @@ export default class extends Controller {
         status.className = "block font-body text-xs text-sky-400"
         row.append(status)
       }
-      if (status) live ? status.textContent = `${by} changed this` : status.remove()
+      if (live) status.textContent = `${by} changed this`
+      else status?.remove()
     }
   }
 }

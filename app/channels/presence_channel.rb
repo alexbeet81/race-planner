@@ -13,7 +13,7 @@ class PresenceChannel < ActionCable::Channel::Base
   def here = announce("here")
 
   def unsubscribed
-    broadcast(@race, left: params[:id]) if @race
+    self.class.broadcast(@race, left: params[:id]) if @race
   end
 
   # A Stint row someone changed. `from` is their page's presence id, so their own page doesn't flash.
@@ -31,6 +31,4 @@ class PresenceChannel < ActionCable::Channel::Base
     self.class.broadcast(@race, type => { id: params[:id], driver_id: driver&.id, name: driver&.name || "Just looking",
                                           colour: driver&.colour, doing: params[:doing].to_s.first(40) })
   end
-
-  def broadcast(...) = self.class.broadcast(...)
 end

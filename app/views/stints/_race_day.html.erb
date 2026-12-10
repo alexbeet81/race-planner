@@ -1,0 +1,108 @@
+<%# Race day, above the Stints. It depends only on the time: nothing until the last hour before the Green Flag,
+    then a countdown and the first Stint; from the Green Flag to the Chequered Flag, On track, Next and the recorded stops. %>
+<% now = Time.current %>
+<% card = "rounded-lg bg-zinc-900 px-4 py-3 space-y-1" %>
+<% label = "font-body text-xs text-zinc-500 uppercase tracking-wider" %>
+<% if race.running?(now) %>
+  <% on_track = schedule.on_track(now) %>
+  <% after = on_track && schedule.stints[on_track.number] %>
+  <% stops = schedule.recorded_stops %>
+  <section id="race_day" class="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-3 font-body"
+           data-controller="race-day" data-race-day-now-value="<%= now.iso8601(3) %>"
+           data-race-day-start-value="<%= on_track&.start_at&.iso8601(3) %>"
+           data-race-day-in-lap-base-value="<%= on_track && on_track.ideal_in_lap - (on_track.actual_laps || on_track.laps) %>">
+    <% if on_track %>
+      <div id="on_track" class="<%= card %> border border-yellow-400/60">
+        <p class="<%= label %>">On track · <span data-race-day-target="clock"><%= now.strftime("%H:%M:%S") %></span> UTC</p>
+        <p class="font-display font-bold text-white text-lg">Stint <%= on_track.number %> <%= on_track.driver&.name || "Unassigned" %></p>
+        <p class="text-sm text-zinc-300">
+          Started <%= on_track.start_at.strftime("%H:%M") %> · Planned End <%= on_track.planned_end_at.strftime("%H:%M") %> ·
+          <%= on_track.laps %> laps · In-Lap <%= on_track.ideal_in_lap %> ·
+          <%= FuelMode.label(on_track.fuel_mode) %><%= " · tyres" if on_track.change_tyres %>
+        </p>
+        <% length = on_track.planned_end_at - on_track.start_at %>
+        <progress class="w-full accent-yellow-400" aria-label="Stint progress"
+                  max="<%= length.to_i %>" value="<%= (now - on_track.start_at).clamp(0, length).to_i %>"></progress>
+      </div>
+
+      <%= form_with url: race_stint_path(race, on_track.number), method: :patch, scope: :stint, namespace: "race_day",
+            class: "#{card} space-y-3" do |f| %>
+        <%= f.hidden_field :actual_end_at, value: nil, data: { race_day_target: "actualEnd" } %>
+        <%= f.hidden_field :actual_in_lap, value: nil, data: { race_day_target: "inLap" } %>
+        <div>
+          <%= f.label :actual_laps, "Actual Laps", class: "block #{label}" %>
+          <div class="flex items-center gap-2">
+            <button type="button" title="One lap fewer" data-action="race-day#fewer"
+                    class="size-11 rounded border border-zinc-700 text-xl text-white cursor-pointer">−</button>
+            <%= f.number_field :actual_laps, value: on_track.actual_laps || on_track.laps, min: 0, data: { race_day_target: "laps" },
+                  class: "w-20 min-h-11 bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 text-center text-white" %>
+            <button type="button" title="One lap more" data-action="race-day#more"
+                    class="size-11 rounded border border-zinc-700 text-xl text-white cursor-pointer">+</button>
+          </div>
+        </div>
+        <button type="button" data-action="race-day#freeze"
+                class="w-full min-h-14 rounded bg-yellow-400 hover:bg-yellow-300 font-display font-bold text-lg text-zinc-950 cursor-pointer">Car rejoined</button>
+        <details>
+          <summary class="text-sm text-sky-400 cursor-pointer">Enter a different time</summary>
+          <%= label_tag "race_day_rejoined_at", "Actual End (UTC, hh:mm:ss)", class: "block mt-2 #{label}" %>
+          <%# No name: only the Stimulus controller reads it. %>
+          <%= tag.input type: "text", id: "race_day_rejoined_at", placeholder: "19:33:48", inputmode: "numeric", autocomplete: "off",
+                pattern: "([01]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]", title: "24-hour UTC time, e.g. 19:33:48", data: { race_day_target: "typed" },
+                class: "w-28 min-h-11 bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 text-white" %>
+        </details>
+
+        <dialog id="confirm_stop" aria-labelledby="confirm_stop_title" data-race-day-target="confirm"
+                data-action="turbo:before-morph-attribute->race-day#keepOpen"
+                class="m-auto rounded-xl bg-zinc-900 text-white p-5 space-y-4 backdrop:bg-black/60">
+          <h3 id="confirm_stop_title" class="font-display font-bold text-lg">
+            Stint <%= on_track.number %>: car rejoined at <span id="frozen_time" data-race-day-target="frozenTime"></span> UTC
+          </h3>
+          <p class="text-sm text-zinc-300">
+            Actual Laps <span data-race-day-target="confirmLaps"></span> · In-Lap <span data-race-day-target="confirmInLap"></span>
+          </p>
+          <div class="flex gap-3">
+            <%= f.submit "Confirm", data: { action: "race-day#confirm" },
+                  class: "min-h-11 px-4 rounded bg-yellow-400 font-medium text-zinc-950 cursor-pointer" %>
+            <button type="button" data-action="race-day#cancel"
+                    class="min-h-11 px-4 rounded border border-zinc-700 text-zinc-300 cursor-pointer">Cancel</button>
+          </div>
+        </dialog>
+      <% end %>
+    <% end %>
+
+    <% if after %>
+      <div id="next_stint" class="<%= card %>">
+        <p class="<%= label %>">Next</p>
+        <p class="font-display font-bold text-white">Stint <%= after.number %> <%= after.driver&.name || "Unassigned" %></p>
+        <p class="text-sm text-zinc-300">In the car by <%= in_the_car_by(after.driver, after.start_at) %></p>
+      </div>
+    <% end %>
+
+    <% if stops.any? %>
+      <div id="recorded_stops" class="<%= card %>">
+        <p class="<%= label %>">Recorded stops</p>
+        <ul class="text-sm text-zinc-300">
+          <% stops.each do |stop| %>
+            <li>Stint <%= stop.number %> · <%= stop.actual_laps || stop.laps %> laps ·
+              Actual End <%= stop.actual_end_at.strftime("%H:%M:%S") %> · <%= off_plan(stop) %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </section>
+<% elsif now >= race.green_flag_at - 1.hour && !race.started?(now) %>
+  <% first = schedule.stints.first %>
+  <section id="race_day" class="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-3 font-body"
+           data-controller="race-day" data-race-day-now-value="<%= now.iso8601(3) %>"
+           data-race-day-green-flag-value="<%= race.green_flag_at.iso8601(3) %>">
+    <div class="<%= card %> border border-yellow-400/60">
+      <p class="<%= label %>">Green Flag in</p>
+      <p class="font-display font-bold text-white text-3xl tabular-nums" data-race-day-target="countdown"><%= Time.at(race.green_flag_at - now).utc.strftime("%H:%M:%S") %></p>
+    </div>
+    <div class="<%= card %>">
+      <p class="<%= label %>">First Stint</p>
+      <p class="font-display font-bold text-white">Stint <%= first.number %> <%= first.driver&.name || "Unassigned" %></p>
+      <p class="text-sm text-zinc-300">In the car by <%= in_the_car_by(first.driver, race.session_start) %></p>
+    </div>
+  </section>
+<% end %>

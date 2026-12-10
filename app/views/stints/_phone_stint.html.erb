@@ -4,7 +4,7 @@
 <% stint = planned.stint %>
 <% colour = planned.driver&.colour || "#52525b" %>
 <% badge = if planned.actual_end_at then "Done"
-           elsif (planned.start_at...planned.end_at).cover?(Time.current) then "On track"
+           elsif planned.number == on_track&.number then "On track"
            elsif yours then "Your Stint"
            end %>
 <li data-controller="sheet">

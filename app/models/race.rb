@@ -50,6 +50,9 @@ class Race < ApplicationRecord
   # When the Race ends ("the flag").
   def chequered_flag_at = green_flag_at + race_duration
 
+  def started?(at = Time.current) = at >= green_flag_at
+  def running?(at = Time.current) = started?(at) && at < chequered_flag_at
+
   # The in-sim clock at a Real Time; only its time of day (HH:MM) means anything.
   def time_of_day(at) = green_flag_time_of_day + (at - green_flag_at)
 

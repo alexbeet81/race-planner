@@ -65,6 +65,12 @@ class Schedule
     @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
   end
 
+  # The Stint on track: the first one started by then with no Actual End yet. Until its stop is recorded it
+  # stays on track, even past its Planned End, so "Car rejoined" records the right Stint when the car is late.
+  def on_track(at = Time.current) = stints.find { !it.actual_end_at && it.start_at <= at }
+
+  def recorded_stops = stints.select(&:actual_end_at)
+
   # The Time-of-Day Period a moment falls in.
   def period_at(at)
     seconds = race.time_of_day(at).seconds_since_midnight

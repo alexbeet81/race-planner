@@ -33,6 +33,15 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ nil, nil, false ], [ stint.actual_end_at, stint.actual_laps, stint.change_tyres ]
   end
 
+  test "recording a stop saves the exact Actual End, and Undo clears all three values" do
+    save 1, actual_end_at: "2026-09-19T08:59:48.250Z", actual_laps: "28", actual_in_lap: "28"
+
+    assert_equal Time.utc(2026, 9, 19, 8, 59, 48.25), stints(:one).reload.actual_end_at
+    assert_equal "Stint 1 recorded at 08:59:48. Later Stints moved for everyone.", flash[:undo]["description"]
+    save 1, **flash[:undo]["values"].symbolize_keys
+    assert_equal [ nil, nil, nil ], stints(:one).reload.then { [ it.actual_end_at, it.actual_laps, it.actual_in_lap ] }
+  end
+
   test "a save that changes nothing offers no Undo" do
     save 1, driver_id: drivers(:one).id
     assert_nil flash[:undo]

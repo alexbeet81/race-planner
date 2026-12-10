@@ -59,8 +59,12 @@ class StintsController < ApplicationController
     return if columns.empty?
 
     values = before.select { |param, _| columns.include?(column_for(param)) }.transform_values(&:to_s)
-    changes = columns.map { "#{UNDO_LABELS[it]} → #{undo_value(stint, it)}" }
-    { "stint" => stint.number, "description" => "Stint #{stint.number}: #{changes.join(", ")}", "values" => values }
+    description = if before.key?("actual_end_at") && stint.actual_end_at # race day's "Car rejoined"
+      "Stint #{stint.number} recorded at #{stint.actual_end_at.strftime("%H:%M:%S")}. Later Stints moved for everyone."
+    else
+      "Stint #{stint.number}: #{columns.map { "#{UNDO_LABELS[it]} → #{undo_value(stint, it)}" }.join(", ")}"
+    end
+    { "stint" => stint.number, "description" => description, "values" => values }
   end
 
   # actual_end_date / actual_end_time are typed parts of actual_end_at.
@@ -83,6 +87,6 @@ class StintsController < ApplicationController
 
   def stint_params
     params.expect(stint: [ :driver_id, :fuel_mode, :change_tyres, :pace_adjustment,
-                           :actual_end_date, :actual_end_time, :actual_laps, :actual_in_lap ])
+                           :actual_end_at, :actual_end_date, :actual_end_time, :actual_laps, :actual_in_lap ])
   end
 end

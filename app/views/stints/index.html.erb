@@ -20,23 +20,27 @@
         <%= link_to "Drivers", race_drivers_path(@race), class: "font-body text-sm font-medium text-amber-400 hover:text-amber-300 border border-amber-400/40 px-4 py-2 rounded" %>
       </div>
     <% else %>
+      <% on_track = @schedule.on_track if @race.running? %>
+      <%= render "race_day", race: @race, schedule: @schedule %>
       <%= render "summary", schedule: @schedule %>
       <ul class="sm:hidden rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @schedule.stints.each do |planned| %>
-          <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, yours: planned.driver && planned.driver == you %>
+          <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == you %>
         <% end %>
       </ul>
       <div class="hidden sm:block rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @schedule.stints.each do |planned| %>
           <% stint = planned.stint %>
           <% yours = planned.driver && planned.driver == you %>
-          <div id="stint_<%= planned.number %>" class="px-4 py-3 space-y-2 border-l-4"
+          <% on_track_here = planned.number == on_track&.number %>
+          <div id="stint_<%= planned.number %>" class="px-4 py-3 space-y-2 border-l-4 <%= "bg-yellow-400/10" if on_track_here %>"
                style="border-left-color: <%= yours ? planned.driver.colour : "transparent" %>">
             <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-zinc-300">
               <span class="font-display font-bold text-white text-lg">
                 <% if planned.driver %><span class="inline-block w-3 h-3 rounded-full mr-1" style="background-color: <%= planned.driver.colour %>"></span><% end %>
                 #<%= planned.number %> <%= planned.driver&.name || "Unassigned" %><%= " (you)" if yours %>
               </span>
+              <% if on_track_here %><span class="rounded-full bg-yellow-400 px-2 font-body text-xs font-medium text-zinc-950">On track</span><% end %>
               <% if yours %><span class="font-body text-xs font-medium uppercase tracking-wider text-zinc-400">Your Stint</span><% end %>
               <span>Start <%= stint_clocks(@race, planned.start_at) %></span>
               <span>Planned End <%= stint_clocks(@race, planned.planned_end_at) %></span>
@@ -62,6 +66,7 @@
               <div class="pb-1"><%= f.check_box :change_tyres %> <%= f.label :change_tyres, "Change tyres", class: "text-sm text-zinc-300" %></div>
               <div><%= f.label :pace_adjustment, "Pace Adjustment (s/lap)", class: "block #{label}" %>
                 <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: "#{field} w-24" %></div>
+              <% if @race.started? %><%# the actual columns: once the race is running, and still editable afterwards %>
               <div><%= f.label :actual_end_time, "Actual End", class: "block #{label}" %>
                 <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
                 <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: "#{field} w-20" %></div>
@@ -69,6 +74,7 @@
                 <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, class: "#{field} w-20" %></div>
               <div><%= f.label :actual_in_lap, "Actual In-Lap", class: "block #{label}" %>
                 <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: "#{field} w-20" %></div>
+              <% end %>
               <%= f.submit "Save", class: "font-body text-sm font-medium px-3 py-1.5 rounded text-amber-400 border border-amber-400/40 hover:border-amber-400/70 cursor-pointer" %>
             <% end %>
           </div>

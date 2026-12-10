@@ -104,6 +104,17 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
   end
 
+  test "the Stint on track is the first started one without an Actual End; recorded stops have one" do
+    two_hour_race
+    assert_nil schedule.on_track(at("07:59:59"))
+    assert_equal 1, schedule.on_track(at("08:30:00")).number
+    assert_equal 1, schedule.on_track(at("09:30:00")).number # the car is late: still on track until recorded
+
+    stint 1, actual_end_at: at("08:50:00")
+    assert_equal 2, schedule.on_track(at("08:55:00")).number
+    assert_equal [ 1 ], schedule.recorded_stops.map(&:number)
+  end
+
   test "a Stint whose fuel runs out before the flag but whose pit stop ends after it is the last, with a warning" do
     two_hour_race
     stint 1, actual_end_at: at("09:01:00")

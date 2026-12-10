@@ -42,6 +42,13 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ nil, nil, nil ], stints(:one).reload.then { [ it.actual_end_at, it.actual_laps, it.actual_in_lap ] }
   end
 
+  test "a save tells open pages which row changed and who changed it" do
+    patch race_you_url(@race), params: { driver_id: @jo.id }
+    assert_broadcast_on("presence:#{@race.token}", changed: "stint_2", by: "Jo", from: "tab1") do
+      patch race_stint_url(@race, 2), params: { stint: { fuel_mode: "fuel_save" } }, headers: { "X-Presence-Id" => "tab1" }
+    end
+  end
+
   test "a save that changes nothing offers no Undo" do
     save 1, driver_id: drivers(:one).id
     assert_nil flash[:undo]

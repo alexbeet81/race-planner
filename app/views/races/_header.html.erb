@@ -11,7 +11,12 @@
       <%= link_to races_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" do %>
         ← Home
       <% end %>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
+        <div id="presence" class="flex -space-x-1" aria-label="Who's viewing" data-controller="presence"
+             data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= active_tab.capitalize %>"
+             data-presence-driver-value="<%= you(race)&.id %>"
+             data-action="turbo:before-morph-element->presence#keep"></div>
         <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
         <%= form_with url: race_you_path(race), method: :patch, class: "flex items-center gap-2" do |f| %>
           <%= f.label :driver_id, "Who are you?", class: "font-body text-sm text-zinc-500" %>

@@ -21,6 +21,7 @@ class StintsController < ApplicationController
     stint = @race.stints.find_or_initialize_by(number: params[:id])
     before = stint_params.keys.index_with { stint.public_send(it) }
     if stint.update(stint_params)
+      PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: you, from: request.headers["X-Presence-Id"])
       undo = undo_for(stint, before)
       message = undo ? { undo: } : { notice: "Stint #{stint.number} saved." }
       redirect_to race_stints_path(@race), flash: message, status: :see_other

@@ -4,7 +4,12 @@ Rails.application.routes.draw do
     delete :forget, on: :member
     post :copy, on: :member
     resource :you, controller: "you", only: :update
-    resources :stints, only: %i[index update]
+    resources :stints, only: %i[index update] do
+      collection do
+        patch :unassign_all
+        patch :reassign
+      end
+    end
     resources :drivers, only: %i[index show create update destroy] do
       resource :reference_laps, path: "lap-times", only: :update
     end

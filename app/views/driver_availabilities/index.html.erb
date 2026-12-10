@@ -22,6 +22,11 @@
             <span class="w-4 h-4 rounded-sm border inline-block <%= slot_colours(status) %>"></span> <%= status&.capitalize || "Unassigned" %>
           </span>
         <% end %>
+        <%= button_to "Unassign all Stints", unassign_all_race_stints_path(@race), method: :patch,
+              disabled: @assigned_stints.zero?, form_class: "ml-auto",
+              data: { turbo_confirm: "Move #{pluralize(@assigned_stints, "Stint")} to Unassigned? This affects everyone with the Race Link. " \
+                                     "Availability, Fuel Mode, tyres and Pace Adjustments stay." },
+              class: "font-body text-sm text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2 rounded transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
       </div>
 
       <%# Grid header — time labels %>
@@ -65,4 +70,5 @@
 
     <% end %>
   </div>
+  <%= render "stints/undo_toast", race: @race, undo: flash[:undo] if flash[:undo] %>
 </div>

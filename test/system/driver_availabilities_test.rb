@@ -38,3 +38,25 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     within("#stint_1") { assert_no_text "isn't open" }
   end
 end
+
+class UnassignAllStintsSystemTest < ApplicationSystemTestCase
+  setup { @race = races(:one) }
+
+  test "Unassign all Stints asks first, clears every Driver, and Undo puts them back" do
+    visit race_driver_availabilities_url(@race)
+
+    dismiss_confirm("Move 1 Stint to Unassigned? This affects everyone with the Race Link. " \
+                    "Availability, Fuel Mode, tyres and Pace Adjustments stay.") { click_on "Unassign all Stints" }
+    assert_equal drivers(:one), stints(:one).reload.driver
+
+    accept_confirm { click_on "Unassign all Stints" }
+    within("[role=status]#undo_toast") { assert_text "1 Stint unassigned." }
+    assert_button "Unassign all Stints", disabled: true
+    assert_nil stints(:one).reload.driver
+
+    within("#undo_toast") { click_on "Undo" }
+    assert_text "Drivers put back."
+    assert_button "Unassign all Stints", disabled: false
+    assert_equal drivers(:one), stints(:one).reload.driver
+  end
+end

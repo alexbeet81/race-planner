@@ -29,6 +29,27 @@ class StintsController < ApplicationController
     end
   end
 
+  # "Unassign all Stints" (Availability tab): one operation on the Race, clearing only each Stint's Driver.
+  def unassign_all
+    assigned = @race.stints.where.not(driver_id: nil)
+    drivers = assigned.pluck(:number, :driver_id).to_h { |number, driver_id| [ number.to_s, driver_id.to_s ] }
+    assigned.update_all(driver_id: nil)
+    @race.refresh_open_pages
+    undo = { "description" => "#{helpers.pluralize(drivers.size, "Stint")} unassigned.", "drivers" => drivers }
+    redirect_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other
+  end
+
+  # Its Undo: puts back the previous Drivers ({ Stint number => Driver id }), skipping any no longer in the Race.
+  def reassign
+    driver_ids = @race.drivers.ids
+    params.expect(drivers: {}).to_h.each do |number, driver_id|
+      next unless driver_ids.include?(driver_id.to_i)
+      @race.stints.where(number:).update_all(driver_id:)
+    end
+    @race.refresh_open_pages
+    redirect_to race_driver_availabilities_path(@race), notice: "Drivers put back.", status: :see_other
+  end
+
   private
 
   # The Undo toast: what changed, and the previous values to send back as an ordinary update.

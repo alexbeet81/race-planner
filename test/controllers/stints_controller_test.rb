@@ -39,3 +39,28 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Stint 1 saved.", flash[:notice]
   end
 end
+
+class UnassignAllStintsTest < ActionDispatch::IntegrationTest
+  setup do
+    @race = races(:one)
+    @race.stints.create!(number: 2, fuel_mode: "fuel_save", change_tyres: true)
+  end
+
+  test "unassigning all clears every Stint's Driver and nothing else, then Undo puts them back" do
+    patch unassign_all_race_stints_url(@race)
+
+    assert_redirected_to race_driver_availabilities_url(@race)
+    assert_equal [ nil, nil ], @race.stints.order(:number).pluck(:driver_id)
+    assert_equal [ "fuel_save", true ], @race.stints.find_by!(number: 2).then { [ it.fuel_mode, it.change_tyres ] }
+    assert_equal({ "description" => "1 Stint unassigned.", "drivers" => { "1" => drivers(:one).id.to_s } }, flash[:undo])
+
+    patch reassign_race_stints_url(@race), params: { drivers: flash[:undo]["drivers"] }
+    assert_equal drivers(:one), stints(:one).reload.driver
+  end
+
+  test "Undo ignores Drivers from another Race" do
+    stints(:one).update_columns(driver_id: nil)
+    patch reassign_race_stints_url(@race), params: { drivers: { "1" => drivers(:two).id } }
+    assert_nil stints(:one).reload.driver_id
+  end
+end

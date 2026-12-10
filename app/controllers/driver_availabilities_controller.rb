@@ -7,6 +7,7 @@ class DriverAvailabilitiesController < ApplicationController
     @drivers = @race.drivers.order(:name)
     @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
     @slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
+    @assigned_stints = @race.stints.where.not(driver_id: nil).count
   end
 
   # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).

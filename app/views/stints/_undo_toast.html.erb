@@ -1,7 +1,9 @@
-<%# Undo for this browser's own last change (StintsController#undo_for): Undo is an ordinary update. %>
+<%# Undo for this browser's own last change (StintsController#undo_for, or #unassign_all's previous Drivers). %>
 <div id="undo_toast" role="status" data-controller="toast"
      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 shadow-lg font-body text-sm text-white transition-opacity duration-500">
   <span><%= undo["description"] %></span>
-  <%= button_to "Undo", race_stint_path(race, undo["stint"]), method: :patch, params: { stint: undo["values"] },
+  <% path, undo_params = undo["drivers"] ? [ reassign_race_stints_path(race), { drivers: undo["drivers"] } ]
+                                     : [ race_stint_path(race, undo["stint"]), { stint: undo["values"] } ] %>
+  <%= button_to "Undo", path, method: :patch, params: undo_params,
         class: "font-medium text-amber-400 hover:text-amber-300 cursor-pointer" %>
 </div>

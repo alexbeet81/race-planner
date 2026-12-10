@@ -10,7 +10,7 @@ class DriverAvailabilitiesController < ApplicationController
     @assigned_stints = @race.stints.assigned.count
     @schedule = Schedule.for(@race)
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
-    @status = params[:status].presence_in(%w[open tentative blocked clear]) || "open"
+    @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open"
   end
 
   # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).
@@ -55,16 +55,20 @@ class DriverAvailabilitiesController < ApplicationController
   # Sets one status ("clear" removes) on every slot from one tapped slot to another, either way round.
   # A single tap sends only `to`.
   def paint
+    return head :unprocessable_entity unless params[:status].in?(DriverAvailability::PAINT_STATUSES)
+
     driver = @race.drivers.find(params[:driver_id])
     from, to = [ params[:from].presence || params[:to], params[:to] ].map { Time.zone.parse(it) }.minmax
     slots = DriverAvailability.slots(from, to + DriverAvailability::SLOT)
-    status = DriverAvailability.statuses[params[:status]]
-    return head :unprocessable_entity unless status || params[:status] == "clear"
+    status = DriverAvailability.statuses[params[:status]] # nil for "clear"
 
     DriverAvailability.transaction do
       @race.driver_availabilities.where(driver:, window_start_at: slots.first..slots.last).delete_all
       if status
-        DriverAvailability.insert_all!(slots.map { { driver_id: driver.id, race_id: @race.id, status:, window_start_at: it, window_end_at: it + DriverAvailability::SLOT } })
+        rows = slots.map do |slot|
+          { driver_id: driver.id, race_id: @race.id, status:, window_start_at: slot, window_end_at: slot + DriverAvailability::SLOT }
+        end
+        DriverAvailability.insert_all!(rows)
       end
     end
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh

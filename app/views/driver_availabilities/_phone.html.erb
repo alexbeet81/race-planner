@@ -51,7 +51,7 @@
       <%= f.hidden_field :from, value: "", data: { paint_target: "from" } %>
       <fieldset class="grid grid-cols-4 gap-2">
         <legend class="sr-only">Paint</legend>
-        <% %w[open tentative blocked clear].each do |value| %>
+        <% DriverAvailability::PAINT_STATUSES.each do |value| %>
           <label class="min-h-11 flex items-center justify-center gap-1.5 rounded border font-body text-sm <%= slot_colours(value == "clear" ? nil : value) %>">
             <%= f.radio_button :status, value, checked: value == status %> <%= value.capitalize %>
           </label>

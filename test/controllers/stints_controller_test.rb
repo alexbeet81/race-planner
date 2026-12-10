@@ -51,8 +51,19 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
 
   test "a save that changes nothing offers no Undo" do
     save 1, driver_id: drivers(:one).id
+    assert_redirected_to race_stints_url(@race)
     assert_nil flash[:undo]
-    assert_equal "Stint 1 saved.", flash[:notice]
+  end
+
+  # Autosave shows the refusal next to the field and keeps what was typed, so nothing is rendered over the page.
+  test "a refused value answers 422 with the reason, and Pace Adjustment is limited to -5 to 5 seconds" do
+    save 2, pace_adjustment: "5.5"
+
+    assert_response :unprocessable_entity
+    assert_equal "Pace adjustment must be between -5 and 5 seconds", response.body
+    assert_nil @race.stints.find_by(number: 2)
+    save 2, pace_adjustment: "-5"
+    assert_equal(-5, @race.stints.find_by!(number: 2).pace_adjustment)
   end
 end
 

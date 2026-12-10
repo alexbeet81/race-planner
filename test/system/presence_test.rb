@@ -25,7 +25,6 @@ class PresenceTest < ApplicationSystemTestCase
       visit race_stints_url(race)
       within("#stint_2") do
         select "fuel-save", from: "Fuel Mode"
-        click_on "Save"
       end
       within("[role=status]#undo_toast") { assert_text "Stint 2" }
       within("#stint_2") { assert_no_text "changed this" }

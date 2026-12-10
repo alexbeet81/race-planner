@@ -58,7 +58,7 @@
             <% end %>
 
             <%= form_with model: stint, url: race_stint_path(@race, planned.number), method: :patch, namespace: "stint_#{planned.number}",
-                  class: "flex flex-wrap items-end gap-3" do |f| %>
+                  class: "flex flex-wrap items-end gap-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
               <div><%= f.label :driver_id, "Driver", class: "block #{label}" %>
                 <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, class: field %></div>
               <div><%= f.label :fuel_mode, "Fuel Mode", class: "block #{label}" %>
@@ -75,7 +75,7 @@
               <div><%= f.label :actual_in_lap, "Actual In-Lap", class: "block #{label}" %>
                 <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: "#{field} w-20" %></div>
               <% end %>
-              <%= f.submit "Save", class: "font-body text-sm font-medium px-3 py-1.5 rounded text-amber-400 border border-amber-400/40 hover:border-amber-400/70 cursor-pointer" %>
+              <span id="stint_<%= planned.number %>_status" role="status" data-turbo-permanent data-autosave-target="status" class="pb-1.5 text-sm text-zinc-400"></span>
             <% end %>
           </div>
         <% end %>

@@ -17,6 +17,10 @@
              data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= active_tab.capitalize %>"
              data-presence-driver-value="<%= you(race)&.id %>"
              data-action="turbo:before-morph-element->presence#keep"></div>
+        <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
+        <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
+              data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end"
+              class="font-body text-sm text-green-400">All changes saved</span>
         <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
         <%= form_with url: race_you_path(race), method: :patch, class: "flex items-center gap-2" do |f| %>
           <%= f.label :driver_id, "Who are you?", class: "font-body text-sm text-zinc-500" %>

@@ -37,8 +37,8 @@ class StintsTest < ApplicationSystemTestCase
     visit race_stints_url(@race)
 
     within "#stint_1" do
-      select "Jo", from: "Driver"
-      click_on "Save"
+      select "Jo", from: "Driver" # saves on change
+      assert_no_button "Save"
     end
 
     assert_text "Stint 1: Driver → Jo"
@@ -50,12 +50,12 @@ class StintsTest < ApplicationSystemTestCase
     visit race_stints_url(@race)
 
     within "#stint_1" do
-      fill_in "Actual End", with: "09:10"
-      fill_in "Actual Laps", with: "29"
-      click_on "Save"
+      fill_in "Actual End", with: "09:10\n" # Enter saves
     end
+    assert_text "Stint 1: Actual End → 09:10"
+    within("#stint_1") { fill_in "Actual Laps", with: "29\n" }
 
-    assert_text "Stint 1: Actual End → 09:10, Actual Laps → 29"
+    assert_text "Stint 1: Actual Laps → 29"
     within("#stint_2") { assert_text "Start 09:10" }
   end
 
@@ -74,11 +74,15 @@ class StintsTest < ApplicationSystemTestCase
 
     within "#stint_2" do
       select "Jo", from: "Driver"
-      click_on "Save"
     end
 
-    assert_text "Driver needs a standard Reference Lap first"
-    within("#stint_2") { assert_select "Driver", selected: "Unassigned" }
+    within "#stint_2" do # refused in place, the choice kept until Esc puts back the saved one
+      assert_text "Not saved: Driver needs a standard Reference Lap first"
+      assert_select "Driver", selected: "Jo"
+      find_field("Driver").send_keys(:escape)
+      assert_select "Driver", selected: "Unassigned"
+    end
+    assert_nil @race.stints.find_by(number: 2)
   end
 
   test "a Driver on a Stint can't remove their last standard Reference Lap" do
@@ -104,8 +108,7 @@ class StintsTest < ApplicationSystemTestCase
     end
 
     within "#stint_1" do
-      fill_in "Actual Laps", with: "20"
-      click_on "Save"
+      fill_in "Actual Laps", with: "20\n"
     end
 
     assert_text "Stint 1: Actual Laps → 20"

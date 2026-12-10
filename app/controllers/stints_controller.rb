@@ -22,11 +22,10 @@ class StintsController < ApplicationController
     before = stint_params.keys.index_with { stint.public_send(it) }
     if stint.update(stint_params)
       PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: you, from: request.headers["X-Presence-Id"])
-      undo = undo_for(stint, before)
-      message = undo ? { undo: } : { notice: "Stint #{stint.number} saved." }
-      redirect_to race_stints_path(@race), flash: message, status: :see_other
+      redirect_to race_stints_path(@race), flash: { undo: undo_for(stint, before) }.compact, status: :see_other
     else
-      redirect_to race_stints_path(@race), alert: stint.errors.full_messages.to_sentence, status: :see_other
+      # Autosave shows this next to the field, keeping what was typed (plain text: Turbo renders nothing over the page).
+      render plain: stint.errors.full_messages.to_sentence, status: :unprocessable_entity
     end
   end
 

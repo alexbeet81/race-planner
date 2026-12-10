@@ -67,6 +67,29 @@
     </section>
   <% end %>
 
+  <%# ── START A NEW RACE (upcoming Presets) ─────────────────────────── %>
+  <section id="new-race" class="bg-zinc-950 border-b border-zinc-800 py-16">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="font-display font-black text-white uppercase leading-none text-4xl mb-6">Start a new Race</h2>
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <% Preset.all.select(&:next_slot).each do |preset| %>
+          <li>
+            <%= link_to new_race_path(pick: { preset: preset.key }), class: "block h-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl px-5 py-4" do %>
+              <strong class="block font-display text-xl font-black text-white uppercase"><%= preset.name %></strong>
+              <span class="block font-body text-sm text-zinc-400"><%= preset.hours %>h · <%= preset.track %> · <%= preset.next_slot.green_flag_at.strftime("%-d %B %Y") %></span>
+            <% end %>
+          </li>
+        <% end %>
+        <li>
+          <%= link_to new_race_path(pick: { preset: "custom" }), class: "block h-full border border-dashed border-zinc-700 hover:border-amber-400/50 rounded-xl px-5 py-4" do %>
+            <strong class="block font-display text-xl font-black text-white uppercase">Custom race</strong>
+            <span class="block font-body text-sm text-zinc-400">League or private race: type in its timing</span>
+          <% end %>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <%# ── STATS BAR ─────────────────────────────────────────────────────── %>
   <section class="bg-zinc-900 border-y border-zinc-800">
     <div class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">

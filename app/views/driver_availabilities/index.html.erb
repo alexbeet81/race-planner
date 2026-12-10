@@ -45,7 +45,7 @@
           <% @drivers.each do |driver| %>
             <div class="flex items-center mb-1.5 gap-1">
               <div class="w-32 shrink-0 pr-3">
-                <p class="font-display font-bold text-white text-sm uppercase tracking-wide truncate"><%= driver.name %></p>
+                <p class="font-display font-bold text-white text-sm uppercase tracking-wide truncate"><%= driver.name %><%= " (you)" if driver == you %></p>
                 <p class="font-body text-xs text-zinc-500 truncate">Local Time · <%= driver.time_zone %></p>
               </div>
               <% @slots.each do |slot_start| %>

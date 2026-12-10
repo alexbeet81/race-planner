@@ -24,12 +24,15 @@
       <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @schedule.stints.each do |planned| %>
           <% stint = planned.stint %>
-          <div id="stint_<%= planned.number %>" class="px-4 py-3 space-y-2">
+          <% yours = planned.driver && planned.driver == you %>
+          <div id="stint_<%= planned.number %>" class="px-4 py-3 space-y-2 border-l-4"
+               style="border-left-color: <%= yours ? planned.driver.colour : "transparent" %>">
             <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-zinc-300">
               <span class="font-display font-bold text-white text-lg">
                 <% if planned.driver %><span class="inline-block w-3 h-3 rounded-full mr-1" style="background-color: <%= planned.driver.colour %>"></span><% end %>
-                #<%= planned.number %> <%= planned.driver&.name || "Unassigned" %>
+                #<%= planned.number %> <%= planned.driver&.name || "Unassigned" %><%= " (you)" if yours %>
               </span>
+              <% if yours %><span class="font-body text-xs font-medium uppercase tracking-wider text-zinc-400">Your Stint</span><% end %>
               <span>Start <%= stint_clocks(@race, planned.start_at) %></span>
               <span>Planned End <%= stint_clocks(@race, planned.planned_end_at) %></span>
               <% if planned.actual_end_at %><span>Actual End <%= stint_clocks(@race, planned.actual_end_at) %></span><% end %>

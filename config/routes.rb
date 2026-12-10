@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :races do
     delete :forget, on: :member
     post :copy, on: :member
+    resource :you, controller: "you", only: :update
     resources :stints, only: %i[index update]
     resources :drivers, only: %i[index show create update destroy] do
       resource :reference_laps, path: "lap-times", only: :update

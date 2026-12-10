@@ -1,0 +1,41 @@
+require "test_helper"
+
+class StintsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @race = races(:one)
+    @jo = @race.drivers.create!(name: "Jo").tap do |driver|
+      driver.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "1:50.0")
+    end
+  end
+
+  def save(number, **stint) = patch(race_stint_url(@race, number), params: { stint: })
+
+  test "a change offers an Undo describing it, with only the changed fields' previous values" do
+    save 1, driver_id: @jo.id, fuel_mode: "standard", actual_laps: ""
+
+    assert_equal({ "stint" => 1, "description" => "Stint 1: Driver → Jo", "values" => { "driver_id" => drivers(:one).id.to_s } }, flash[:undo])
+  end
+
+  test "undoing sends the previous values back as an ordinary update" do
+    save 1, driver_id: @jo.id
+    save 1, **flash[:undo]["values"].symbolize_keys
+
+    assert_equal drivers(:one), stints(:one).reload.driver
+    assert_equal "Stint 1: Driver → Alex", flash[:undo]["description"]
+  end
+
+  test "an Actual End change undoes back to no Actual End" do
+    save 2, actual_end_date: "2026-09-19", actual_end_time: "09:10", actual_laps: "29", change_tyres: "1"
+
+    assert_equal "Stint 2: Change tyres → yes, Actual End → 09:10, Actual Laps → 29", flash[:undo]["description"]
+    save 2, **flash[:undo]["values"].symbolize_keys
+    stint = @race.stints.find_by!(number: 2)
+    assert_equal [ nil, nil, false ], [ stint.actual_end_at, stint.actual_laps, stint.change_tyres ]
+  end
+
+  test "a save that changes nothing offers no Undo" do
+    save 1, driver_id: drivers(:one).id
+    assert_nil flash[:undo]
+    assert_equal "Stint 1 saved.", flash[:notice]
+  end
+end

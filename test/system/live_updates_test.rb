@@ -53,8 +53,44 @@ class LiveUpdatesTest < ApplicationSystemTestCase
       click_on "Save"
     end
 
-    assert_text "Stint 1 saved."
+    assert_text "Stint 1: Actual Laps → 27"
     within("#stint_1") { assert_field "Actual Laps", with: "27" }
     within("#stint_2") { assert_field "Pace Adjustment (s/lap)", with: "0.75" }
+  end
+end
+
+class UndoToastTest < ApplicationSystemTestCase
+  test "your own change gets an Undo toast that restores it for everyone; a teammate's doesn't" do
+    race = races(:one)
+    race.drivers.create!(name: "Jo").reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "1:50.0")
+    visit race_stints_url(race)
+    teammate = current_window
+
+    mine = open_new_window
+    within_window mine do
+      visit race_stints_url(race)
+      within("#stint_1") do
+        select "Jo", from: "Driver"
+        click_on "Save"
+      end
+      within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Jo" }
+    end
+
+    within_window(teammate) do
+      within("#stint_1") { assert_text "Jo" }
+      assert_no_selector "#undo_toast"
+    end
+
+    within_window mine do
+      within("#undo_toast") { click_on "Undo" }
+      within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Alex" }
+      assert_no_selector "#undo_toast", wait: 10 # fades by itself
+    end
+
+    within_window(teammate) do
+      within("#stint_1") { assert_text "Alex" }
+      assert_no_selector "#undo_toast"
+    end
+    assert_equal "Alex", race.stints.find_by!(number: 1).driver.name
   end
 end

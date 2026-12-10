@@ -41,7 +41,7 @@ class StintsTest < ApplicationSystemTestCase
       click_on "Save"
     end
 
-    assert_text "Stint 1 saved."
+    assert_text "Stint 1: Driver → Jo"
     # 29 × 110 + 74 = 3264 s
     within("#stint_2") { assert_text "Start 08:54" }
   end
@@ -55,7 +55,7 @@ class StintsTest < ApplicationSystemTestCase
       click_on "Save"
     end
 
-    assert_text "Stint 1 saved."
+    assert_text "Stint 1: Actual End → 09:10, Actual Laps → 29"
     within("#stint_2") { assert_text "Start 09:10" }
   end
 
@@ -108,7 +108,7 @@ class StintsTest < ApplicationSystemTestCase
       click_on "Save"
     end
 
-    assert_text "Stint 1 saved."
+    assert_text "Stint 1: Actual Laps → 20"
     assert_selector "#expected_total_laps", text: (total - 9).to_s
     within("#fair_share") { assert_text "Alex 20 laps" }
   end

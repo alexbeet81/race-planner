@@ -15,7 +15,7 @@
     <% else %>
 
       <%# Legend %>
-      <div class="flex items-center gap-6 mb-6">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6">
         <span class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mr-2">Legend:</span>
         <% DriverAvailabilitiesHelper::SLOT_COLOURS.each_key do |status| %>
           <span class="flex items-center gap-2 font-body text-xs text-zinc-400">
@@ -29,8 +29,11 @@
               class: "font-body text-sm text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2 rounded transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
       </div>
 
+      <%= render "driver_availabilities/phone", race: @race, drivers: @drivers, editing: @editing, status: @status,
+            slots: @slots, slot_map: @slot_map, schedule: @schedule %>
+
       <%# Grid header — time labels %>
-      <div class="overflow-x-auto">
+      <div class="hidden sm:block overflow-x-auto">
         <div class="min-w-max">
           <%# Time header row %>
           <div class="flex items-center mb-2 gap-1">
@@ -66,7 +69,7 @@
         </div>
       </div>
 
-      <p class="font-body text-xs text-zinc-600 mt-6">Each cell shows the Driver's Local Time. Click a slot to cycle: unassigned → open → tentative → blocked → unassigned. Stints warn when their Driver isn't open.</p>
+      <p class="hidden sm:block font-body text-xs text-zinc-600 mt-6">Each cell shows the Driver's Local Time. Click a slot to cycle: unassigned → open → tentative → blocked → unassigned. Stints warn when their Driver isn't open.</p>
 
     <% end %>
   </div>

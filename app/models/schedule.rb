@@ -44,7 +44,7 @@ class Schedule
     warnings = []
     warnings << "Fuel runs out #{planned.laps_short} #{"lap".pluralize(planned.laps_short)} before the flag: plan a fuel-save Stint or a splash" if planned.laps_short
     driver = planned.driver or return warnings
-    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, planned.start_at, planned.end_at)
+    warnings << "#{driver.name} isn't open for all of this Stint" unless availability(driver, planned) == "open"
     in_a_row = stints.first(planned.number).reverse.take_while { it.driver == driver }.size
     if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
       warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
@@ -77,14 +77,16 @@ class Schedule
     @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
   end
 
-  private
-
-  # Every Availability slot the Stint touches up to the flag must be open (a missing entry isn't). Slots past the
-  # flag aren't on the Availability grid, so nobody could open them.
-  def open_throughout?(driver, from, to)
+  # A Driver's Availability over a Stint, from every slot it touches up to the flag (slots past the flag aren't on
+  # the lanes, so nobody could set them): "blocked" if any slot is, else "tentative", else "not set", else "open".
+  def availability(driver, planned)
     @availability ||= DriverAvailability.by_slot(race.driver_availabilities)
-    DriverAvailability.slots(from, [ to, race.chequered_flag_at ].min).all? { @availability[[ driver.id, it.to_i ]]&.open? }
+    statuses = DriverAvailability.slots(planned.start_at, [ planned.end_at, race.chequered_flag_at ].min)
+                                 .map { @availability[[ driver.id, it.to_i ]]&.status || "not set" }
+    [ "blocked", "tentative", "not set" ].find { statuses.include?(it) } || "open"
   end
+
+  private
 
   def stint_laps(planned) = planned.actual_laps || planned.laps
 

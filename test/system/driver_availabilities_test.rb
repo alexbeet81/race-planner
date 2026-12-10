@@ -41,10 +41,12 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     visit race_driver_availabilities_url(@race)
 
     click_on "Tentative"
+    assert_current_path(/status=tentative/)
     find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Tentative"
 
     click_on "Clear"
+    assert_current_path(/status=clear/) # the tool is picked before painting
     find(:button, "Alex 08:00 UTC (09:00 BST): Tentative").click
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
   end
@@ -91,5 +93,69 @@ class UnassignAllStintsSystemTest < ApplicationSystemTestCase
     assert_text "Drivers put back."
     assert_button "Unassign all Stints", disabled: false
     assert_equal drivers(:one), stints(:one).reload.driver
+  end
+end
+
+# The Stints tool: drag a Stint to another lane, or click it for the side panel.
+class AvailabilityStintsToolTest < ApplicationSystemTestCase
+  setup do
+    @race = races(:one)
+    @ann = @race.drivers.create!(name: "Ann", colour: "#22c55e")
+    @ann.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "1:50.0")
+    slot = DriverAvailability.slot_start(Schedule.for(@race).stints[1].start_at)
+    @race.driver_availabilities.create!(driver: @ann, status: "tentative", window_start_at: slot, window_end_at: slot + DriverAvailability::SLOT)
+  end
+
+  test "clicking a Stint opens its panel, whose Driver buttons show Availability and assign it" do
+    visit race_driver_availabilities_url(@race)
+    click_link "Stints", href: /tool=stints/
+    within("[data-lane='Alex']") { assert_text "#1 ⚠" } # Alex isn't open for it
+
+    click_on "#1 ⚠", exact: true
+    within("[popover]:popover-open") do
+      assert_text "Stint 1"
+      assert_text "Alex isn't open for all of this Stint"
+      assert_button "Ann: Tentative"
+    end
+    find("[data-lane='Unassigned']").click_on "#2", exact: true
+    within("[popover]:popover-open") do
+      assert_text "Stint 2"
+      assert_button "Alex: Not set"
+      click_on "Ann: Tentative"
+    end
+
+    within("[data-lane='Ann']") { assert_text "1 Stint"; assert_text "#2" }
+    within("[popover]:popover-open") { assert_text "Ann isn't open for all of this Stint" } # the panel stays open
+    assert_equal @ann, @race.stints.find_by(number: 2).driver
+  end
+
+  test "panel fields autosave like the grid" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    click_on "#1 ⚠", exact: true
+    within("[popover]:popover-open") do
+      select "fuel-save", from: "Fuel Mode"
+      assert_text "Saved"
+    end
+    assert_equal "fuel_save", stints(:one).reload.fuel_mode
+  end
+
+  test "dragging a Stint to another lane reassigns it" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+
+    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
+    within("[data-lane='Ann']") { assert_text "#2" }
+    assert_equal @ann, @race.stints.find_by(number: 2).driver
+  end
+
+  test "while a Stint is dragged over a lane, the lane says whether that Driver is open for it" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+
+    page.execute_script(<<~JS) # Selenium can't pause mid-drag: start it and hover a lane by hand
+      const stint = [ ...document.querySelectorAll("[data-lane='Unassigned'] button") ].find((b) => b.textContent === "#2")
+      const dataTransfer = new DataTransfer()
+      stint.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }))
+      document.querySelector("[data-lane='Ann']").dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer }))
+    JS
+    within("[data-lane='Ann']") { assert_text "Tentative for Stint 2" }
   end
 end

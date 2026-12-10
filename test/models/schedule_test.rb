@@ -200,6 +200,19 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal [ [], [], [] ], warnings
   end
 
+  test "a Driver's Availability over a Stint is its worst slot: blocked, then tentative, then not set, else open" do
+    two_hour_race
+    a = @race.drivers.first
+    availability = -> { schedule.then { it.availability(a, it.stints.first) } } # Stint 1 touches 08:00 and 08:30
+    assert_equal "not set", availability.()
+    available a, :tentative, "08:00"
+    assert_equal "tentative", availability.()
+    available a, :blocked, "08:30"
+    assert_equal "blocked", availability.()
+    @race.driver_availabilities.update_all(status: :open)
+    assert_equal "open", availability.()
+  end
+
   test "a missing entry is not open" do
     two_hour_race
     stint 1, driver: @race.drivers.first

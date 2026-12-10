@@ -11,6 +11,7 @@ class DriverAvailabilitiesController < ApplicationController
     @schedule = Schedule.for(@race)
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
     @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open"
+    @stints_tool = params[:tool] == "stints" # drag or click Stints instead of painting
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
   end
 

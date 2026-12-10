@@ -55,6 +55,12 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
     assert_nil flash[:undo]
   end
 
+  test "a save from the Availability side panel goes back there" do
+    patch race_stint_url(@race, 2), params: { stint: { driver_id: drivers(:one).id } },
+                                    headers: { "Referer" => race_driver_availabilities_url(@race, tool: "stints") }
+    assert_redirected_to race_driver_availabilities_url(@race, tool: "stints")
+  end
+
   # Autosave shows the refusal next to the field and keeps what was typed, so nothing is rendered over the page.
   test "a refused value answers 422 with the reason, and Pace Adjustment is limited to -5 to 5 seconds" do
     save 2, pace_adjustment: "5.5"

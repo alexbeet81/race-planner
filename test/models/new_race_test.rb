@@ -84,4 +84,11 @@ class NewRaceTest < ActiveSupport::TestCase
       assert_match "Alex: Lap time must be typed as m:ss.sss", race.errors.full_messages.to_sentence
     end
   end
+
+  test "an unsaved Schedule that can't be built says why" do
+    new_race = NewRace.new(**answers(drivers: []))
+
+    assert_nil new_race.schedule
+    assert_equal "Add at least one Driver", new_race.error
+  end
 end

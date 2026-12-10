@@ -17,15 +17,16 @@ class NewRace
     @stints_per_turn = stints_per_turn.to_i
   end
 
+  # Why the last schedule couldn't be built, as a sentence.
+  attr_reader :error
+
   # Saves everything or nothing. Returns the Race: persisted, or new with errors saying why.
   def save
     race = build_race
     Race.transaction { add_drivers_and_stints(race) }
     race
   rescue ActiveRecord::RecordInvalid => invalid
-    record = invalid.record
-    who = record.try(:name).presence || record.try(:driver)&.name || record.model_name.human # a Reference Lap names its Driver
-    race.errors.add(:base, "#{who}: #{record.errors.full_messages.to_sentence}") unless record == race
+    race.errors.add(:base, describe(invalid.record)) unless invalid.record == race
     race
   end
 
@@ -37,11 +38,17 @@ class NewRace
       raise ActiveRecord::Rollback
     end
     schedule
-  rescue ActiveRecord::RecordInvalid
+  rescue ActiveRecord::RecordInvalid => invalid
+    @error = invalid.record.is_a?(Race) ? invalid.record.errors.full_messages.to_sentence : describe(invalid.record)
     nil
   end
 
   private
+
+  def describe(record)
+    who = record.try(:name).presence || record.try(:driver)&.name || record.model_name.human # a Reference Lap names its Driver
+    "#{who}: #{record.errors.full_messages.to_sentence}"
+  end
 
   def build_race
     race = Race.new(name: @preset&.name || @custom[:name], **timing, **figures)

@@ -5,35 +5,6 @@ class RacesTest < ApplicationSystemTestCase
     @race = races(:one)
   end
 
-  test "creating a race with its settings" do
-    visit races_url
-    click_on "Create Race Plan →"
-
-    fill_in "Race name", with: "Le Mans"
-    fill_in "Session Start date", with: Date.new(2026, 9, 19)
-    fill_in "Session Start time", with: "07:00"
-    fill_in "Green Flag date", with: Date.new(2026, 9, 19)
-    fill_in "Green Flag time", with: "08:00"
-    fill_in "Duration hours", with: "24"
-    fill_in "Time of Day at Green Flag", with: "08:00"
-    fill_in "Tank size (L)", with: "108.9"
-    fill_in "Fuel per lap, standard (L)", with: "3.71"
-    fill_in "Pit stop time minutes", with: "1"
-    fill_in "Pit stop time seconds", with: "14"
-    click_on "Create race"
-
-    assert_text "Race was successfully created"
-    assert_selector "h1", text: "LE MANS"
-    race = Race.find_by!(name: "Le Mans")
-    assert_equal [ 24.hours.to_i, 74 ], [ race.race_duration.to_i, race.pit_stop_time.to_i ]
-    assert_equal Time.utc(2026, 9, 19, 8), race.green_flag_at
-
-    click_on "Settings"
-    find("summary", text: "Advanced").click
-    assert_field "Fuel-save laps are slower by (%)", with: "0.6"
-    assert_selector "#time_of_day_periods div[id^=time_of_day_period_]", count: 4
-  end
-
   test "impossible settings are refused" do
     visit edit_race_url(@race)
     assert_no_button "Save settings"

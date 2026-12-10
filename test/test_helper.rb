@@ -16,5 +16,12 @@ module ActiveSupport
         race_duration_hours: "24", race_duration_minutes: "0", green_flag_time_of_day: "08:00",
         fuel_tank: "108.9", fuel_per_lap: "3.71", pit_stop_time_minutes: "1", pit_stop_time_seconds: "14" }.merge(overrides)
     end
+
+    # New Race wizard answers for a custom race named "Le Mans", as form params.
+    def wizard_answers(**overrides)
+      { preset: "custom", name: "Le Mans", session_start: "2026-09-19T07:00", green_flag_at: "2026-09-19T08:00", hours: "6",
+        time_of_day: "08:00", car_class: "GT3", stints_per_turn: "2",
+        drivers: { "0" => { name: "Alex", time_zone: "Europe/London", typical_lap: "" } } }.merge(overrides)
+    end
   end
 end

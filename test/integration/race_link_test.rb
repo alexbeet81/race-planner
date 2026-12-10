@@ -8,11 +8,11 @@ class RaceLinkTest < ActionDispatch::IntegrationTest
   end
 
   test "new races get a long random token used in their URLs" do
-    post races_url, params: { race: race_settings }
+    post races_url, params: { wizard: wizard_answers }
     race = Race.last
 
     assert_operator race.token.length, :>=, 24
-    assert_redirected_to "/races/#{race.token}/stints"
+    assert_redirected_to "/races/#{race.token}/share"
   end
 
   test "a race's integer id is not a link" do

@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :races do
     delete :forget, on: :member
     post :copy, on: :member
+    get :share, on: :member
     resource :you, controller: "you", only: :update
     resources :stints, only: %i[index update] do
       collection do

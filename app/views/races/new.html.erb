@@ -1,9 +1,189 @@
 <% content_for :title, "New Race" %>
+<%
+  preset = Preset.find(@answers[:preset])
+  car_classes = preset ? preset.car_classes : Preset.car_classes
+  car_class = car_classes.find { it.name == @answers[:car_class] }
+  next_step = { "slot" => "car_class", "car_class" => "drivers", "drivers" => "stints" }[@step]
+  label = "block text-xs font-medium uppercase tracking-wider text-zinc-500 mb-1"
+  field = "w-full bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none rounded px-3 py-1.5 text-sm text-white tabular-nums"
+  card = "w-full text-left bg-zinc-900 border rounded-lg px-4 py-3 hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+  primary = "text-sm font-semibold bg-yellow-400 hover:bg-yellow-300 text-zinc-950 px-5 py-2 rounded cursor-pointer"
+%>
 
-<div class="w-full bg-zinc-950 min-h-screen font-body">
-  <div class="max-w-6xl mx-auto px-6 py-10">
-    <%= link_to "← Home", root_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" %>
-    <h1 class="font-display font-black text-white uppercase leading-none tracking-tight text-5xl mt-6 mb-8">New race</h1>
-    <%= render "races/settings_form", race: @race %>
+<div class="w-full bg-zinc-950 min-h-screen font-body text-zinc-300">
+  <div class="max-w-5xl mx-auto px-6 py-8">
+    <%= link_to "← Races", root_path, class: "text-sm text-sky-400 hover:text-sky-300" %>
+    <h1 class="text-2xl font-semibold text-white mt-4 mb-6">New Race</h1>
+
+    <%= form_with url: new_race_path, method: :get, id: "wizard" do %>
+      <%# Before every other button, so Enter in a field moves on rather than pressing a chip or a Remove button. %>
+      <%= hidden_field_tag :step, @step, id: nil %>
+      <% if next_step %><button name="step" value="<%= next_step %>" hidden>Next</button><% end %>
+      <%= wizard_hidden_fields(@answers, drivers: @step != "drivers") %>
+
+      <nav aria-label="Steps" class="flex flex-wrap gap-2 mb-6">
+        <% RacesController::WIZARD_STEPS.each.with_index(1) do |step, number| %>
+          <button name="step" value="<%= step %>" aria-current="<%= step == @step ? "step" : "false" %>"
+                  class="text-sm px-3 py-1 rounded-full border cursor-pointer <%= step == @step ? "border-sky-400 text-white" : "border-zinc-700 text-zinc-400 hover:text-white" %>">
+            <span class="tabular-nums"><%= number %></span> <%= wizard_step_label(step, @answers) %>
+          </button>
+        <% end %>
+        <span class="text-sm px-3 py-1 rounded-full border border-zinc-800 text-zinc-600">7 Share</span>
+      </nav>
+
+      <div class="grid md:grid-cols-[1fr_16rem] gap-8">
+        <section aria-labelledby="step_heading">
+          <h2 id="step_heading" class="text-lg font-semibold text-white mb-4"><%= wizard_step_label(@step, @answers) %></h2>
+
+          <% case @step %>
+          <% when "event" %>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <% Preset.all.each_with_index do |event, index| %>
+                <% slot = event.next_slot || event.slots.first %>
+                <button name="pick[preset]" value="<%= event.key %>" class="<%= card %> <%= @answers[:preset] == event.key ? "border-sky-400" : "border-zinc-800" %>">
+                  <% if index.zero? && event.next_slot %><span class="block text-xs font-semibold text-yellow-400 uppercase tracking-wider mb-1">Coming up next</span><% end %>
+                  <span class="block text-white font-semibold"><%= event.name %></span>
+                  <span class="block text-sm text-zinc-400"><%= event.hours %>h · <%= event.track %> · <%= slot.green_flag_at.strftime("%B %Y") %></span>
+                </button>
+              <% end %>
+              <button name="pick[preset]" value="custom" class="<%= card %> <%= @answers[:preset] == "custom" ? "border-sky-400" : "border-zinc-800" %>">
+                <span class="block text-white font-semibold">Custom race</span>
+                <span class="block text-sm text-zinc-400">League or private race: type in its timing</span>
+              </button>
+            </div>
+
+          <% when "slot" %>
+            <% if preset %>
+              <div class="space-y-3">
+                <% preset.slots.each_with_index do |slot, index| %>
+                  <button name="pick[slot]" value="<%= index %>" class="<%= card %> <%= @answers[:slot] == index.to_s ? "border-sky-400" : "border-zinc-800" %>">
+                    <span class="block text-white font-semibold tabular-nums">Green Flag <%= utc_and_local(slot.green_flag_at) %></span>
+                    <span class="block text-sm text-zinc-400 tabular-nums">Session Start <%= utc_and_local(slot.session_start) %> · Time of Day at Green Flag <%= slot.time_of_day %></span>
+                  </button>
+                <% end %>
+              </div>
+            <% elsif @answers[:preset] == "custom" %>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2"><%= label_tag "wizard_name", "Race name", class: label %><%= text_field_tag "wizard[name]", @answers[:name], id: "wizard_name", class: field %></div>
+                <div><%= label_tag "wizard_session_start", "Session Start (UTC)", class: label %><%= datetime_local_field_tag "wizard[session_start]", @answers[:session_start], id: "wizard_session_start", class: field %></div>
+                <div><%= label_tag "wizard_green_flag_at", "Green Flag (UTC)", class: label %><%= datetime_local_field_tag "wizard[green_flag_at]", @answers[:green_flag_at], id: "wizard_green_flag_at", class: field %></div>
+                <div><%= label_tag "wizard_hours", "Length (hours)", class: label %><%= number_field_tag "wizard[hours]", @answers[:hours], id: "wizard_hours", min: 0, step: "any", class: field %></div>
+                <div><%= label_tag "wizard_time_of_day", "Time of Day at Green Flag", class: label %>
+                  <%= text_field_tag "wizard[time_of_day]", @answers[:time_of_day], id: "wizard_time_of_day", placeholder: "08:00", inputmode: "numeric", maxlength: 5, class: field %></div>
+              </div>
+              <button name="step" value="car_class" class="<%= primary %> mt-6">Next</button>
+            <% else %>
+              <p>Pick an Event first.</p>
+            <% end %>
+
+          <% when "car_class" %>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <% car_classes.each do |option| %>
+                <button name="pick[car_class]" value="<%= option.name %>" class="<%= card %> <%= option == car_class ? "border-sky-400" : "border-zinc-800" %>">
+                  <span class="block text-white font-semibold"><%= option.name %></span>
+                  <span class="block text-sm text-zinc-400 tabular-nums">Lap <%= option.typical_lap %> · <%= option.fuel_per_lap %> L/lap</span>
+                </button>
+              <% end %>
+            </div>
+            <% if car_class %>
+              <p class="text-sm text-zinc-500 mt-6 mb-3">Rough figures for <%= car_class.name %>. Change them here, or later in Settings once you've measured.</p>
+              <div class="grid sm:grid-cols-4 gap-4">
+                <% { "fuel_tank" => "Tank size (L)", "fuel_per_lap" => "Fuel per lap (L)", "pit_stop_seconds" => "Pit stop (s)", "typical_lap" => "Typical lap" }.each do |key, text| %>
+                  <div><%= label_tag "wizard_#{key}", text, class: label %>
+                    <%= text_field_tag "wizard[#{key}]", @answers[key] || car_class.public_send(key), id: "wizard_#{key}", class: field %></div>
+                <% end %>
+              </div>
+              <button name="step" value="drivers" class="<%= primary %> mt-6">Next</button>
+            <% end %>
+
+          <% when "drivers" %>
+            <table class="w-full text-sm">
+              <thead class="text-xs uppercase tracking-wider text-zinc-500">
+                <tr><th></th><th class="text-left font-medium pb-1">Name</th><th class="text-left font-medium pb-1">Time zone</th><th class="text-left font-medium pb-1">Typical lap</th><th></th></tr>
+              </thead>
+              <tbody>
+                <% @answers[:drivers].each_with_index do |driver, index| %>
+                  <tr>
+                    <td class="pr-2"><span class="block size-3 rounded-full" style="background: <%= Driver::PALETTE[index % Driver::PALETTE.size] %>"></span></td>
+                    <td class="pr-2 py-1"><%= label_tag "wizard_driver_#{index}_name", "Driver #{index + 1} name", class: "sr-only" %><%= text_field_tag "wizard[drivers][#{index}][name]", driver[:name], id: "wizard_driver_#{index}_name", class: field %></td>
+                    <td class="pr-2 py-1"><%= label_tag "wizard_driver_#{index}_time_zone", "Driver #{index + 1} time zone", class: "sr-only" %><%= select_tag "wizard[drivers][#{index}][time_zone]", options_for_select(Driver.time_zone_options, driver[:time_zone] || "Europe/London"),
+                          id: "wizard_driver_#{index}_time_zone", class: field %></td>
+                    <td class="pr-2 py-1"><%= label_tag "wizard_driver_#{index}_typical_lap", "Driver #{index + 1} typical lap", class: "sr-only" %><%= text_field_tag "wizard[drivers][#{index}][typical_lap]", driver[:typical_lap], id: "wizard_driver_#{index}_typical_lap",
+                          placeholder: @answers[:typical_lap] || car_class&.typical_lap, class: "#{field} w-28" %></td>
+                    <td><button name="remove_driver" value="<%= index %>" class="text-sm text-zinc-500 hover:text-red-400 cursor-pointer" aria-label="Remove Driver <%= index + 1 %>">Remove</button></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+            <p class="text-sm text-zinc-500 mt-2">A blank typical lap uses the Car Class's lap.</p>
+            <div class="flex gap-3 mt-6">
+              <button name="add_driver" value="1" class="text-sm text-sky-400 hover:text-sky-300 border border-zinc-700 px-4 py-2 rounded cursor-pointer">Add driver</button>
+              <button name="step" value="stints" class="<%= primary %>">Next</button>
+            </div>
+
+          <% when "stints" %>
+            <p class="text-sm text-zinc-500 mb-4">How many Stints each Driver does before the next takes over, in the order you listed them.</p>
+            <div class="flex gap-3">
+              <% %w[1 2 3].each do |count| %>
+                <button name="pick[stints_per_turn]" value="<%= count %>" class="<%= card %> w-24 text-center <%= @answers[:stints_per_turn] == count ? "border-sky-400" : "border-zinc-800" %>">
+                  <span class="block text-2xl text-white font-semibold tabular-nums"><%= count %></span>
+                </button>
+              <% end %>
+            </div>
+
+          <% when "review" %>
+            <%# The Create form is below, outside this one. %>
+          <% end %>
+        </section>
+
+        <aside class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 h-fit text-sm" aria-label="So far">
+          <h2 class="text-xs font-medium uppercase tracking-wider text-zinc-500 mb-2">So far</h2>
+          <dl class="space-y-2">
+            <div><dt class="text-zinc-500">Event</dt><dd class="text-white"><%= preset&.name || (@answers[:preset] == "custom" ? @answers[:name].presence || "Custom race" : "—") %></dd></div>
+            <div><dt class="text-zinc-500"><%= wizard_step_label("slot", @answers) %></dt>
+              <dd class="text-white tabular-nums"><%= (slot = preset&.slots&.[](@answers[:slot].to_i)) && @answers[:slot] ? slot.green_flag_at.utc.strftime("%a %-d %b, %H:%M UTC") : @answers[:green_flag_at].presence&.tr("T", " ") || "—" %></dd></div>
+            <div><dt class="text-zinc-500">Car Class</dt><dd class="text-white"><%= car_class&.name || "—" %></dd></div>
+            <div><dt class="text-zinc-500">Drivers</dt><dd class="text-white"><%= @answers[:drivers].filter_map { it[:name].presence }.to_sentence.presence || "—" %></dd></div>
+            <div><dt class="text-zinc-500">Stints per turn</dt><dd class="text-white tabular-nums"><%= @answers[:stints_per_turn] %></dd></div>
+          </dl>
+        </aside>
+      </div>
+    <% end %>
+
+    <% if @step == "review" %>
+      <section id="review" class="mt-2 md:mr-72">
+        <% if @schedule %>
+          <p class="text-sm text-zinc-500 mb-4">The Schedule your Race will start with. Nothing is saved until you press Create Race.</p>
+          <table class="w-full text-sm tabular-nums mb-6">
+            <thead class="text-xs uppercase tracking-wider text-zinc-500">
+              <tr><th class="text-left font-medium">Stint</th><th class="text-left font-medium">Driver</th><th class="text-left font-medium">Start (UTC)</th><th class="text-right font-medium">Laps</th><th class="text-left font-medium pl-4">Planned End (UTC)</th></tr>
+            </thead>
+            <tbody id="review_stints" class="divide-y divide-zinc-800">
+              <% @schedule.stints.each do |stint| %>
+                <tr>
+                  <td class="py-1"><%= stint.number %></td>
+                  <td><%= stint.driver&.name %></td>
+                  <td><%= stint.start_at.utc.strftime("%a %H:%M") %></td>
+                  <td class="text-right"><%= stint.laps %></td>
+                  <td class="pl-4"><%= stint.planned_end_at.utc.strftime("%a %H:%M") %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          <h3 class="text-xs font-medium uppercase tracking-wider text-zinc-500 mb-2">Each Driver</h3>
+          <ul class="text-sm mb-6">
+            <% @schedule.stints.group_by { it.driver&.name }.each do |name, stints| %>
+              <li><%= name %>: <%= pluralize(stints.size, "Stint") %>, <%= stints.sum(&:laps) %> laps</li>
+            <% end %>
+          </ul>
+          <%= form_with url: races_path do %>
+            <%= wizard_hidden_fields(@answers) %>
+            <%= button_tag "Create Race", class: primary %>
+          <% end %>
+        <% else %>
+          <p role="alert" class="text-sm text-red-400">Can't make a Schedule yet: <%= @error %></p>
+        <% end %>
+      </section>
+    <% end %>
   </div>
 </div>

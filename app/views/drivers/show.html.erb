@@ -1,6 +1,6 @@
 <% content_for :title, "#{@driver.name} – #{@race.display_name}" %>
 <% periods = @race.time_of_day_periods.to_a %>
-<% field = "bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white placeholder-zinc-500 placeholder:italic w-28" %>
+<% field = "bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white placeholder-zinc-500 placeholder:italic w-28" %>
 
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "drivers" %>

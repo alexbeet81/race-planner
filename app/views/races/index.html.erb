@@ -11,29 +11,29 @@
   <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/60">
     <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
       <span class="font-display text-lg font-black text-white tracking-widest uppercase">Speed Bastards</span>
-      <%= link_to "Create Race Plan →", new_race_path, class: "font-display text-sm font-black uppercase tracking-wide bg-amber-400 hover:bg-amber-300 text-zinc-950 px-4 py-1.5 rounded transition-colors cursor-pointer" %>
+      <%= link_to "Create Race Plan →", new_race_path, class: "font-display text-sm font-black uppercase tracking-wide bg-yellow-400 hover:bg-yellow-300 text-zinc-950 px-4 py-1.5 rounded transition-colors cursor-pointer" %>
     </div>
   </nav>
 
   <%# ── HERO ─────────────────────────────────────────────────────────── %>
   <section class="relative bg-zinc-950 overflow-hidden">
     <%# Background glow %>
-    <div class="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/3 w-[600px] h-[600px] bg-amber-400/8 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-2/3 w-[400px] h-[400px] bg-amber-400/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/3 w-[600px] h-[600px] bg-yellow-400/8 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-2/3 w-[400px] h-[400px] bg-yellow-400/5 rounded-full blur-3xl pointer-events-none"></div>
     <%# Bottom divider %>
-    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-yellow-400/40 to-transparent"></div>
 
     <div class="relative max-w-6xl mx-auto px-6 py-28 lg:py-40">
       <%# Eyebrow badge %>
-      <div class="inline-flex items-center gap-2 border border-amber-400/30 bg-amber-400/5 rounded-full px-3 py-1 mb-10">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-        <span class="font-body text-xs font-semibold text-amber-400 tracking-widest uppercase">Endurance Sim-Racing Planner</span>
+      <div class="inline-flex items-center gap-2 border border-yellow-400/30 bg-yellow-400/5 rounded-full px-3 py-1 mb-10">
+        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
+        <span class="font-body text-xs font-semibold text-yellow-400 tracking-widest uppercase">Endurance Sim-Racing Planner</span>
       </div>
 
       <%# Main headline %>
       <h1 class="font-display font-black text-white uppercase leading-none tracking-tight">
         <span class="block text-7xl sm:text-8xl lg:text-[106px]">Plan Every</span>
-        <span class="block text-7xl sm:text-8xl lg:text-[106px] text-amber-400">Lap.</span>
+        <span class="block text-7xl sm:text-8xl lg:text-[106px] text-yellow-400">Lap.</span>
         <span class="block text-7xl sm:text-8xl lg:text-[106px]">Win The</span>
         <span class="block text-7xl sm:text-8xl lg:text-[106px] italic">Endurance.</span>
       </h1>
@@ -42,7 +42,7 @@
         Coordinate your sim-racing team with precision. Manage drivers, map availability windows, plan stints, calculate fuel, and sync IRL&nbsp;&amp;&nbsp;in-game time — all from one pit wall.
       </p>
 
-      <%= link_to new_race_path, id: "hero-form", class: "animate-cta inline-block font-display font-black uppercase tracking-wide text-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
+      <%= link_to new_race_path, id: "hero-form", class: "animate-cta inline-block font-display font-black uppercase tracking-wide text-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
         ⚑&nbsp;&nbsp;Create Race Plan
       <% end %>
     </div>
@@ -56,7 +56,7 @@
         <ul class="divide-y divide-zinc-800 border border-zinc-800 rounded-xl">
           <% races.each do |race| %>
             <li class="flex items-center justify-between gap-4 px-5 py-4">
-              <%= link_to race.name, race_stints_path(race), class: "font-display text-xl font-black text-white uppercase hover:text-amber-400" %>
+              <%= link_to race.name, race_stints_path(race), class: "font-display text-xl font-black text-white uppercase hover:text-yellow-400" %>
               <%= button_to "Forget", forget_race_path(race), method: :delete,
                     title: "Remove from this browser only. The Race Link still works.",
                     class: "font-body text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer" %>
@@ -74,14 +74,14 @@
       <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <% Preset.all.select(&:next_slot).each do |preset| %>
           <li>
-            <%= link_to new_race_path(pick: { preset: preset.key }), class: "block h-full bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl px-5 py-4" do %>
+            <%= link_to new_race_path(pick: { preset: preset.key }), class: "block h-full bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl px-5 py-4" do %>
               <strong class="block font-display text-xl font-black text-white uppercase"><%= preset.name %></strong>
               <span class="block font-body text-sm text-zinc-400"><%= preset.hours %>h · <%= preset.track %> · <%= preset.next_slot.green_flag_at.strftime("%-d %B %Y") %></span>
             <% end %>
           </li>
         <% end %>
         <li>
-          <%= link_to new_race_path(pick: { preset: "custom" }), class: "block h-full border border-dashed border-zinc-700 hover:border-amber-400/50 rounded-xl px-5 py-4" do %>
+          <%= link_to new_race_path(pick: { preset: "custom" }), class: "block h-full border border-dashed border-zinc-700 hover:border-yellow-400/50 rounded-xl px-5 py-4" do %>
             <strong class="block font-display text-xl font-black text-white uppercase">Custom race</strong>
             <span class="block font-body text-sm text-zinc-400">League or private race: type in its timing</span>
           <% end %>
@@ -94,19 +94,19 @@
   <section class="bg-zinc-900 border-y border-zinc-800">
     <div class="max-w-6xl mx-auto px-6 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
       <div>
-        <p class="font-display text-4xl font-black text-amber-400">24h+</p>
+        <p class="font-display text-4xl font-black text-yellow-400">24h+</p>
         <p class="font-body text-xs text-zinc-500 mt-1 uppercase tracking-wider">Race Duration</p>
       </div>
       <div>
-        <p class="font-display text-4xl font-black text-amber-400">∞</p>
+        <p class="font-display text-4xl font-black text-yellow-400">∞</p>
         <p class="font-body text-xs text-zinc-500 mt-1 uppercase tracking-wider">Drivers Per Race</p>
       </div>
       <div>
-        <p class="font-display text-4xl font-black text-amber-400">IRL+IG</p>
+        <p class="font-display text-4xl font-black text-yellow-400">IRL+IG</p>
         <p class="font-body text-xs text-zinc-500 mt-1 uppercase tracking-wider">Time Sync</p>
       </div>
       <div>
-        <p class="font-display text-4xl font-black text-amber-400">0 DNFs</p>
+        <p class="font-display text-4xl font-black text-yellow-400">0 DNFs</p>
         <p class="font-body text-xs text-zinc-500 mt-1 uppercase tracking-wider">With Fuel Planning</p>
       </div>
     </div>
@@ -116,7 +116,7 @@
   <section class="bg-zinc-950 py-24">
     <div class="max-w-6xl mx-auto px-6">
       <div class="mb-14">
-        <p class="font-body text-xs font-semibold text-amber-400 tracking-widest uppercase mb-3">Everything You Need</p>
+        <p class="font-body text-xs font-semibold text-yellow-400 tracking-widest uppercase mb-3">Everything You Need</p>
         <h2 class="font-display font-black text-white uppercase leading-none text-5xl lg:text-6xl">
           Built For<br><span class="text-zinc-600">Endurance Teams</span>
         </h2>
@@ -124,37 +124,37 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">🏎️</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">Driver Management</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Build your team roster. Know exactly who's in your lineup before the lights go out.</p>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">📅</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">Availability Windows</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Mark drivers as open, tentative, or blocked. Never schedule someone who isn't at their rig.</p>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">🗂️</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">Stint Planner</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Map every stint from green flag to checkered. Assign drivers and lock in rotation before race day.</p>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">⛽</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">Fuel Calculator</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Input your tank size and average lap time. We calculate pit windows so you never run dry mid-stint.</p>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">📊</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">Lap Calculations</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Auto-calculate expected laps per stint. Track actual vs planned as the race unfolds in real time.</p>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
+        <div class="bg-zinc-900 border border-zinc-800 hover:border-yellow-400/50 rounded-xl p-6 transition-all duration-200 hover:-translate-y-1">
           <div class="text-3xl mb-4">🌐</div>
           <h3 class="font-display text-xl font-black text-white uppercase mb-2">IRL + In-Game Time</h3>
           <p class="font-body text-sm text-zinc-500 leading-relaxed">Track real-world and in-game clocks simultaneously. Keep pit crew and drivers perfectly synced.</p>
@@ -168,7 +168,7 @@
   <section class="bg-zinc-900 border-y border-zinc-800 py-24">
     <div class="max-w-6xl mx-auto px-6">
       <div class="mb-14">
-        <p class="font-body text-xs font-semibold text-amber-400 tracking-widest uppercase mb-3">Simple Process</p>
+        <p class="font-body text-xs font-semibold text-yellow-400 tracking-widest uppercase mb-3">Simple Process</p>
         <h2 class="font-display font-black text-white uppercase leading-none text-5xl lg:text-6xl">
           From Setup<br><span class="text-zinc-600">To Green Flag</span>
         </h2>
@@ -203,7 +203,7 @@
   </section>
 
   <%# ── BOTTOM CTA ────────────────────────────────────────────────────── %>
-  <section class="bg-amber-400 py-20">
+  <section class="bg-yellow-400 py-20">
     <div class="max-w-6xl mx-auto px-6 text-center">
       <h2 class="font-display font-black text-zinc-950 uppercase leading-none text-6xl lg:text-7xl mb-4">
         Ready to Race?
@@ -211,7 +211,7 @@
       <p class="font-body text-zinc-800 text-lg mb-8 max-w-md mx-auto">
         Stop planning in spreadsheets. Start winning with a proper pit wall.
       </p>
-      <%= link_to new_race_path, class: "inline-block font-display font-black uppercase text-xl bg-zinc-950 hover:bg-zinc-800 text-amber-400 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
+      <%= link_to new_race_path, class: "inline-block font-display font-black uppercase text-xl bg-zinc-950 hover:bg-zinc-800 text-yellow-400 px-10 py-4 rounded-lg transition-colors cursor-pointer" do %>
         ⚑&nbsp;&nbsp;Create Race Plan
       <% end %>
     </div>

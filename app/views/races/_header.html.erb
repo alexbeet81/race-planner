@@ -2,35 +2,62 @@
 <%= turbo_stream_from race.token %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
-<%# ── CORE HEADER ─────────────────────────────────────────────────── %>
-<div class="bg-zinc-900 border-b border-zinc-800">
-  <div class="max-w-6xl mx-auto px-6 pt-6 pb-8">
+<%# ── SLIM HEADER: breadcrumb, name, countdown, save status, plan summary, then the page tabs ── %>
+<% schedule = local_assigns[:schedule] || Schedule.for(race) %>
+<% pages = [
+  [ "schedule",     "Schedule",     race_stints_path(race) ],
+  [ "availability", "Availability", race_driver_availabilities_path(race) ],
+  [ "drivers",      "Drivers",      race_drivers_path(race) ],
+  [ "settings",     "Settings",     edit_race_path(race) ]
+] %>
+<% control = "min-h-11 sm:min-h-0 font-body text-sm font-medium px-3 py-1.5 rounded transition-colors cursor-pointer" %>
+<header class="bg-zinc-900 border-b border-zinc-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <%= link_to "← Races", races_path, class: "inline-flex items-center min-h-11 sm:min-h-0 font-body text-sm text-sky-400 hover:text-sky-300" %>
+      <h1 class="font-body font-bold text-white text-lg truncate"><%= race.display_name %></h1>
+      <span id="countdown" class="font-body text-sm text-yellow-400 tabular-nums"><%= race_countdown(race) %></span>
+      <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
+      <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
+            data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end"
+            class="font-body text-sm text-green-400">All changes saved</span>
+      <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
+      <div id="presence" class="flex -space-x-1 sm:ml-auto" aria-label="Who's viewing" data-controller="presence"
+           data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= active_tab.capitalize %>"
+           data-presence-driver-value="<%= you(race)&.id %>"
+           data-action="turbo:before-morph-element->presence#keep"></div>
+    </div>
 
-    <%# Back + actions %>
-    <div class="flex items-center justify-between mb-6">
-      <%= link_to races_path, class: "font-body text-sm text-zinc-500 hover:text-zinc-300 transition-colors" do %>
-        ← Home
-      <% end %>
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
-        <div id="presence" class="flex -space-x-1" aria-label="Who's viewing" data-controller="presence"
-             data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= active_tab.capitalize %>"
-             data-presence-driver-value="<%= you(race)&.id %>"
-             data-action="turbo:before-morph-element->presence#keep"></div>
-        <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
-        <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
-              data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end"
-              class="font-body text-sm text-green-400">All changes saved</span>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p id="plan_summary" class="hidden sm:block font-body text-sm text-zinc-400 tabular-nums">
+        <% length_h, length_s = race.race_duration.to_i.divmod(3600) %>
+        <%= "#{length_h}h#{" #{length_s / 60}m" if length_s >= 60}" %> · <%= race.green_flag_at.utc.strftime("%-d %b %H:%M UTC") %> ·
+        <%= pluralize(schedule.stints.size, "Stint") %> · <%= schedule.expected_total_laps %> laps<%= " · Fair Share #{schedule.fair_share.ceil}" if schedule.fair_share %>
+      </p>
+
+      <%# Phone page menu: the current page, opening the four pages and All Races. %>
+      <details id="page_menu" class="sm:hidden relative">
+        <summary class="list-none <%= control %> text-white border border-zinc-700">☰ <%= pages.assoc(active_tab)&.second %></summary>
+        <nav aria-label="Pages" class="absolute left-0 mt-2 w-56 z-50 bg-zinc-950 border border-zinc-700 rounded-lg py-1">
+          <% pages.each do |key, label, path| %>
+            <%= link_to label, path, aria: { current: ("page" if key == active_tab) },
+                  class: "flex items-center min-h-11 px-4 font-body text-sm #{key == active_tab ? "text-yellow-400" : "text-zinc-300"}" %>
+          <% end %>
+          <%= link_to "All Races", races_path, class: "flex items-center min-h-11 px-4 font-body text-sm text-sky-400 border-t border-zinc-800" %>
+        </nav>
+      </details>
+
+      <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
         <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
         <%= form_with url: race_you_path(race), method: :patch, class: "flex items-center gap-2" do |f| %>
           <%= f.label :driver_id, "Who are you?", class: "font-body text-sm text-zinc-500" %>
           <%= f.select :driver_id, race.drivers.sort_by(&:name).map { [ it.name, it.id ] },
                 { include_blank: "Just looking", selected: you(race)&.id },
-                class: "bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none rounded px-2 py-1.5 font-body text-sm text-white" %>
-          <%= f.submit "Set", class: "font-body text-sm font-medium text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 px-3 py-1.5 rounded cursor-pointer" %>
+                class: "min-h-11 sm:min-h-0 bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 py-1.5 font-body text-sm text-white" %>
+          <%= f.submit "Set", class: "#{control} text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500" %>
         <% end %>
         <details class="relative">
-          <summary class="list-none font-body text-sm font-medium text-amber-400 border border-amber-400/40 hover:border-amber-400/70 px-3 py-1.5 rounded transition-colors cursor-pointer">Copy</summary>
+          <summary class="list-none <%= control %> text-sky-400 border border-sky-400/40 hover:border-sky-400/70">Copy</summary>
           <%= form_with url: copy_race_path(race),
                 class: "absolute right-0 mt-2 w-80 z-50 bg-zinc-950 border border-zinc-700 rounded-lg p-4 space-y-3" do |f| %>
             <p class="font-body text-sm text-zinc-300">A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied.</p>
@@ -38,11 +65,11 @@
             <%= f.text_field :name, placeholder: race.display_name, class: "w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 font-body text-sm text-white" %>
             <%= f.label :start_date, "New start date", class: "block font-body text-sm text-zinc-300" %>
             <%= f.date_field :start_date, required: true, class: "w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 font-body text-sm text-white" %>
-            <%= f.submit "Copy race", class: "w-full font-body text-sm font-medium bg-amber-400 hover:bg-amber-300 text-zinc-950 px-3 py-1.5 rounded cursor-pointer" %>
+            <%= f.submit "Copy race", class: "w-full #{control} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
           <% end %>
         </details>
         <details class="relative">
-          <summary class="list-none font-body text-sm font-medium text-red-600 hover:text-red-400 border border-red-900/60 hover:border-red-700 px-3 py-1.5 rounded transition-colors cursor-pointer">Delete</summary>
+          <summary class="list-none <%= control %> text-red-500 hover:text-red-400 border border-red-900/60 hover:border-red-700">Delete</summary>
           <%= form_with url: race_path(race), method: :delete,
                 class: "absolute right-0 mt-2 w-80 z-50 bg-zinc-950 border border-red-900/60 rounded-lg p-4 space-y-3" do |f| %>
             <%= f.label :confirm_name, class: "block font-body text-sm text-zinc-300" do %>
@@ -50,7 +77,7 @@
             <% end %>
             <%= f.text_field :confirm_name, autocomplete: "off", required: true,
                   class: "w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-1.5 font-body text-sm text-white" %>
-            <%= f.submit "Delete race", class: "w-full font-body text-sm font-medium bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded cursor-pointer" %>
+            <%= f.submit "Delete race", class: "w-full #{control} bg-red-700 hover:bg-red-600 text-white" %>
           <% end %>
         </details>
       </div>
@@ -58,58 +85,20 @@
 
     <%# Flash %>
     <% if alert.present? %>
-      <p class="mb-5 font-body text-sm bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-2.5 rounded-lg">
-        <%= alert %>
-      </p>
+      <p class="font-body text-sm bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-2.5 rounded-lg"><%= alert %></p>
     <% end %>
     <% if notice.present? %>
-      <p class="mb-5 font-body text-sm bg-green-500/10 border border-green-500/30 text-green-400 px-4 py-2.5 rounded-lg">
-        <%= notice %>
-      </p>
-    <% end %>
-
-    <%# Race name %>
-    <h1 class="font-display font-black text-white uppercase leading-none tracking-tight text-5xl lg:text-7xl mb-8">
-      <%= race.display_name %>
-    </h1>
-
-    <%# Stats strip %>
-    <% stats = {
-      "Duration" => format_interval(race.race_duration),
-      "Session Start" => race.session_start&.strftime("%-d %b %H:%M") || "—",
-      "Green Flag" => race.green_flag_at&.strftime("%H:%M") || "—",
-      "Time of Day at Green Flag" => race.green_flag_time_of_day&.strftime("%H:%M") || "—",
-      "Tank" => race.fuel_tank ? "#{race.fuel_tank.to_s("F")} L" : "—",
-      "Pit Stop" => race.pit_stop_time ? "#{race.pit_stop_time.to_f.round(1).to_s.delete_suffix(".0")} s" : "—"
-    } %>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      <% stats.each do |label, value| %>
-        <div class="bg-zinc-950 rounded-lg px-4 py-3">
-          <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1"><%= label %></p>
-          <p class="font-display text-xl font-bold text-white"><%= value %></p>
-        </div>
-      <% end %>
-    </div>
-
-  </div>
-</div>
-
-<%# ── TAB BAR ──────────────────────────────────────────────────────── %>
-<div class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-40">
-  <div class="max-w-6xl mx-auto px-6 flex">
-    <% [
-      [ "stints",       "Stints",       race_stints_path(race),                nil ],
-      [ "drivers",      "Drivers",      race_drivers_path(race),               race.drivers.size ],
-      [ "availability", "Availability", race_driver_availabilities_path(race), nil ],
-      [ "settings",     "Settings",     edit_race_path(race),                  nil ]
-    ].each do |key, label, path, count| %>
-      <%= link_to path,
-            class: "font-display font-bold uppercase tracking-wide text-sm border-b-2 px-6 py-4 transition-colors #{ key == active_tab ? 'border-amber-400 text-white' : 'border-transparent text-zinc-500 hover:text-zinc-300' }" do %>
-        <%= label %>
-        <% if count&.positive? %>
-          <span class="ml-1.5 font-body text-xs bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded-full"><%= count %></span>
-        <% end %>
-      <% end %>
+      <p class="font-body text-sm bg-green-500/10 border border-green-500/30 text-green-400 px-4 py-2.5 rounded-lg"><%= notice %></p>
     <% end %>
   </div>
+</header>
+
+<%# ── TABS (desktop; the phone uses the page menu above) ───────────── %>
+<div class="hidden sm:block bg-zinc-900 border-b border-zinc-800 sticky top-0 z-40">
+  <nav aria-label="Race pages" class="max-w-6xl mx-auto px-6 flex">
+    <% pages.each do |key, label, path| %>
+      <%= link_to label, path, aria: { current: ("page" if key == active_tab) },
+            class: "font-body font-semibold text-sm border-b-2 px-5 py-3 transition-colors #{key == active_tab ? "border-yellow-400 text-white" : "border-transparent text-zinc-400 hover:text-zinc-200"}" %>
+    <% end %>
+  </nav>
 </div>

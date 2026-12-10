@@ -10,7 +10,7 @@
         <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No drivers yet</p>
         <p class="font-body text-sm text-zinc-600">Add Drivers first, then mark when each can drive.</p>
         <%= link_to "Add Drivers", race_drivers_path(@race),
-              class: "font-body text-sm text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2 rounded transition-colors mt-2" %>
+              class: "font-body text-sm text-sky-400 hover:text-sky-300 border border-sky-400/40 hover:border-sky-400/70 px-4 py-2 rounded transition-colors mt-2" %>
       </div>
     <% else %>
 
@@ -26,7 +26,7 @@
               disabled: @assigned_stints.zero?, form_class: "ml-auto",
               data: { turbo_confirm: "Move #{pluralize(@assigned_stints, "Stint")} to Unassigned? This affects everyone with the Race Link. " \
                                      "Availability, Fuel Mode, tyres and Pace Adjustments stay." },
-              class: "font-body text-sm text-amber-400 hover:text-amber-300 border border-amber-400/40 hover:border-amber-400/70 px-4 py-2 rounded transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
+              class: "font-body text-sm text-sky-400 hover:text-sky-300 border border-sky-400/40 hover:border-sky-400/70 px-4 py-2 rounded transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
       </div>
 
       <%= render "driver_availabilities/phone", race: @race, drivers: @drivers, editing: @editing, status: @status,

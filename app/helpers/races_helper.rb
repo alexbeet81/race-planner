@@ -21,4 +21,14 @@ module RacesHelper
     safe_join([ time.utc.strftime("%a %-d %b %Y, %H:%M UTC"), " · ",
                 tag.time(time.utc.strftime("%H:%M UTC"), datetime: time.iso8601, data: { controller: "local-time" }) ])
   end
+
+  # The header countdown: to the Green Flag, then to the Chequered Flag while racing.
+  def race_countdown(race, now = Time.current)
+    flag, at = race.started?(now) ? [ "Chequered Flag", race.chequered_flag_at ] : [ "Green Flag", race.green_flag_at ]
+    return "Finished" if now >= at
+
+    left = (at - now).to_i
+    days, hours, minutes = left / 86_400, left % 86_400 / 3600, left % 3600 / 60
+    "#{flag} in #{"#{days}d " if days.positive?}#{hours}h #{minutes}m"
+  end
 end

@@ -26,9 +26,14 @@ export default class extends Controller {
 
   render() {
     const failed = this.failed.size
-    const [ text, colour ] = failed ? [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
-      : this.pending ? [ "Saving…", "text-zinc-400" ]
-      : [ "All changes saved", "text-green-400" ]
+    let text, colour
+    if (failed) {
+      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
+    } else if (this.pending) {
+      [ text, colour ] = [ "Saving…", "text-zinc-400" ]
+    } else {
+      [ text, colour ] = [ "All changes saved", "text-green-400" ]
+    }
     this.element.textContent = text
     this.element.classList.remove("text-red-400", "text-zinc-400", "text-green-400")
     this.element.classList.add(colour)

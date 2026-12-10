@@ -3,6 +3,7 @@
   preset = Preset.find(@answers[:preset])
   car_classes = preset ? preset.car_classes : Preset.car_classes
   car_class = car_classes.find { it.name == @answers[:car_class] }
+  picked_slot = preset&.slots&.[](@answers[:slot].to_i) if @answers[:slot]
   next_step = { "slot" => "car_class", "car_class" => "drivers", "drivers" => "stints" }[@step]
   label = "block text-xs font-medium uppercase tracking-wider text-zinc-500 mb-1"
   field = "w-full bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none rounded px-3 py-1.5 text-sm text-white tabular-nums"
@@ -141,7 +142,7 @@
           <dl class="space-y-2">
             <div><dt class="text-zinc-500">Event</dt><dd class="text-white"><%= preset&.name || (@answers[:preset] == "custom" ? @answers[:name].presence || "Custom race" : "—") %></dd></div>
             <div><dt class="text-zinc-500"><%= wizard_step_label("slot", @answers) %></dt>
-              <dd class="text-white tabular-nums"><%= (slot = preset&.slots&.[](@answers[:slot].to_i)) && @answers[:slot] ? slot.green_flag_at.utc.strftime("%a %-d %b, %H:%M UTC") : @answers[:green_flag_at].presence&.tr("T", " ") || "—" %></dd></div>
+              <dd class="text-white tabular-nums"><%= picked_slot ? picked_slot.green_flag_at.utc.strftime("%a %-d %b, %H:%M UTC") : @answers[:green_flag_at].presence&.tr("T", " ") || "—" %></dd></div>
             <div><dt class="text-zinc-500">Car Class</dt><dd class="text-white"><%= car_class&.name || "—" %></dd></div>
             <div><dt class="text-zinc-500">Drivers</dt><dd class="text-white"><%= @answers[:drivers].filter_map { it[:name].presence }.to_sentence.presence || "—" %></dd></div>
             <div><dt class="text-zinc-500">Stints per turn</dt><dd class="text-white tabular-nums"><%= @answers[:stints_per_turn] %></dd></div>

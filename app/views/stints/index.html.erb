@@ -23,7 +23,7 @@
       <% on_track = @schedule.on_track if @race.running? %>
       <%= render "race_day", race: @race, schedule: @schedule %>
       <%= render "summary", schedule: @schedule %>
-      <ul class="sm:hidden rounded-xl border border-zinc-800 divide-y divide-zinc-800">
+      <ul id="phone_stints" class="sm:hidden rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @schedule.stints.each do |planned| %>
           <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == you %>
         <% end %>

@@ -20,6 +20,7 @@
           <%= on_track.laps %> laps · In-Lap <%= on_track.ideal_in_lap %> ·
           <%= FuelMode.label(on_track.fuel_mode) %><%= " · tyres" if on_track.change_tyres %>
         </p>
+        <p class="text-sm text-zinc-300">About lap <%= ((now - on_track.start_at) / on_track.lap_time).floor.clamp(0, on_track.laps - 1) + 1 %> of <%= on_track.laps %></p>
         <% length = on_track.planned_end_at - on_track.start_at %>
         <progress class="w-full accent-yellow-400" aria-label="Stint progress"
                   max="<%= length.to_i %>" value="<%= (now - on_track.start_at).clamp(0, length).to_i %>"></progress>
@@ -53,13 +54,17 @@
 
         <dialog id="confirm_stop" aria-labelledby="confirm_stop_title" data-race-day-target="confirm"
                 data-action="turbo:before-morph-attribute->race-day#keepOpen"
-                class="m-auto rounded-xl bg-zinc-900 text-white p-5 space-y-4 backdrop:bg-black/60">
+                class="mt-auto mb-0 w-full max-w-none rounded-t-2xl sm:m-auto sm:w-auto sm:rounded-xl bg-zinc-900 text-white p-5 space-y-4 backdrop:bg-black/60">
           <h3 id="confirm_stop_title" class="font-display font-bold text-lg">
             Stint <%= on_track.number %>: car rejoined at <span id="frozen_time" data-race-day-target="frozenTime"></span> UTC
           </h3>
-          <p class="text-sm text-zinc-300">
-            Actual Laps <span data-race-day-target="confirmLaps"></span> · In-Lap <span data-race-day-target="confirmInLap"></span>
-          </p>
+          <div class="flex items-center gap-2 text-sm text-zinc-300">
+            <button type="button" title="One lap fewer" data-action="race-day#fewer"
+                    class="size-11 rounded border border-zinc-700 text-xl text-white cursor-pointer">−</button>
+            <p>Actual Laps <span data-race-day-target="confirmLaps"></span> · In-Lap <span data-race-day-target="confirmInLap"></span></p>
+            <button type="button" title="One lap more" data-action="race-day#more"
+                    class="size-11 rounded border border-zinc-700 text-xl text-white cursor-pointer">+</button>
+          </div>
           <div class="flex gap-3">
             <%= f.submit "Confirm", data: { action: "race-day#confirm" },
                   class: "min-h-11 px-4 rounded bg-yellow-400 font-medium text-zinc-950 cursor-pointer" %>
@@ -78,6 +83,18 @@
       </div>
     <% end %>
 
+    <% coming_up = after ? schedule.stints[after.number, 3] : [] %>
+    <% if coming_up.any? %>
+      <div id="coming_up" class="sm:hidden <%= card %>">
+        <p class="<%= label %>">Coming up</p>
+        <ul class="text-sm text-zinc-300">
+          <% coming_up.each do |planned| %>
+            <li>Stint <%= planned.number %> <%= planned.driver&.name || "Unassigned" %> · in the car by <%= in_the_car_by(planned.driver, planned.start_at) %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
     <% if stops.any? %>
       <div id="recorded_stops" class="<%= card %>">
         <p class="<%= label %>">Recorded stops</p>
@@ -89,6 +106,7 @@
         </ul>
       </div>
     <% end %>
+    <a href="#phone_stints" class="sm:hidden min-h-11 flex items-center text-sm text-sky-400">Jump to the full Schedule</a>
   </section>
 <% elsif now >= race.green_flag_at - 1.hour && !race.started?(now) %>
   <% first = schedule.stints.first %>

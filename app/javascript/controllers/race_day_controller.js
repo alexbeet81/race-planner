@@ -39,10 +39,18 @@ export default class extends Controller {
 
   fewer() {
     this.lapsTarget.stepDown()
+    this.showLaps()
   }
 
   more() {
     this.lapsTarget.stepUp()
+    this.showLaps()
+  }
+
+  // The confirmation's stepper changes the same Actual Laps.
+  showLaps() {
+    this.confirmLapsTarget.textContent = this.lapsTarget.value
+    this.confirmInLapTarget.textContent = this.inLap()
   }
 
   freeze() {
@@ -52,8 +60,7 @@ export default class extends Controller {
 
     this.frozen = typed ? this.typedAt(typed) : this.now()
     this.frozenTimeTarget.textContent = hms(this.frozen)
-    this.confirmLapsTarget.textContent = this.lapsTarget.value
-    this.confirmInLapTarget.textContent = this.inLap()
+    this.showLaps()
     this.confirmTarget.showModal()
   }
 

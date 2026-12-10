@@ -52,6 +52,17 @@
         <%= f.label :change_tyres, "Change tyres", class: "text-base text-zinc-300" %></div>
       <div><%= f.label :pace_adjustment, "Pace Adjustment (s/lap)", class: label %>
         <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: field %></div>
+      <% if planned.start_at <= Time.current %><%# the actual fields: the Stint on track and earlier ones %>
+        <div><%= f.label :actual_end_time, "Actual End", class: label %>
+          <div class="flex gap-2">
+            <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
+            <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: field %>
+          </div></div>
+        <div><%= f.label :actual_laps, "Actual Laps", class: label %>
+          <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, class: field %></div>
+        <div><%= f.label :actual_in_lap, "Actual In-Lap", class: label %>
+          <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: field %></div>
+      <% end %>
     <% end %>
     <button type="button" data-action="sheet#done"
             class="w-full min-h-11 rounded bg-yellow-400 font-medium text-zinc-950 cursor-pointer">Done</button>

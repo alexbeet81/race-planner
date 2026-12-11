@@ -62,4 +62,58 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     find(:button, "11:00 BST: Open").click
     assert_selector :button, "11:00 BST: Not set"
   end
+
+  test "a tap and a Fill a range colour the half-hours before the save lands, each sending one save, without a reload" do
+    pick_you "Alex"
+    page.execute_script("window.notReloaded = true")
+    hold_saves
+
+    choose "Blocked"
+    find(:button, "09:00 BST: Not set, Stint 1").click
+    assert_selector :button, "09:00 BST: Blocked, Stint 1"
+    assert_equal 1, page.evaluate_script("window.saves.length")
+    assert_equal 0, @race.driver_availabilities.blocked.count # not saved yet
+    page.execute_script("window.saves[0]()")
+    within("#save_status") { assert_text "Saved" }
+
+    choose "Open"
+    check "Fill a range"
+    find(:button, "11:00 BST: Not set").click
+    assert_equal 1, page.evaluate_script("window.saves.length")
+    find(:button, "09:30 BST: Not set, Stint 1").click
+    assert_selector :button, "10:00 BST: Open"
+    assert_selector :button, "10:30 BST: Open"
+    assert_selector :button, "11:00 BST: Open"
+    assert_equal 2, page.evaluate_script("window.saves.length")
+    page.execute_script("window.saves[1]()")
+
+    within("#team_availability") { assert_selector "[aria-label='Alex (you): 21.5 h not set, 1 Stint']" } # Team Availability caught up
+    assert_equal %w[blocked open open open open],
+                 @race.driver_availabilities.where(driver: @alex).order(:window_start_at).last(5).map(&:status)
+    assert page.evaluate_script("window.notReloaded")
+  end
+
+  test "a failed save puts the half-hour back and says so" do
+    pick_you "Alex"
+    page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+
+    assert_no_difference("DriverAvailability.count") do
+      find(:button, "09:00 BST: Not set, Stint 1").click
+      within("#save_status") { assert_text "Your change wasn't saved" }
+    end
+    assert_selector :button, "09:00 BST: Not set, Stint 1"
+  end
+
+  private
+
+  # Holds each Availability save until the test calls window.saves[n]().
+  def hold_saves
+    page.execute_script(<<~JS)
+      window.saves = []
+      const fetch = window.fetch
+      window.fetch = (...args) => String(args[0]).includes("paint")
+        ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
+  end
 end

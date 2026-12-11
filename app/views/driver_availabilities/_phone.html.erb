@@ -1,4 +1,5 @@
-<%# Availability on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours to paint them. %>
+<%# Availability on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours to paint them
+    (paint_controller colours them at once and saves in the background). %>
 <% zone = you&.time_zone || "UTC" %>
 <% zone_name = slots.first.in_time_zone(zone).strftime("%Z") %>
 <% local = ->(at) { at.in_time_zone(zone).strftime("%H:%M") } %>
@@ -46,14 +47,14 @@
     <% end %>
 
     <%= form_with url: paint_race_driver_availabilities_path(race), class: "space-y-3",
-          data: { controller: "paint", action: "submit->paint#tap" } do |f| %>
+          data: { controller: "paint", action: "submit->paint#tap",
+                  paint_colours_value: DriverAvailabilitiesHelper::SLOT_COLOURS.transform_keys { it || "clear" }.to_json } do |f| %>
       <%= f.hidden_field :driver_id, value: editing.id %>
-      <%= f.hidden_field :from, value: "", data: { paint_target: "from" } %>
       <fieldset class="grid grid-cols-4 gap-2">
         <legend class="sr-only">Paint</legend>
         <% DriverAvailability::PAINT_STATUSES.each do |value| %>
           <label class="min-h-11 flex items-center justify-center gap-1.5 rounded border font-body text-sm <%= slot_colours(value == "clear" ? nil : value) %>">
-            <%= f.radio_button :status, value, checked: value == status %> <%= value.capitalize %>
+            <%= f.radio_button :status, value, checked: value == status, data: { action: "paint#remember" } %> <%= value.capitalize %>
           </label>
         <% end %>
       </fieldset>
@@ -69,10 +70,10 @@
           <% stint = stint_at.(slot) %>
           <% label = [ "#{local.(slot)} #{zone_name}", ": #{slot_status&.capitalize || "Not set"}", (", Night" if night), (", Stint #{stint.number}" if stint) ].join %>
           <li>
-            <button type="submit" name="to" value="<%= slot.iso8601 %>" title="<%= label %>" aria-label="<%= label %>"
+            <button type="submit" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" title="<%= label %>" aria-label="<%= label %>"
                     class="w-full min-h-11 flex items-center gap-3 px-4 text-left cursor-pointer <%= night ? "bg-indigo-950/60" : "bg-zinc-900" %>">
               <span class="font-mono text-sm text-zinc-300 w-12"><%= local.(slot) %></span>
-              <span class="rounded border px-2 text-xs <%= slot_colours(slot_status) %>"><%= slot_status&.capitalize || "Not set" %></span>
+              <span data-badge class="rounded border px-2 text-xs <%= slot_colours(slot_status) %>"><%= slot_status&.capitalize || "Not set" %></span>
               <% if night %><span class="text-xs text-indigo-300">Night</span><% end %>
               <% if stint %>
                 <span class="ml-auto rounded px-1.5 font-display font-bold text-xs text-zinc-950" style="background-color: <%= stint.driver&.colour || "#52525b" %>">#<%= stint.number %></span>

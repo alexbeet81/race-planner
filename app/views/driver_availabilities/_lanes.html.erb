@@ -1,7 +1,7 @@
 <%# Availability Lanes (desktop, timing board): one per Driver plus Unassigned, fitting the page width. Availability is
     painted behind, the Stints sit on top. The tool row and the clock switch change the page in place (lanes_controller),
-    keeping the choice in the URL. Stints tool: drag a Stint to another lane, or click it for its side panel
-    (_stint_panel). Paint tools: click a half-hour or drag along a lane; it colours at once and saves once on release. %>
+    keeping the choice in the URL. Stints tool: drag a Stint to another lane, or click it to show it in the side
+    panel on the right (_stint_panel). Paint tools: click a half-hour or drag along a lane; it colours at once and saves once on release. %>
 <% local_zone = you&.time_zone %>
 <% tool_class = "min-h-9 flex items-center rounded border px-3 font-body text-sm cursor-pointer aria-pressed:ring-2 aria-pressed:ring-sky-400" %>
 <% switch_class = "px-2 py-1 rounded text-zinc-500 hover:text-sky-400 cursor-pointer aria-pressed:bg-zinc-800 aria-pressed:text-white" %>
@@ -42,7 +42,8 @@
     </div>
   </dialog>
 
-  <div class="overflow-x-auto pb-2">
+  <div class="flex items-start gap-4">
+  <div class="flex-1 min-w-0 overflow-x-auto pb-2">
     <div class="min-w-[900px] space-y-1">
       <div id="time_rows" class="space-y-1">
         <div class="flex items-center">
@@ -111,7 +112,7 @@
               <% fuel_save = planned.fuel_mode.to_s.inquiry.fuel_save? %>
               <% warnings = schedule.warnings(planned) %>
               <%# Only the Stints tool can pick Stints up; the paint tools paint through them. %>
-              <%= tag.button "##{planned.number}", type: "button", draggable: "true", popovertarget: "stint_panel_#{planned.number}",
+              <%= tag.button "##{planned.number}", type: "button", draggable: "true", aria: { controls: "stint_panel_#{planned.number}" },
                     class: "pointer-events-none group-data-[tool=stints]/lanes:pointer-events-auto cursor-grab absolute top-2.5 bottom-2.5 overflow-hidden rounded px-1 text-left font-body font-bold text-xs leading-6 text-zinc-950 ring-1 ring-zinc-950/60 data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{"border-b-4 border-red-500" if warnings.any?}",
                     title: [ "Stint #{planned.number}: #{planned.start_at.strftime("%H:%M")}–#{planned.end_at.strftime("%H:%M")} UTC#{", fuel-save" if fuel_save}", *warnings ].join("\n"),
                     style: "#{lane_position(race, planned)}; background-color: #{driver&.colour || "#a1a1aa"};#{" background-image: repeating-linear-gradient(45deg, rgb(0 0 0 / 0.3) 0 3px, transparent 3px 7px)" if fuel_save}",
@@ -124,9 +125,14 @@
     </div>
   </div>
 
-  <% schedule.stints.each do |planned| %>
-    <%= render "driver_availabilities/stint_panel", race:, drivers:, schedule:, planned: %>
-  <% end %>
+  <%# The side panel: one section per Stint, only the selected one shown (lanes#reselect). %>
+  <aside id="stint_panel" aria-label="Stint" class="w-80 shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 p-5 text-white font-body">
+    <p data-stint-panel-empty class="text-sm text-zinc-500">Click a Stint to edit it.</p>
+    <% schedule.stints.each do |planned| %>
+      <%= render "driver_availabilities/stint_panel", race:, drivers:, schedule:, planned: %>
+    <% end %>
+  </aside>
+  </div>
 
   <p class="font-body text-xs text-zinc-600">
     Stints: drag a Stint to another Driver, or click it to edit it. Open, Tentative, Blocked or Clear: click a half-hour or

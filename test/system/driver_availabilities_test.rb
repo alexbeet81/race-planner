@@ -191,37 +191,67 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     @race.driver_availabilities.create!(driver: @ann, status: "tentative", window_start_at: slot, window_end_at: slot + DriverAvailability::SLOT)
   end
 
-  test "clicking a Stint selects it and opens its panel, whose Driver buttons show Availability and assign it" do
+  test "clicking a Stint selects it and shows it in the side panel, whose Driver buttons show Availability and assign it" do
     visit race_driver_availabilities_url(@race) # the Stints tool is the default
+    assert_no_selector "[popover]", visible: :all
     within("[data-lane='Alex']") { assert_selector "button[data-warning]", text: "#1" } # Alex isn't open for it: red bottom edge
+    within("#stint_panel") { assert_text "Click a Stint to edit it" }
 
     click_on "#1", exact: true
     assert_selector "[data-lane='Alex'] button[data-selected]", text: "#1"
-    within("[popover]:popover-open") do
+    within("#stint_panel") do
       assert_text "Stint 1"
       assert_text "Alex isn't open for all of this Stint"
       assert_button "Ann: Tentative"
+      assert_no_text "Click a Stint"
     end
     find("[data-lane='Unassigned']").click_on "#2", exact: true
-    within("[popover]:popover-open") do
+    within("#stint_panel") do
       assert_text "Stint 2"
+      assert_no_text "Stint 1"
       assert_button "Alex: Not set"
       click_on "Ann: Tentative"
     end
 
     within("[data-lane='Ann']") { assert_text "1 Stint"; assert_text "#2" }
-    within("[popover]:popover-open") { assert_text "Ann isn't open for all of this Stint" } # the panel stays open
+    within("#stint_panel") { assert_text "Ann isn't open for all of this Stint" } # still showing Stint 2
+    assert_equal @ann, @race.stints.find_by(number: 2).driver
+  end
+
+  test "the side panel shows the Stint's times in the chosen clock" do
+    visit race_driver_availabilities_url(@race)
+    planned = Schedule.for(@race).stints.first
+    click_on "#1", exact: true
+    within("#stint_panel") { assert_text "#{planned.start_at.strftime("%H:%M")}–#{planned.end_at.strftime("%H:%M")} UTC" }
+
+    select "Alex", from: "Who are you?"
+    click_on "Set"
+    click_on "#1", exact: true
+    click_on "My Local Time (BST)"
+    local = [ planned.start_at, planned.end_at ].map { it.in_time_zone(drivers(:one).time_zone) }
+    within("#stint_panel") { assert_text "#{local[0].strftime("%H:%M")}–#{local[1].strftime("%H:%M BST")}" }
+  end
+
+  test "a Stint can be assigned from the side panel by keyboard" do
+    visit race_driver_availabilities_url(@race)
+    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).send_keys(:enter)
+    within("#stint_panel") do
+      assert_text "Stint 2"
+      find_button("Ann: Tentative").send_keys(:enter)
+    end
+    within("[data-lane='Ann']") { assert_text "#2" }
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
 
   test "panel fields autosave like the grid" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     click_on "#1", exact: true
-    within("[popover]:popover-open") do
+    within("#stint_panel") do
       select "fuel-save", from: "Fuel Mode"
       assert_text "Saved"
     end
     assert_equal "fuel_save", stints(:one).reload.fuel_mode
+    assert_selector "[role=status]#undo_toast", text: "Stint 1: Fuel Mode → fuel-save"
   end
 
   test "dragging a Stint to another lane reassigns it" do

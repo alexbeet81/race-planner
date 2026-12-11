@@ -2,7 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 // Availability Lanes. The tool row and the clock switch change the page in place and keep the choice in the URL, so a
-// reload (or a live refresh's morph) keeps it. A click on a Stint selects it (yellow outline).
+// reload (or a live refresh's morph) keeps it. A click (or Enter) on a Stint selects it (yellow outline) and shows it
+// in the side panel.
 // Paint tools: pressing a half-hour colours it, and moving along the lane colours everything back to it, either way
 // round. Letting go saves the run once (`from`, `to`, status) in the background; a failed save puts the colours back.
 // Stints tool: drag a Stint block to another lane. Over a lane it says whether that Driver is open for the Stint;
@@ -51,8 +52,10 @@ export default class extends Controller {
     this.reselect()
   }
 
-  reselect() { // a morph drops data-selected
+  reselect() { // a morph drops data-selected and hides the panel again
     this.element.querySelectorAll("[data-stint]").forEach((stint) => stint.toggleAttribute("data-selected", stint.dataset.stint === this.selected))
+    this.element.querySelectorAll("[data-stint-panel]").forEach((panel) => panel.hidden = panel.dataset.stintPanel !== this.selected)
+    this.element.querySelector("[data-stint-panel-empty]").hidden = Boolean(this.selected)
   }
 
   // A paint edit: colour from the pressed half-hour to the one under the pointer, then one save on release.

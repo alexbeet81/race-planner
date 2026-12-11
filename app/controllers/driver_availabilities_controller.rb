@@ -12,6 +12,7 @@ class DriverAvailabilitiesController < ApplicationController
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
     @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open" # the phone's paint status
     @tool = params[:tool].presence_in(DriverAvailability::LANE_TOOLS) || "stints" # the desktop's tool
+    @lock_holder = EditLock.fresh.find_by(race: @race)&.holder # the lanes dim unless it's this tab
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
   end
 
@@ -20,6 +21,7 @@ class DriverAvailabilitiesController < ApplicationController
   # The desktop lanes ask for JSON and get no content back; other tabs catch up through the live refresh.
   def paint
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::PAINT_STATUSES)
+    return head :conflict if EditLock.held_by_other?(@race, presence_id)
 
     driver = @race.drivers.find(params[:driver_id])
     from, to = [ params[:from].presence || params[:to], params[:to] ].map { Time.zone.parse(it) }.minmax
@@ -35,6 +37,7 @@ class DriverAvailabilitiesController < ApplicationController
         DriverAvailability.insert_all!(rows)
       end
     end
+    EditLock.release(@race, presence_id)
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
     respond_to do |format|

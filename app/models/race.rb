@@ -16,6 +16,7 @@ class Race < ApplicationRecord
   has_many :drivers, dependent: :destroy
   has_many :stints, dependent: :destroy
   has_many :driver_availabilities, dependent: :destroy
+  has_one :edit_lock, dependent: :delete
   has_many :time_of_day_periods, -> { order(:start_time_of_day) }, dependent: :destroy
 
   duration_parts :race_duration, :hours, :minutes

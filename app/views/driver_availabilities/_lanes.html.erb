@@ -9,7 +9,8 @@
 
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
      data-lanes-colours-value="<%= slot_colours_json %>"
-     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end turbo:before-stream-render@document->lanes#hold">
+     data-lanes-lock-value="<%= race_edit_lock_path(race) %>" data-lanes-holder-value="<%= lock_holder %>"
+     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"
@@ -18,6 +19,9 @@
 
     <button type="button" data-action="lanes#confirmUnassign" <%= "disabled" if assigned_stints.zero? %>
             class="ml-4 min-h-9 px-3 rounded border border-sky-400/40 hover:border-sky-400/70 font-body text-sm text-sky-400 hover:text-sky-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Unassign all Stints</button>
+
+    <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
+    <p role="status" class="hidden group-data-locked/lanes:block ml-4 font-body text-sm text-yellow-400">Someone else is editing</p>
 
     <% if you %>
       <div role="group" aria-label="Clock" class="ml-auto flex gap-1 font-body text-xs">
@@ -43,7 +47,7 @@
   </dialog>
 
   <div class="flex items-start gap-4">
-  <div class="flex-1 min-w-0 overflow-x-auto pb-2">
+  <div class="flex-1 min-w-0 overflow-x-auto pb-2 group-data-locked/lanes:opacity-50">
     <div class="min-w-[900px] space-y-1">
       <div id="time_rows" class="space-y-1">
         <div class="flex items-center">

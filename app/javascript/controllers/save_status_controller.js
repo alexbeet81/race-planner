@@ -5,7 +5,7 @@ const SAVED_MS = 3000
 // The header's save status, over every form on the page: "Saving…" while any save is in flight,
 // "N changes not saved" while any was refused (until that same change saves), else "All changes saved".
 // Availability Lanes saves (lanes:saving / lanes:saved) show "Saved" for a moment, or "Your change wasn't saved"
-// until the next one saves.
+// ("Someone else is editing" when the edit lock refused it) until the next one saves.
 export default class extends Controller {
   connect() {
     this.pending = 0
@@ -33,9 +33,9 @@ export default class extends Controller {
     this.render()
   }
 
-  saved({ detail: { ok } }) {
+  saved({ detail: { ok, conflict } }) {
     this.pending = Math.max(0, this.pending - 1)
-    this.lanesFailed = !ok
+    this.lanesFailed = !ok && (conflict ? "Someone else is editing" : "Your change wasn't saved")
     this.justSaved = ok
     clearTimeout(this.timer)
     if (ok) this.timer = setTimeout(() => { this.justSaved = false; this.render() }, SAVED_MS)
@@ -46,7 +46,7 @@ export default class extends Controller {
     const failed = this.failed.size
     let text, colour
     if (this.lanesFailed && !this.pending) {
-      [ text, colour ] = [ "Your change wasn't saved", "text-red-400" ]
+      [ text, colour ] = [ this.lanesFailed, "text-red-400" ]
     } else if (failed) {
       [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
     } else if (this.pending) {

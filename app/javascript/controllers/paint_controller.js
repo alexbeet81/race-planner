@@ -31,7 +31,7 @@ export default class extends Controller {
     edit.forEach((slot) => this.colour(slot, body.get("status")))
 
     this.dispatch("saving", { prefix: "lanes" })
-    const ok = await request(this.element.action, { method: "POST", body, headers: { Accept: "application/json" } })
+    const { ok } = await request(this.element.action, { method: "POST", body, headers: { Accept: "application/json" } })
     if (!ok) edit.forEach((slot, i) => this.colour(slot, was[i]))
     this.dispatch("saved", { prefix: "lanes", detail: { ok } })
     if (ok) Turbo.visit(location.href, { action: "replace" }) // morphs, like a live refresh

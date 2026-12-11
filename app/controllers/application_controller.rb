@@ -14,6 +14,9 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # This browser tab's id (presence_controller), sent as X-Presence-Id. It holds edit locks (EditLock).
+  def presence_id = request.headers["X-Presence-Id"]
+
   def remembered_races
     tokens = remembered_race_tokens
     races = Race.where(token: tokens).index_by(&:token)

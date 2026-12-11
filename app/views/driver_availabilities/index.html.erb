@@ -17,7 +17,7 @@
       <%= render "driver_availabilities/phone", race: @race, drivers: @drivers, editing: @editing, status: @status,
             slots: @slots, slot_map: @slot_map, schedule: @schedule %>
 
-      <%= render "driver_availabilities/lanes", race: @race, drivers: @drivers, tool: @tool, clock: @clock, assigned_stints: @assigned_stints,
+      <%= render "driver_availabilities/lanes", race: @race, drivers: @drivers, tool: @tool, clock: @clock, lock_holder: @lock_holder, assigned_stints: @assigned_stints,
             slots: @slots, slot_map: @slot_map, schedule: @schedule %>
 
     <% end %>

@@ -127,6 +127,51 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     assert_selector :button, "Alexandra 08:00 UTC (09:00 BST): Open"
   end
 
+  # Two windows, as in LiveUpdatesTest: the devcontainer's selenium grid has one browser slot.
+  test "while one tab sets Availability, another shows Someone else is editing and its edits are refused" do
+    visit race_driver_availabilities_url(@race, tool: "open")
+    teammate = current_window
+
+    within_window open_new_window do
+      visit race_driver_availabilities_url(@race, tool: "blocked")
+      assert_no_text "Someone else is editing"
+      mouse = page.driver.browser.action
+      mouse.move_to(find(:button, "Alex 08:00 UTC (09:00 BST): Not set").native).click_and_hold.perform
+
+      within_window(teammate) do
+        assert_text "Someone else is editing"
+        assert_no_difference("DriverAvailability.count") do
+          find(:button, "Alex 10:00 UTC (11:00 BST): Not set").click
+          assert_selector :button, "Alex 10:00 UTC (11:00 BST): Not set"
+          sleep 0.5 # no save goes out
+        end
+      end
+
+      mouse.release.perform
+      assert_selector :button, "Alex 08:00 UTC (09:00 BST): Blocked"
+      within("#save_status") { assert_text "Saved" }
+    end
+
+    within_window(teammate) do
+      assert_no_text "Someone else is editing"
+      assert_selector :button, "Alex 08:00 UTC (09:00 BST): Blocked"
+      find(:button, "Alex 10:00 UTC (11:00 BST): Not set").click
+      assert_selector :button, "Alex 10:00 UTC (11:00 BST): Open"
+      within("#save_status") { assert_text "Saved" }
+    end
+  end
+
+  test "an edit that loses the race for the lock is undone and says Someone else is editing" do
+    visit race_driver_availabilities_url(@race, tool: "open")
+    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current) # taken without this page hearing of it
+
+    assert_no_difference("DriverAvailability.count") do
+      find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
+      within("#save_status") { assert_text "Someone else is editing" }
+    end
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
+  end
+
   test "a Stint warns when its Driver isn't open for it, but is still saved" do
     visit race_stints_url(@race)
     within("#stint_1") { assert_text "Alex isn't open for all of this Stint" }

@@ -3,13 +3,12 @@
 <% field = "w-full min-h-9 bg-zinc-950 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 font-body text-sm text-white" %>
 <% label = "block font-body text-xs text-zinc-500 uppercase tracking-wider mb-1" %>
 <% n = planned.number %>
-<% local_zone = you&.time_zone %>
 <section id="stint_panel_<%= n %>" hidden aria-labelledby="stint_panel_<%= n %>_title" data-stint-panel="<%= n %>" class="space-y-4">
   <h3 id="stint_panel_<%= n %>_title" class="font-bold text-lg">Stint <%= n %></h3>
   <p class="text-sm text-zinc-300 tabular-nums">
     <span class="group-data-[clock=local]/lanes:hidden"><%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC</span>
     <% if you %><span class="hidden group-data-[clock=local]/lanes:inline">
-      <%= planned.start_at.in_time_zone(local_zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(local_zone).strftime("%H:%M %Z") %></span><% end %> ·
+      <%= planned.start_at.in_time_zone(you.time_zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(you.time_zone).strftime("%H:%M %Z") %></span><% end %> ·
     <%= planned.laps %> laps<%= " → flag" if planned.last %> ·
     Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %> <%= schedule.period_at(planned.start_at)&.name %>
   </p>

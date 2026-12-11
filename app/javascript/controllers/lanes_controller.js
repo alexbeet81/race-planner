@@ -157,7 +157,7 @@ export default class extends Controller {
 
 // Never throws: a network failure is a failed save like any other. Turbo's fetch tags the request so this tab
 // ignores the live refresh its own save causes.
-async function request(url, options) {
+export async function request(url, options) {
   try {
     return (await Turbo.fetch(url, options)).ok
   } catch {

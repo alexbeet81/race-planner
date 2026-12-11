@@ -8,7 +8,7 @@
 <% assigned = pluralize(assigned_stints, "Stint") %>
 
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
-     data-lanes-colours-value="<%= DriverAvailabilitiesHelper::SLOT_COLOURS.transform_keys { it || "clear" }.to_json %>"
+     data-lanes-colours-value="<%= slot_colours_json %>"
      data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end turbo:before-stream-render@document->lanes#hold">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>

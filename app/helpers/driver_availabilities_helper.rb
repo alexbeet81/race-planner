@@ -9,6 +9,9 @@ module DriverAvailabilitiesHelper
 
   def slot_colours(status) = SLOT_COLOURS.fetch(status)
 
+  # SLOT_COLOURS for the lanes/paint Stimulus controllers' colours value ("clear" is not set).
+  def slot_colours_json = SLOT_COLOURS.transform_keys { it || "clear" }.to_json
+
   # A Stint block's place on a lane, as % of the lane (all its slots); cut at the flag.
   def lane_position(race, planned)
     first = DriverAvailability.slot_start(race.green_flag_at)

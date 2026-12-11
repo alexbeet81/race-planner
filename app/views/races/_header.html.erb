@@ -19,7 +19,7 @@
       <span id="countdown" class="font-body text-sm text-yellow-400 tabular-nums"><%= race_countdown(race) %></span>
       <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
       <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
-            data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end"
+            data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end lanes:saving@document->save-status#saving lanes:saved@document->save-status#saved"
             class="font-body text-sm text-green-400">All changes saved</span>
       <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
       <div id="presence" class="flex -space-x-1 sm:ml-auto" aria-label="Who's viewing" data-controller="presence"

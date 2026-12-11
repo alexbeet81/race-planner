@@ -18,10 +18,16 @@ class DriverAvailabilitiesControllerTest < ActionDispatch::IntegrationTest
 
     post paint_race_driver_availabilities_url(race), params: { driver_id: driver.id, status: "open", from: "2026-09-19T09:00:00Z", to: "2026-09-19T08:00:00Z" }
 
-    assert_redirected_to race_driver_availabilities_url(race, driver_id: driver.id, status: "open", tool: "open") # the desktop keeps its paint tool
+    assert_redirected_to race_driver_availabilities_url(race, driver_id: driver.id, status: "open") # the phone
     slots = race.driver_availabilities.where(driver:).where(window_start_at: Time.zone.parse("2026-09-19 08:00")..)
     assert_equal [ [ "08:00", "08:30", "open" ], [ "08:30", "09:00", "open" ], [ "09:00", "09:30", "open" ] ],
                  slots.order(:window_start_at).map { [ it.window_start_at.strftime("%H:%M"), it.window_end_at.strftime("%H:%M"), it.status ] }
+  end
+
+  test "the desktop's paint answers without a redirect" do
+    post paint_race_driver_availabilities_url(races(:one)), as: :json,
+         params: { driver_id: drivers(:one).id, status: "open", to: "2026-09-19T08:00:00Z" }
+    assert_response :no_content
   end
 
   test "painting one slot with Clear removes it" do

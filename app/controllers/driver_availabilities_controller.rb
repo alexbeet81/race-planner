@@ -17,6 +17,7 @@ class DriverAvailabilitiesController < ApplicationController
 
   # Sets one status ("clear" removes) on every slot from one tapped slot to another, either way round.
   # A single tap sends only `to`.
+  # The desktop lanes ask for JSON and get no content back; other tabs catch up through the live refresh.
   def paint
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::PAINT_STATUSES)
 
@@ -36,7 +37,10 @@ class DriverAvailabilitiesController < ApplicationController
     end
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
-    redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], tool: params[:status], clock: params[:clock].presence), status: :see_other
+    respond_to do |format|
+      format.html { redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], clock: params[:clock].presence), status: :see_other } # the phone
+      format.json { head :no_content } # the desktop lanes have already drawn it
+    end
   end
 
   private

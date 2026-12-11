@@ -84,6 +84,49 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     assert_selector :button, "Alex 09:30 UTC (10:30 BST): Not set"
   end
 
+  test "a drag colours the half-hours before the save lands, either way round, and sends one save" do
+    visit race_driver_availabilities_url(@race, tool: "blocked")
+    page.execute_script("window.notReloaded = true")
+    hold_saves
+
+    find(:button, "Alex 09:00 UTC (10:00 BST): Not set").drag_to find(:button, "Alex 08:00 UTC (09:00 BST): Not set")
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Blocked"
+    assert_selector :button, "Alex 08:30 UTC (09:30 BST): Blocked"
+    assert_selector :button, "Alex 09:00 UTC (10:00 BST): Blocked"
+    assert_equal 1, page.evaluate_script("window.saves.length")
+    assert_equal 0, @race.driver_availabilities.blocked.count # not saved yet
+
+    page.execute_script("window.saves[0]()")
+    within("#save_status") { assert_text "Saved" }
+    assert_equal 3, @race.driver_availabilities.blocked.count
+    assert page.evaluate_script("window.notReloaded")
+  end
+
+  test "a failed save puts the half-hours back and says so" do
+    visit race_driver_availabilities_url(@race, tool: "open")
+    page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+
+    assert_no_difference("DriverAvailability.count") do
+      find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
+      within("#save_status") { assert_text "Your change wasn't saved" }
+    end
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
+  end
+
+  test "a teammate's change during your drag appears only after your save" do
+    visit race_driver_availabilities_url(@race, tool: "open")
+    mouse = page.driver.browser.action
+    mouse.move_to(find(:button, "Alex 08:00 UTC (09:00 BST): Not set").native).click_and_hold.perform
+
+    drivers(:one).update!(name: "Alexandra")
+    sleep 1 # the refresh would have landed by now
+    assert_selector "[data-lane='Alex']"
+
+    mouse.release.perform
+    assert_selector "[data-lane='Alexandra']"
+    assert_selector :button, "Alexandra 08:00 UTC (09:00 BST): Open"
+  end
+
   test "a Stint warns when its Driver isn't open for it, but is still saved" do
     visit race_stints_url(@race)
     within("#stint_1") { assert_text "Alex isn't open for all of this Stint" }
@@ -94,6 +137,19 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
 
     visit race_stints_url(@race)
     within("#stint_1") { assert_no_text "isn't open" }
+  end
+
+  private
+
+  # Holds each Availability save until the test calls window.saves[n]().
+  def hold_saves
+    page.execute_script(<<~JS)
+      window.saves = []
+      const fetch = window.fetch
+      window.fetch = (...args) => String(args[0]).includes("paint")
+        ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
   end
 end
 

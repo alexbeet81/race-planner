@@ -1,14 +1,15 @@
 <%# Availability Lanes (desktop, timing board): one per Driver plus Unassigned, fitting the page width. Availability is
     painted behind, the Stints sit on top. The tool row and the clock switch change the page in place (lanes_controller),
     keeping the choice in the URL. Stints tool: drag a Stint to another lane, or click it for its side panel
-    (_stint_panel). Paint tools: click a half-hour or drag along a lane. %>
+    (_stint_panel). Paint tools: click a half-hour or drag along a lane; it colours at once and saves once on release. %>
 <% local_zone = you&.time_zone %>
 <% tool_class = "min-h-9 flex items-center rounded border px-3 font-body text-sm cursor-pointer aria-pressed:ring-2 aria-pressed:ring-sky-400" %>
 <% switch_class = "px-2 py-1 rounded text-zinc-500 hover:text-sky-400 cursor-pointer aria-pressed:bg-zinc-800 aria-pressed:text-white" %>
 <% assigned = pluralize(assigned_stints, "Stint") %>
 
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
-     data-action="turbo:morph@document->lanes#reselect">
+     data-lanes-colours-value="<%= DriverAvailabilitiesHelper::SLOT_COLOURS.transform_keys { it || "clear" }.to_json %>"
+     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end turbo:before-stream-render@document->lanes#hold">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"
@@ -91,7 +92,7 @@
           <div class="relative flex-1 min-w-0 select-none">
             <% if driver %>
               <%= form_with url: paint_race_driver_availabilities_path(race), class: "flex h-12",
-                    data: { action: "pointerdown->lanes#start pointerup->lanes#end" } do |f| %>
+                    data: { action: "pointerdown->lanes#start pointerover->lanes#extend click->lanes#key" } do |f| %>
                 <%= f.hidden_field :driver_id, value: driver.id %>
                 <%= f.hidden_field :status, value: tool == "stints" ? "open" : tool %>
                 <%= f.hidden_field :clock, value: clock %>
@@ -99,7 +100,7 @@
                 <% slots.each do |slot| %>
                   <% slot_status = slot_map[[driver.id, slot.to_i]]&.status %>
                   <% label = "#{driver.name} #{slot.strftime('%H:%M')} UTC (#{slot.in_time_zone(driver.time_zone).strftime('%H:%M %Z')}): #{slot_status&.capitalize || 'Not set'}" %>
-                  <button type="submit" name="to" value="<%= slot.iso8601 %>" id="slot_<%= driver.id %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
+                  <button type="button" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" id="slot_<%= driver.id %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
                           <%= "disabled" if tool == "stints" %> class="flex-1 min-w-0 border cursor-pointer disabled:cursor-default <%= slot_colours(slot_status) %>"></button>
                 <% end %>
               <% end %>

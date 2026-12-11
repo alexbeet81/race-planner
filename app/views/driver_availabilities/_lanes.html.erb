@@ -10,7 +10,7 @@
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
      data-action="turbo:morph@document->lanes#reselect">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
-    <% [ "stints", *DriverAvailability::PAINT_STATUSES ].each do |value| %>
+    <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"
               class="<%= tool_class %> <%= value == "stints" ? "border-zinc-600 text-white mr-2" : slot_colours(value == "clear" ? nil : value) %>"><%= value.capitalize %></button>
     <% end %>

@@ -11,7 +11,7 @@ class DriverAvailabilitiesController < ApplicationController
     @schedule = Schedule.for(@race)
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
     @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open" # the phone's paint status
-    @tool = params[:tool].presence_in([ "stints", *DriverAvailability::PAINT_STATUSES ]) || "stints" # the desktop's tool
+    @tool = params[:tool].presence_in(DriverAvailability::LANE_TOOLS) || "stints" # the desktop's tool
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
   end
 

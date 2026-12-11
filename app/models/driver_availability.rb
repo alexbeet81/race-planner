@@ -16,6 +16,7 @@ class DriverAvailability < ApplicationRecord
 
   enum :status, { open: 0, tentative: 1, blocked: 2 }, default: :open
   PAINT_STATUSES = [ *statuses.keys, "clear" ].freeze # what a phone can paint a slot with; "clear" removes it
+  LANE_TOOLS = [ "stints", *PAINT_STATUSES ].freeze # the desktop lanes' tool row: pick up Stints, or paint
 
   validates :window_start_at, presence: true
   validates :window_end_at, presence: true

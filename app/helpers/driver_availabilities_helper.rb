@@ -9,11 +9,12 @@ module DriverAvailabilitiesHelper
 
   def slot_colours(status) = SLOT_COLOURS.fetch(status)
 
-  # A Stint block's place on a lane: rem from the Green Flag, LANE_REM per slot; cut at the flag.
-  LANE_REM = 2
+  # A Stint block's place on a lane, as % of the lane (all its slots); cut at the flag.
   def lane_position(race, planned)
-    rem = ->(at) { (at - race.green_flag_at) / DriverAvailability::SLOT * LANE_REM }
+    first = DriverAvailability.slot_start(race.green_flag_at)
+    span = DriverAvailability.slots(first, race.chequered_flag_at).size * DriverAvailability::SLOT
+    percent = ->(at) { (at - first) / span * 100 }
     to = [ planned.end_at, race.chequered_flag_at ].min
-    "left: #{rem.(planned.start_at)}rem; width: #{rem.(to) - rem.(planned.start_at)}rem"
+    "left: #{percent.(planned.start_at)}%; width: #{percent.(to) - percent.(planned.start_at)}%"
   end
 end

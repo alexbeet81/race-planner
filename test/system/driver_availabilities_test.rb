@@ -22,37 +22,60 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     assert_equal [ "Ann", "Alex", "Unassigned" ], all("[data-lane]").map { it["data-lane"] }
   end
 
-  test "the time row switches between Real Time (UTC) and My Local Time, under the in-game Time of Day row" do
+  test "the toolbar's clock switch changes the time labels (every 2 hours) without loading the page" do
     visit race_driver_availabilities_url(@race)
     select "Alex", from: "Who are you?"
     click_on "Set"
 
+    page.execute_script("window.notReloaded = true")
     within("#time_rows") do
       assert_text "Time of Day"
-      assert_selector "[data-real-time]", text: "08:00", match: :first
-      click_on "My Local Time (BST)"
-      assert_selector "[data-real-time]", text: "09:00", match: :first
-      click_on "Real Time (UTC)"
-      assert_selector "[data-real-time]", text: "08:00", match: :first
+      assert_equal %w[08:00 10:00 12:00], all("[data-real-time]").first(3).map(&:text)
     end
+    click_on "My Local Time (BST)"
+    within("#time_rows") { assert_selector "[data-real-time]", text: "09:00", match: :first }
+    click_on "Real Time (UTC)"
+    within("#time_rows") { assert_selector "[data-real-time]", text: "08:00", match: :first }
+    assert page.evaluate_script("window.notReloaded")
+  end
+
+  test "one tool row, Stints by default, switches tool without loading the page and a reload keeps it" do
+    visit race_driver_availabilities_url(@race)
+    assert_equal %w[Stints Open Tentative Blocked Clear], all("[data-lanes-tool-param]").map(&:text)
+    assert_selector "[data-lanes-tool-param][aria-pressed=true]", text: "Stints"
+    assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set", disabled: true
+
+    page.execute_script("window.notReloaded = true")
+    click_on "Blocked"
+    assert_selector "[data-lanes-tool-param][aria-pressed=true]", text: "Blocked"
+    assert_current_path(/tool=blocked/)
+    assert page.evaluate_script("window.notReloaded")
+
+    refresh
+    assert_selector "[data-lanes-tool-param][aria-pressed=true]", text: "Blocked"
+  end
+
+  test "Driver names are tags outlined in their colour" do
+    visit race_driver_availabilities_url(@race)
+    within("[data-lane='Alex']") { assert_selector "[data-driver-tag][style*='border-color: #{drivers(:one).colour}']", text: "Alex" }
   end
 
   test "clicking a half-hour paints it with the chosen status, and Clear removes it" do
     visit race_driver_availabilities_url(@race)
 
     click_on "Tentative"
-    assert_current_path(/status=tentative/)
+    assert_current_path(/tool=tentative/)
     find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Tentative"
 
     click_on "Clear"
-    assert_current_path(/status=clear/) # the tool is picked before painting
+    assert_current_path(/tool=clear/) # the tool is picked before painting
     find(:button, "Alex 08:00 UTC (09:00 BST): Tentative").click
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
   end
 
   test "dragging along a lane paints the whole range" do
-    visit race_driver_availabilities_url(@race)
+    visit race_driver_availabilities_url(@race, tool: "open")
 
     find(:button, "Alex 08:00 UTC (09:00 BST): Not set").drag_to find(:button, "Alex 09:00 UTC (10:00 BST): Not set")
     assert_selector :button, "Alex 09:00 UTC (10:00 BST): Open"
@@ -65,7 +88,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     visit race_stints_url(@race)
     within("#stint_1") { assert_text "Alex isn't open for all of this Stint" }
 
-    visit race_driver_availabilities_url(@race)
+    visit race_driver_availabilities_url(@race, tool: "open")
     find(:button, "Alex 08:00 UTC (09:00 BST): Not set").drag_to find(:button, "Alex 08:30 UTC (09:30 BST): Not set")
     assert_selector :button, "Alex 08:30 UTC (09:30 BST): Open"
 
@@ -77,14 +100,20 @@ end
 class UnassignAllStintsSystemTest < ApplicationSystemTestCase
   setup { @race = races(:one) }
 
-  test "Unassign all Stints asks first, clears every Driver, and Undo puts them back" do
+  test "Unassign all Stints asks in the page first (Esc cancels), clears every Driver, and Undo puts them back" do
     visit race_driver_availabilities_url(@race)
 
-    dismiss_confirm("Move 1 Stint to Unassigned? This affects everyone with the Race Link. " \
-                    "Availability, Fuel Mode, tyres and Pace Adjustments stay.") { click_on "Unassign all Stints" }
+    within("#lane_tools") { click_on "Unassign all Stints" }
+    within("dialog[open]") do
+      assert_text "Move 1 Stint to Unassigned? This affects everyone with the Race Link. " \
+                  "Availability, Fuel Mode, tyres and Pace Adjustments stay."
+    end
+    page.send_keys(:escape)
+    assert_no_selector "dialog[open]"
     assert_equal drivers(:one), stints(:one).reload.driver
 
-    accept_confirm { click_on "Unassign all Stints" }
+    within("#lane_tools") { click_on "Unassign all Stints" }
+    within("dialog[open]") { click_on "Unassign" }
     within("[role=status]#undo_toast") { assert_text "1 Stint unassigned." }
     assert_button "Unassign all Stints", disabled: true
     assert_nil stints(:one).reload.driver
@@ -106,12 +135,12 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     @race.driver_availabilities.create!(driver: @ann, status: "tentative", window_start_at: slot, window_end_at: slot + DriverAvailability::SLOT)
   end
 
-  test "clicking a Stint opens its panel, whose Driver buttons show Availability and assign it" do
-    visit race_driver_availabilities_url(@race)
-    click_link "Stints", href: /tool=stints/
-    within("[data-lane='Alex']") { assert_text "#1 ⚠" } # Alex isn't open for it
+  test "clicking a Stint selects it and opens its panel, whose Driver buttons show Availability and assign it" do
+    visit race_driver_availabilities_url(@race) # the Stints tool is the default
+    within("[data-lane='Alex']") { assert_selector "button[data-warning]", text: "#1" } # Alex isn't open for it: red bottom edge
 
-    click_on "#1 ⚠", exact: true
+    click_on "#1", exact: true
+    assert_selector "[data-lane='Alex'] button[data-selected]", text: "#1"
     within("[popover]:popover-open") do
       assert_text "Stint 1"
       assert_text "Alex isn't open for all of this Stint"
@@ -131,7 +160,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
 
   test "panel fields autosave like the grid" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    click_on "#1 ⚠", exact: true
+    click_on "#1", exact: true
     within("[popover]:popover-open") do
       select "fuel-save", from: "Fuel Mode"
       assert_text "Saved"

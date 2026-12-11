@@ -10,8 +10,8 @@ class DriverAvailabilitiesController < ApplicationController
     @assigned_stints = @race.stints.assigned.count
     @schedule = Schedule.for(@race)
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
-    @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open"
-    @stints_tool = params[:tool] == "stints" # drag or click Stints instead of painting
+    @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open" # the phone's paint status
+    @tool = params[:tool].presence_in([ "stints", *DriverAvailability::PAINT_STATUSES ]) || "stints" # the desktop's tool
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
   end
 
@@ -36,7 +36,7 @@ class DriverAvailabilitiesController < ApplicationController
     end
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
-    redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], clock: params[:clock].presence), status: :see_other
+    redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], tool: params[:status], clock: params[:clock].presence), status: :see_other
   end
 
   private

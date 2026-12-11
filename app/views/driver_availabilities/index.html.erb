@@ -3,7 +3,7 @@
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "availability" %>
 
-  <div class="max-w-6xl mx-auto px-6 py-8">
+  <div class="px-6 py-8">
 
     <% if @drivers.empty? %>
       <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">
@@ -14,25 +14,10 @@
       </div>
     <% else %>
 
-      <%# Legend %>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6">
-        <span class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mr-2">Legend:</span>
-        <% DriverAvailabilitiesHelper::SLOT_COLOURS.each_key do |status| %>
-          <span class="flex items-center gap-2 font-body text-xs text-zinc-400">
-            <span class="w-4 h-4 rounded-sm border inline-block <%= slot_colours(status) %>"></span> <%= status&.capitalize || "Not set" %>
-          </span>
-        <% end %>
-        <%= button_to "Unassign all Stints", unassign_all_race_stints_path(@race), method: :patch,
-              disabled: @assigned_stints.zero?, form_class: "ml-auto",
-              data: { turbo_confirm: "Move #{pluralize(@assigned_stints, "Stint")} to Unassigned? This affects everyone with the Race Link. " \
-                                     "Availability, Fuel Mode, tyres and Pace Adjustments stay." },
-              class: "font-body text-sm text-sky-400 hover:text-sky-300 border border-sky-400/40 hover:border-sky-400/70 px-4 py-2 rounded transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
-      </div>
-
       <%= render "driver_availabilities/phone", race: @race, drivers: @drivers, editing: @editing, status: @status,
             slots: @slots, slot_map: @slot_map, schedule: @schedule %>
 
-      <%= render "driver_availabilities/lanes", race: @race, drivers: @drivers, status: @status, clock: @clock, stints_tool: @stints_tool,
+      <%= render "driver_availabilities/lanes", race: @race, drivers: @drivers, tool: @tool, clock: @clock, assigned_stints: @assigned_stints,
             slots: @slots, slot_map: @slot_map, schedule: @schedule %>
 
     <% end %>

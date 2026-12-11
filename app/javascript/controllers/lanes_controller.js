@@ -84,7 +84,7 @@ export default class extends Controller {
   }
 
   colour(slot, status) {
-    slot.classList.remove(...Object.values(this.coloursValue).join(" ").split(" "))
+    slot.classList.remove(...Object.values(this.coloursValue).flatMap((classes) => classes.split(" ")))
     slot.classList.add(...this.coloursValue[status].split(" "))
     slot.dataset.status = status
     const label = slot.getAttribute("aria-label").replace(/[^:]*$/, ` ${status === "clear" ? "Not set" : status[0].toUpperCase() + status.slice(1)}`)

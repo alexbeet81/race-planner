@@ -10,7 +10,7 @@
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
      data-lanes-colours-value="<%= slot_colours_json %>"
      data-lanes-lock-value="<%= race_edit_lock_path(race) %>" data-lanes-holder-value="<%= lock_holder %>"
-     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end pointermove@window->lanes#move pointerup@window->lanes#drop pointercancel@window->lanes#drop turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
+     data-action="turbo:morph@document->lanes#morphed pointerup@window->lanes#end pointermove@window->lanes#move pointerup@window->lanes#drop pointercancel@window->lanes#drop turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"

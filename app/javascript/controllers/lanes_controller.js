@@ -21,6 +21,7 @@ export default class extends Controller {
   static values = { colours: Object, lock: String, holder: String } // slot classes by status ("clear" is not set); the lock's URL and holder
 
   choose({ params: { tool } }) {
+    this.tool = tool
     this.element.dataset.tool = tool
     this.press("tool", tool)
     this.element.querySelectorAll("button[name=to]").forEach((slot) => slot.disabled = tool === "stints")
@@ -29,6 +30,7 @@ export default class extends Controller {
   }
 
   clock({ params: { clock } }) {
+    this.clockChosen = clock
     this.element.dataset.clock = clock
     this.press("clock", clock)
     const local = clock === "local" ? clock : ""
@@ -57,6 +59,13 @@ export default class extends Controller {
 
   select(event) {
     this.selected = event.currentTarget.dataset.stint
+    this.reselect()
+  }
+
+  // A page loaded for an earlier URL (a save's catch-up, a live refresh) would undo a tool or clock picked since.
+  morphed() {
+    if (this.tool) this.choose({ params: { tool: this.tool } })
+    if (this.clockChosen) this.clock({ params: { clock: this.clockChosen } })
     this.reselect()
   }
 

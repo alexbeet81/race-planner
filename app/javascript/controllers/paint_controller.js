@@ -48,7 +48,12 @@ export default class extends Controller {
     else if (unlocked === this.holderValue) this.holderValue = ""
   }
 
-  holderValueChanged() { // also after a morph, which drops data-locked
+  morphed() { // a morph drops data-locked, and a page loaded for an earlier URL puts back that URL's status
+    this.holderValueChanged()
+    this.remember({ target: this.element.querySelector("input[name=status]:checked") })
+  }
+
+  holderValueChanged() {
     this.element.toggleAttribute("data-locked", this.lockedOut)
   }
 

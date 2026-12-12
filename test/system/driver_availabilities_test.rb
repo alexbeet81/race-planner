@@ -163,7 +163,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
 
   test "an edit that loses the race for the lock is undone and says Someone else is editing" do
     visit race_driver_availabilities_url(@race, tool: "open")
-    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current) # taken without this page hearing of it
+    EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh (like EditLock.take); taken without this page hearing of it
 
     assert_no_difference("DriverAvailability.count") do
       find(:button, "Alex 08:00 UTC (09:00 BST): Not set").click
@@ -315,6 +315,21 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
 
+  test "a tool picked while the page catches up after a drop is kept" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    hold_page_loads
+    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
+    within("#save_status") { assert_text "Saved" }
+
+    click_on "Blocked"
+    page.execute_script("window.loads.forEach((load) => load())") # the page loaded for the URL as it was at the drop
+    within("[data-lane='Ann']") { assert_text "1 Stint" }
+
+    assert_selector "[data-lanes-tool-param][aria-pressed=true]", text: "Blocked"
+    assert_no_selector "button[name=to][disabled]" # the half-hours can be painted
+    assert_current_path(/tool=blocked/)
+  end
+
   test "dragging a Stint to Unassigned unassigns it; back onto its own lane changes nothing" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     stint = find("[data-lane='Alex']").find(:button, "#1", exact_text: true)
@@ -400,7 +415,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     visit race_driver_availabilities_url(@race, tool: "stints")
     mouse = page.driver.browser.action
     mouse.move_to(find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).native).click_and_hold.perform
-    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current) # taken just before this tab's take
+    EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh (like EditLock.take); taken just before this tab's take
     mouse.move_to(find("[data-lane='Ann'] form").native).release.perform
 
     within("#save_status") { assert_text "Someone else is editing" }
@@ -411,7 +426,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
   test "side-panel clicks and autosaves are refused while another tab edits" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     click_on "#1", exact: true
-    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current)
+    EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh, like EditLock.take
 
     within("#stint_panel") { click_on "Unassigned" }
     within("#save_status") { assert_text "Someone else is editing" }
@@ -437,6 +452,17 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
       const fetch = window.fetch
       window.fetch = (...args) => String(args[0]).includes("#{path}") && args[1]?.method === "PATCH"
         ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
+  end
+
+  # Holds each page load (a GET of the Availability page) until the test calls window.loads[n]().
+  def hold_page_loads
+    page.execute_script(<<~JS)
+      window.loads = []
+      const fetch = window.fetch
+      window.fetch = (...args) => (args[1]?.method || "GET") === "GET" && /availability(\\?|$)/.test(String(args[0]))
+        ? new Promise((resolve) => window.loads.push(() => resolve(fetch(...args))))
         : fetch(...args)
     JS
   end

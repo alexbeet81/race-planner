@@ -94,6 +94,23 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     assert page.evaluate_script("window.notReloaded")
   end
 
+  test "a status picked while the page catches up after a save is kept" do
+    pick_you "Alex"
+    hold_page_loads
+    choose "Tentative"
+    find(:button, "09:00 BST: Not set, Stint 1").click
+    within("#save_status") { assert_text "Saved" }
+
+    choose "Open"
+    check "Fill a range"
+    page.execute_script("window.loads.forEach((load) => load())") # the page loaded for the URL as it was at the tap
+    within("#team_availability") { assert_selector "[aria-label='Alex (you): 23.5 h not set, 1 Stint']" }
+
+    assert_checked_field "Open"
+    assert_checked_field "Fill a range"
+    assert_current_path(/status=open/)
+  end
+
   test "a failed save puts the half-hour back and says so" do
     pick_you "Alex"
     page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
@@ -107,7 +124,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
 
   test "a tap while another tab edits is undone and says Someone else is editing" do
     pick_you "Alex"
-    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current)
+    EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh, like EditLock.take
 
     assert_no_difference("DriverAvailability.count") do
       find(:button, "09:00 BST: Not set, Stint 1").click
@@ -148,6 +165,17 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
       const fetch = window.fetch
       window.fetch = (...args) => String(args[0]).includes("paint")
         ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
+  end
+
+  # Holds each page load (a GET of the Availability page) until the test calls window.loads[n]().
+  def hold_page_loads
+    page.execute_script(<<~JS)
+      window.loads = []
+      const fetch = window.fetch
+      window.fetch = (...args) => (args[1]?.method || "GET") === "GET" && /availability(\\?|$)/.test(String(args[0]))
+        ? new Promise((resolve) => window.loads.push(() => resolve(fetch(...args))))
         : fetch(...args)
     JS
   end

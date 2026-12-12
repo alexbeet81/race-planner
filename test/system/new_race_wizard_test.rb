@@ -7,7 +7,7 @@ class NewRaceWizardTest < ApplicationSystemTestCase
 
   def driver_names(*names)
     names.each_with_index do |name, index|
-      click_on "Add driver" if index.positive?
+      click_on "+ Add a Driver" if index.positive?
       fill_in "Driver #{index + 1} name", with: name
     end
   end
@@ -34,7 +34,7 @@ class NewRaceWizardTest < ApplicationSystemTestCase
     assert_field "Tank size (L)", with: "90"
     click_on "Drivers"
     assert_field "Driver 2 name", with: "Ted"
-    within("aside") { assert_text "Alex and Ted" }
+    within("aside") { assert_text "Alex, Ted" }
 
     click_on "Stints per turn"
     stints_per_turn 1
@@ -47,7 +47,7 @@ class NewRaceWizardTest < ApplicationSystemTestCase
     stints = all("#review_stints tr").size
 
     click_on "Create Race"
-    assert_text "Le Mans 24 is ready"
+    assert_text "Your Race is ready"
     race = Race.find_by!(name: "Le Mans 24")
     assert_field "Share Link", with: race_stints_url(race)
     assert_equal [ 90, stints ], [ race.fuel_tank, race.stints.count ]
@@ -63,8 +63,8 @@ class NewRaceWizardTest < ApplicationSystemTestCase
     click_on "Custom race"
     within("nav[aria-label=Steps]") { assert_text "Timing" }
     fill_in "Race name", with: "League 6h"
-    fill_in "Session Start (UTC)", with: Time.utc(2027, 2, 6, 12)
-    fill_in "Green Flag (UTC)", with: Time.utc(2027, 2, 6, 12, 30)
+    fill_in "Session Start", with: Time.utc(2027, 2, 6, 12)
+    fill_in "Green Flag", with: Time.utc(2027, 2, 6, 12, 30)
     fill_in "Length (hours)", with: "6"
     fill_in "Time of Day at Green Flag", with: "14:00"
     click_on "Next"
@@ -77,7 +77,7 @@ class NewRaceWizardTest < ApplicationSystemTestCase
     within("#review_stints") { assert_selector "tr", minimum: 2 }
     click_on "Create Race"
 
-    assert_text "League 6h is ready"
+    assert_text "Your Race is ready"
     race = Race.find_by!(name: "League 6h")
     assert_field "Share Link", with: race_stints_url(race)
     assert_equal [ Time.utc(2027, 2, 6, 12, 30), 6.hours ], [ race.green_flag_at, race.race_duration ]

@@ -18,6 +18,24 @@ Here are the last 10 commits:
 
 </recent-commits>
 
+# DOMAIN
+
+The terms and decisions agreed with the owner (through /grill-with-docs). Use the glossary's terms in code, tests, UI
+text, comments and commit messages, and never its "Avoid" terms. Follow every ADR; if the issue seems to need
+breaking one, don't: comment on the issue saying which ADR and why, and stop.
+
+<glossary>
+
+!`cat GLOSSARY.md`
+
+</glossary>
+
+<adrs>
+
+!`cat docs/adr/*.md`
+
+</adrs>
+
 # EXPLORATION
 
 Explore the repo and fill your context window with relevant information that will allow you to complete the task.

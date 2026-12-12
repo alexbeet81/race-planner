@@ -1,50 +1,38 @@
-# The Availability grid: one 30-minute Real Time slot per cell, from the Green Flag to the flag, per Driver.
+# Availability lanes: one 30-minute Real Time slot per cell, from the Green Flag to the flag, per Driver.
 # Anyone with the Race Link can set any Driver's slots.
 class DriverAvailabilitiesController < ApplicationController
   before_action :set_race
 
   def index
-    @drivers = @race.drivers.order(:name)
-    @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
-    @slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
+    @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:)
   end
 
-  # Cycles a slot: unassigned → open → tentative → blocked → unassigned (no entry).
-  def toggle_slot
-    driver     = @race.drivers.find(params[:driver_id])
-    slot_start = Time.zone.parse(params[:slot_start])
-    slot_end   = slot_start + DriverAvailability::SLOT
+  # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.
+  # JSON callers get no content: other tabs catch up through the live refresh.
+  def create
+    return head :unprocessable_entity unless params[:status].in?(DriverAvailability::SLOT_STATUSES)
+    return head :conflict if EditLock.held_by_other?(@race, presence_id)
 
-    existing = DriverAvailability.find_by(
-      driver: driver, race: @race,
-      window_start_at: slot_start, window_end_at: slot_end
-    )
+    driver = @race.drivers.find(params[:driver_id])
+    from, to = [ params[:from].presence || params[:to], params[:to] ].map { Time.zone.parse(it) }.minmax
+    slots = DriverAvailability.slots(from, to + DriverAvailability::SLOT)
+    status = DriverAvailability.statuses[params[:status]] # nil for "clear"
 
-    if existing.nil?
-      availability = DriverAvailability.create!(
-        driver: driver, race: @race,
-        window_start_at: slot_start, window_end_at: slot_end, status: :open
-      )
-    elsif existing.open?
-      existing.update!(status: :tentative)
-      availability = existing
-    elsif existing.tentative?
-      existing.update!(status: :blocked)
-      availability = existing
-    else
-      existing.destroy!
-      availability = nil
+    DriverAvailability.transaction do
+      @race.driver_availabilities.where(driver:, window_start_at: slots.first..slots.last).delete_all
+      if status
+        rows = slots.map do |slot|
+          { driver_id: driver.id, race_id: @race.id, status:, window_start_at: slot, window_end_at: slot + DriverAvailability::SLOT }
+        end
+        DriverAvailability.insert_all!(rows)
+      end
     end
+    EditLock.release(@race, presence_id)
+    @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
     respond_to do |format|
-      format.turbo_stream {
-        render turbo_stream: turbo_stream.replace(
-          "slot_#{driver.id}_#{slot_start.to_i}",
-          partial: "driver_availabilities/slot",
-          locals: { driver: driver, race: @race, slot_start: slot_start, availability: availability }
-        )
-      }
-      format.html { redirect_to race_driver_availabilities_path(@race), status: :see_other }
+      format.html { redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], clock: params[:clock].presence), status: :see_other } # the phone
+      format.json { head :no_content } # the desktop lanes have already drawn it
     end
   end
 

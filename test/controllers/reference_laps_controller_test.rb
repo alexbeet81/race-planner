@@ -26,14 +26,13 @@ class ReferenceLapsControllerTest < ActionDispatch::IntegrationTest
                  @driver.reference_laps.reload.map { [ it.fuel_mode, it.lap_time.to_f ] }.sort
   end
 
-  test "a bare number is refused, nothing is saved, and what was typed stays" do
+  test "a bare number is refused, nothing is saved, and the reason is answered" do
     patch race_driver_reference_laps_url(@race, @driver), params: { lap_times: {
       @night.id => { standard: "", fuel_save: "" },
       @morning.id => { standard: "118.8", fuel_save: "" }
     } }
     assert_response :unprocessable_entity
     assert_match "Morning standard: Lap time must be typed as m:ss.sss", response.body
-    assert_select "input#lap_time_#{@morning.id}_standard[value='118.8']"
     assert_equal 1, @driver.reference_laps.count
   end
 

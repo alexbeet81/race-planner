@@ -25,7 +25,7 @@ driver's availability windows.
 - A Race is reached only by its token (`to_param`), never its id (ADR 0001). Everything nests fully under
   `resources :races` (no `shallow`), so helpers are `race_stint_url(race, stint)` and so on. Availability is at
   `/races/:token/availability`
-  with `POST toggle_slot`. Root is `races#index`, which lists this browser's Remembered Races (signed cookie).
+  where `POST` (create) sets one status over a range of half-hours (Set Availability). Root is `races#index`, which lists this browser's Remembered Races (signed cookie).
 
 ## Dev container
 - `.devcontainer/` is a compose setup: `rails-app`, `postgres` (18), `selenium`. Workspace: `/workspaces/race-planner`.
@@ -37,6 +37,8 @@ driver's availability windows.
 
 ## Conventions
 - Never read or commit `.env*` or `config/master.key`.
+- Comments are at most 2 lines and say why, not what; longer reasoning belongs in an ADR, `GLOSSARY.md` or the PR.
+  `bin/check-comments` enforces it (CI, and a Claude Code hook after every edit).
 - Keep the production `Dockerfile` and `.devcontainer/Dockerfile` separate; `.dockerignore` excludes `.devcontainer/`.
 
 ## Agent skills

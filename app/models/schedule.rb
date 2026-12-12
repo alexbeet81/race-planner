@@ -1,11 +1,5 @@
-# The Schedule of a Race, calculated from its settings, Drivers, Reference Laps and each Stint's inputs and
-# actuals. Nothing here is stored: pages (and live updates) render Schedule.for(race).
-#
-# The rule, as the workbook: laps = floor(tank ÷ fuel per lap for the Fuel Mode); duration =
-# laps × (Lap Time + Pace Adjustments so far) + pit stop (+ tyre change); the Lap Time is the Driver's (or the
-# team average when unassigned) for the Time-of-Day Period the Stint starts in. Each Stint starts at the previous
-# one's Actual End, else its Planned End, and Stints are added until one reaches the flag, which cuts it short.
-# A Stint whose fuel runs out before the flag but whose pit stop ends after it is also the last, short of fuel.
+# Calculated, never stored. As the team's workbook: laps = floor(tank ÷ fuel per lap); duration = laps ×
+# (Lap Time + Pace Adjustments so far) + pit stop (+ tyres), the Lap Time taken in the period the Stint starts.
 class Schedule
   PlannedStint = Data.define(:stint, :driver, :start_at, :laps, :lap_time, :planned_end_at, :ideal_in_lap, :last, :laps_short) do
     delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint
@@ -44,7 +38,7 @@ class Schedule
     warnings = []
     warnings << "Fuel runs out #{planned.laps_short} #{"lap".pluralize(planned.laps_short)} before the flag: plan a fuel-save Stint or a splash" if planned.laps_short
     driver = planned.driver or return warnings
-    warnings << "#{driver.name} isn't open for all of this Stint" unless open_throughout?(driver, planned.start_at, planned.end_at)
+    warnings << "#{driver.name} isn't open for all of this Stint" unless availability(driver, planned) == "open"
     in_a_row = stints.first(planned.number).reverse.take_while { it.driver == driver }.size
     if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
       warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
@@ -65,14 +59,28 @@ class Schedule
     @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }
   end
 
-  private
+  # The Stint on track: the first one started by then with no Actual End yet. Until its stop is recorded it
+  # stays on track, even past its Planned End, so "Car rejoined" records the right Stint when the car is late.
+  def on_track(at = Time.current) = stints.find { !it.actual_end_at && it.start_at <= at }
 
-  # Every Availability slot the Stint touches up to the flag must be open (a missing entry isn't). Slots past the
-  # flag aren't on the Availability grid, so nobody could open them.
-  def open_throughout?(driver, from, to)
-    @availability ||= DriverAvailability.by_slot(race.driver_availabilities)
-    DriverAvailability.slots(from, [ to, race.chequered_flag_at ].min).all? { @availability[[ driver.id, it.to_i ]]&.open? }
+  def recorded_stops = stints.select(&:actual_end_at)
+
+  # The Time-of-Day Period a moment falls in.
+  def period_at(at)
+    seconds = race.time_of_day(at).seconds_since_midnight
+    @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
   end
+
+  # A Driver's Availability over a Stint, from every slot it touches up to the flag (slots past the flag aren't on
+  # the lanes, so nobody could set them): "blocked" if any slot is, else "tentative", else "not set", else "open".
+  def availability(driver, planned)
+    @availability ||= DriverAvailability.by_slot(race.driver_availabilities)
+    statuses = DriverAvailability.slots(planned.start_at, [ planned.end_at, race.chequered_flag_at ].min)
+                                 .map { @availability[[ driver.id, it.to_i ]]&.status || "not set" }
+    [ "blocked", "tentative", "not set" ].find { statuses.include?(it) } || "open"
+  end
+
+  private
 
   def stint_laps(planned) = planned.actual_laps || planned.laps
 
@@ -110,11 +118,6 @@ class Schedule
       start = stint.actual_end_at || planned_end
     end
     planned
-  end
-
-  def period_at(at)
-    seconds = race.time_of_day(at).seconds_since_midnight
-    @periods.reverse.find { it.start_time_of_day.seconds_since_midnight <= seconds } || @periods.last
   end
 
   # The Driver's Lap Time, or for an unassigned Stint the average of every Driver who has one.

@@ -1,0 +1,19 @@
+<% content_for :title, "Share #{@race.display_name}" %>
+
+<div class="w-full bg-zinc-950 min-h-screen font-body text-zinc-300">
+  <div class="max-w-2xl mx-auto px-6 py-8">
+    <%= link_to "← Races", root_path, class: "text-sm text-sky-400 hover:text-sky-300" %>
+    <h1 class="text-2xl font-semibold text-white mt-4 mb-2"><%= @race.display_name %> is ready</h1>
+    <p class="text-sm text-zinc-500 mb-6">Send the Race Link to your team. Anyone with it can see and edit the Race.</p>
+
+    <div class="flex gap-2" data-controller="copy">
+      <%= label_tag :race_link, "Race Link", class: "sr-only" %>
+      <%= text_field_tag :race_link, race_stints_url(@race), readonly: true, data: { copy_target: "source" },
+            class: "flex-1 bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 text-sm text-white" %>
+      <button type="button" data-copy-target="button" data-action="copy#copy"
+              class="text-sm text-sky-400 hover:text-sky-300 border border-zinc-700 px-4 py-1.5 rounded cursor-pointer">Copy</button>
+    </div>
+
+    <%= link_to "Open the Schedule", race_stints_path(@race), class: "inline-block mt-6 text-sm font-semibold bg-yellow-400 hover:bg-yellow-300 text-zinc-950 px-5 py-2 rounded" %>
+  </div>
+</div>

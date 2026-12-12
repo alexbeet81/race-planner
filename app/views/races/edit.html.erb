@@ -16,7 +16,7 @@
         the last carries on past midnight.
       </p>
     
-      <% field = "bg-zinc-900 border border-zinc-700 focus:border-amber-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
+      <% field = "bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
       <% button = "font-body text-sm font-medium px-3 py-1.5 rounded transition-colors cursor-pointer" %>
       <% periods = @race.time_of_day_periods.to_a %>
     
@@ -24,7 +24,7 @@
         <% periods.each_with_index do |period, i| %>
           <% ends = periods[(i + 1) % periods.size].start_time_of_day %>
           <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id period %>">
-            <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3" do |f| %>
+            <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
               <%= f.label :name, "Name", class: "sr-only" %>
               <%= f.text_field :name, required: true, class: "#{field} w-36" %>
               <%= f.label :start_time_of_day, "Start", class: "sr-only" %>
@@ -33,7 +33,7 @@
               <%= f.label :percent_slower, "% slower", class: "sr-only" %>
               <%= f.number_field :percent_slower, step: "any", required: true, class: "#{field} w-20" %>
               <span class="font-body text-sm text-zinc-500">% slower</span>
-              <%= f.submit "Save", class: "#{button} text-amber-400 border border-amber-400/40 hover:border-amber-400/70" %>
+              <span id="<%= dom_id period, :status %>" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></span>
             <% end %>
             <%= button_to "Remove", [ @race, period ], method: :delete, class: "#{button} text-red-600 hover:text-red-400" %>
           </div>
@@ -49,7 +49,7 @@
           <%= f.label :percent_slower, "% slower", class: "sr-only" %>
           <%= f.number_field :percent_slower, step: "any", value: 0, required: true, class: "#{field} w-20" %>
           <span class="font-body text-sm text-zinc-500">% slower</span>
-          <%= f.submit "Add period", class: "#{button} bg-amber-400 hover:bg-amber-300 text-zinc-950" %>
+          <%= f.submit "Add period", class: "#{button} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
         <% end %>
       </div>
     </section>

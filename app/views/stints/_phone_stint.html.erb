@@ -1,0 +1,71 @@
+<%# A Stint on a phone: one list item; tapping it opens a bottom sheet to edit it, saving each change as it's made. %>
+<% field = "w-full min-h-11 bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 font-body text-base text-white [color-scheme:dark]" %>
+<% label = "block font-body text-xs text-zinc-500 uppercase tracking-wider mb-1" %>
+<% stint = planned.stint %>
+<% colour = planned.driver&.colour || "#52525b" %>
+<% badge = if planned.actual_end_at then "Done"
+           elsif planned.number == on_track&.number then "On track"
+           elsif yours then "Your Stint"
+           end %>
+<li data-controller="sheet">
+  <button type="button" id="phone_stint_<%= planned.number %>" data-action="sheet#open"
+          class="w-full text-left px-4 py-3 space-y-1 border-l-4 min-h-11 cursor-pointer"
+          style="border-left-color: <%= yours ? colour : "transparent" %>">
+    <span class="flex items-center gap-2 text-sm text-zinc-300">
+      <span class="font-mono"><%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %></span>
+      <span class="rounded px-1.5 font-display font-bold text-zinc-950" style="background-color: <%= colour %>">#<%= planned.number %></span>
+      <span class="font-display font-bold text-white"><%= planned.driver&.name || "Unassigned" %><%= " (you)" if yours %></span>
+      <% if badge %>
+        <span class="ml-auto rounded-full px-2 text-xs font-medium <%= badge == "On track" ? "bg-yellow-400 text-zinc-950" : "bg-zinc-800 text-zinc-300" %>"><%= badge %></span>
+      <% end %>
+    </span>
+    <span class="flex flex-wrap gap-x-3 text-xs text-zinc-400">
+      <span><%= planned.laps %> laps<%= " → flag" if planned.last %></span>
+      <span><%= FuelMode.label(planned.fuel_mode) %></span>
+      <% if planned.change_tyres %><span>tyres</span><% end %>
+      <% if planned.pace_adjustment.to_f.nonzero? %><span>pace <%= format("%+g", planned.pace_adjustment) %> s</span><% end %>
+      <span><%= schedule.period_at(planned.start_at)&.name %></span>
+    </span>
+    <% schedule.warnings(planned).each do |warning| %>
+      <span class="block text-xs text-amber-400">⚠ <%= warning %></span>
+    <% end %>
+  </button>
+
+  <dialog id="sheet_<%= planned.number %>" data-sheet-target="dialog" data-action="turbo:before-morph-attribute->sheet#keepOpen"
+          aria-labelledby="sheet_<%= planned.number %>_title"
+          class="mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-zinc-900 text-white p-5 space-y-4 backdrop:bg-black/60">
+    <h3 id="sheet_<%= planned.number %>_title" class="font-display font-bold text-lg">
+      Stint <%= planned.number %> · <%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC
+    </h3>
+    <p class="text-sm text-zinc-400">
+      <%= planned.laps %> laps · Lap Time <%= format_lap_time(planned.lap_time) %>
+    </p>
+    <div class="text-sm text-zinc-400"><%= local_times(planned.driver ? [ planned.driver ] : race.drivers, planned) %></div>
+
+    <%= form_with model: stint, url: race_stint_path(race, planned.number), method: :patch, namespace: "sheet_#{planned.number}",
+          class: "space-y-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+      <div><%= f.label :driver_id, "Driver", class: label %>
+        <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, class: field %></div>
+      <div><%= f.label :fuel_mode, "Fuel Mode", class: label %>
+        <%= f.select :fuel_mode, FuelMode::MODES.map { [ FuelMode.label(it), it ] }, {}, class: field %></div>
+      <div class="flex items-center gap-2 min-h-11"><%= f.check_box :change_tyres, class: "size-5" %>
+        <%= f.label :change_tyres, "Change tyres", class: "text-base text-zinc-300" %></div>
+      <div><%= f.label :pace_adjustment, "Pace Adjustment (s/lap)", class: label %>
+        <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: field %></div>
+      <% if planned.start_at <= Time.current %><%# the actual fields: the Stint on track and earlier ones %>
+        <div><%= f.label :actual_end_time, "Actual End", class: label %>
+          <div class="flex gap-2">
+            <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
+            <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: field %>
+          </div></div>
+        <div><%= f.label :actual_laps, "Actual Laps", class: label %>
+          <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, class: field %></div>
+        <div><%= f.label :actual_in_lap, "Actual In-Lap", class: label %>
+          <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, class: field %></div>
+      <% end %>
+      <p id="sheet_<%= planned.number %>_status" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></p>
+    <% end %>
+    <button type="button" data-action="sheet#done"
+            class="w-full min-h-11 rounded bg-yellow-400 font-medium text-zinc-950 cursor-pointer">Done</button>
+  </dialog>
+</li>

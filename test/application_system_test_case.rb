@@ -1,8 +1,7 @@
 require "test_helper"
 
-# shortcut: Chrome 158+ rejects origin "*" in Capybara 3.40's reset! (Storage.clearDataForOrigin),
-# erroring every system test on teardown. Fall back to clearing cookies, the only storage Capybara clears
-# by default. Delete this once a Capybara release fixes reset!.
+# shortcut: Chrome 158+ rejects origin "*" in Capybara 3.40's reset!, so clear cookies (its default) instead.
+# Delete once a Capybara release fixes reset!.
 module ChromeClearStorageFallback
   def execute_cdp(cmd, params = {})
     super
@@ -24,5 +23,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     }
   else
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+  end
+
+  private
+
+  # Holds each page load (a GET of the Availability page) until the test calls window.loads[n]().
+  def hold_page_loads
+    page.execute_script(<<~JS)
+      window.loads = []
+      const fetch = window.fetch
+      window.fetch = (...args) => (args[1]?.method || "GET") === "GET" && /availability(\\?|$)/.test(String(args[0]))
+        ? new Promise((resolve) => window.loads.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_181142) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,6 +35,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_181142) do
     t.string "colour", null: false
     t.integer "max_stints_in_a_row"
     t.index ["race_id"], name: "index_drivers_on_race_id"
+  end
+
+  create_table "edit_locks", force: :cascade do |t|
+    t.bigint "race_id", null: false
+    t.string "holder", null: false
+    t.datetime "active_at", null: false
+    t.index ["race_id"], name: "index_edit_locks_on_race_id", unique: true
   end
 
   create_table "races", force: :cascade do |t|
@@ -98,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_181142) do
   add_foreign_key "driver_availabilities", "drivers"
   add_foreign_key "driver_availabilities", "races"
   add_foreign_key "drivers", "races"
+  add_foreign_key "edit_locks", "races"
   add_foreign_key "reference_laps", "drivers"
   add_foreign_key "reference_laps", "time_of_day_periods"
   add_foreign_key "stints", "drivers"

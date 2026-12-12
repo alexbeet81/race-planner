@@ -1,8 +1,7 @@
 require "test_helper"
 
-# Seam 1: give Schedule a Race, assert on the Schedule it returns.
 # Default periods: Morning 04:00 1.00, Afternoon 11:00 1.01, Evening 18:00 0.99, Night 21:00 0.99.
-# Green Flag 08:00 real time and 08:00 Time of Day, so the two clocks match until midnight.
+# Green Flag 08:00 real time and Time of Day, so the two clocks match until midnight.
 class ScheduleTest < ActiveSupport::TestCase
   setup do
     @race = Race.create!(race_settings(fuel_save_fuel_per_lap: "3.61"))
@@ -42,10 +41,8 @@ class ScheduleTest < ActiveSupport::TestCase
     ], rows
   end
 
-  # Checked against the team's workbook ("Britcar 24hrs - 8am start 19_9_26.xlsx", Schedule rows 5–9):
-  # Green Flag 08:45, Time of Day 16:30 at the Green Flag, Stewart 2:01.0 and the others 2:00.0, fuel-save
-  # 2:01.0 against a 2:00.25 average, and Stint 1's recorded Actual End 09:44:00 and In-Lap 29.
-  # Stops before 21:00 Time of Day: the workbook's period lookup misses Night (0.99) and uses 1.00 there.
+  # The team's workbook ("Britcar 24hrs - 8am start 19_9_26.xlsx", Schedule rows 5–9). Stops before 21:00
+  # Time of Day: the workbook's period lookup misses Night (0.99) and uses 1.00 there.
   test "the workbook's Schedule" do
     @race.update!(session_start_time: "08:00", green_flag_time: "08:45", green_flag_time_of_day: "16:30",
                   fuel_save_factor: BigDecimal("121") / BigDecimal("120.25"))
@@ -102,6 +99,17 @@ class ScheduleTest < ActiveSupport::TestCase
     @race.stints.find_by!(number: 2).update!(actual_end_at: nil)
     @race.stints.find_by!(number: 1).update!(actual_end_at: at("08:00:30"))
     assert_equal [ 4, at("09:58:58"), 1, at("10:00:58"), true ], ends.last
+  end
+
+  test "the Stint on track is the first started one without an Actual End; recorded stops have one" do
+    two_hour_race
+    assert_nil schedule.on_track(at("07:59:59"))
+    assert_equal 1, schedule.on_track(at("08:30:00")).number
+    assert_equal 1, schedule.on_track(at("09:30:00")).number # the car is late: still on track until recorded
+
+    stint 1, actual_end_at: at("08:50:00")
+    assert_equal 2, schedule.on_track(at("08:55:00")).number
+    assert_equal [ 1 ], schedule.recorded_stops.map(&:number)
   end
 
   test "a Stint whose fuel runs out before the flag but whose pit stop ends after it is the last, with a warning" do
@@ -187,6 +195,19 @@ class ScheduleTest < ActiveSupport::TestCase
     # The last Stint ends at 10:00:28, in the 10:00 slot, which isn't on the grid
     available a, :open, *%w[08:00 08:30 09:00 09:30]
     assert_equal [ [], [], [] ], warnings
+  end
+
+  test "a Driver's Availability over a Stint is its worst slot: blocked, then tentative, then not set, else open" do
+    two_hour_race
+    a = @race.drivers.first
+    availability = -> { schedule.then { it.availability(a, it.stints.first) } } # Stint 1 touches 08:00 and 08:30
+    assert_equal "not set", availability.()
+    available a, :tentative, "08:00"
+    assert_equal "tentative", availability.()
+    available a, :blocked, "08:30"
+    assert_equal "blocked", availability.()
+    @race.driver_availabilities.update_all(status: :open)
+    assert_equal "open", availability.()
   end
 
   test "a missing entry is not open" do

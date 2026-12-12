@@ -20,6 +20,10 @@ _Avoid_: My races, saved races, history
 A person on the team who may drive in a **Race**.
 _Avoid_: Racer, member
 
+**You**:
+The **Driver** a browser has said it is. It is chosen, not proven: anyone with the **Race Link** can pick any **Driver**.
+_Avoid_: Logged-in user, account, me
+
 ## Schedule
 
 **Schedule**:
@@ -29,6 +33,10 @@ _Avoid_: Race plan, plan, stint list
 **Stint**:
 One tank of fuel: the stretch of a **Race** between two pit stops, driven by one **Driver**. A driver's turn in the car is one or more consecutive **Stints**.
 _Avoid_: Fuel stint, double stint (as a separate thing), shift
+
+**Assign**:
+To give a **Stint** to a **Driver**, making them the one who drives it. A **Stint** with no **Driver** is unassigned. Assigning never changes when a **Stint** happens.
+_Avoid_: Reallocate, move, allocate
 
 **Planned End**:
 When a **Stint** is expected to finish, worked out from its start, its expected laps and pit time. Never typed in.
@@ -55,6 +63,14 @@ _Avoid_: Minimum drive time, quota
 **Availability**:
 Whether a **Driver** can drive during a 30-minute slot of the **Race**: open, tentative, blocked, or unassigned (not answered yet).
 _Avoid_: Schedule, rota
+
+**Set Availability**:
+To give a **Driver's** **Availability** one value (open, tentative, blocked, or cleared back to unassigned) over one half-hour or a run of them. Anyone with the **Race Link** can set any **Driver's** **Availability**.
+_Avoid_: Paint, select, fill
+
+**Availability Lanes**:
+The view of a **Race** with one lane per **Driver** through its **Real Time**, where the team sets each **Driver's** **Availability** and gives **Stints** to **Drivers**. It is the same view on a desktop and on a phone, even though it is laid out differently on each.
+_Avoid_: Grid, availability grid, planning grid
 
 ## Time
 
@@ -98,3 +114,17 @@ _Avoid_: Pace, driver factor, laptime
 **Pace Adjustment**:
 Extra time added to every lap from a given **Stint** onwards, for things like damage or tyre wear that slow the car for the rest of the **Race**.
 _Avoid_: Pace modifier, penalty, offset
+
+## Creating a Race
+
+**Preset**:
+A well-known sim event (e.g. Le Mans 24) a new **Race** can start from: its length, **Time Slots**, **Time-of-Day Periods** and rough **Car Class** figures. Kept in the repo as data; a **Race** copies what it needs, so changing a **Preset** never changes a **Race**.
+_Avoid_: Template, event
+
+**Time Slot**:
+One of a **Preset's** start times: its **Session Start**, **Green Flag** and **Time of Day** at the **Green Flag**.
+_Avoid_: Session, start time
+
+**Car Class**:
+A group of similar cars (GTP, LMP2, GT3) with rough tank size, fuel per lap, pit stop time and typical lap, used for a new **Race's** settings until the team measures its own.
+_Avoid_: Car, category

@@ -1,0 +1,34 @@
+#!/usr/bin/env ruby
+# Fails on any comment longer than 2 lines (CLAUDE.md, Conventions). `--hook`: a Claude Code PostToolUse hook.
+require "json"
+
+MAX = 2
+COMMENT = %r{\A\s*(#|//|<%#)}
+SCOPE = %r{\A(app|lib|test)/.*\.(rb|js|erb)\z}
+EXEMPT = %r{\Aapp/views/pwa/} # generated
+
+def long_comments(path)
+  text = File.read(path)
+  runs = text.lines.each_with_index.chunk { |line, _| line.match?(COMMENT) }
+    .filter_map { |comment, lines| [ lines[0][1] + 1, lines.size ] if comment }
+  runs += text.to_enum(:scan, /<%#.*?%>/m).map { [ $`.count("\n") + 1, $&.count("\n") + 1 ] } if path.end_with?(".erb")
+  runs.select { |_, size| size > MAX }.uniq.map { |line, size| "#{path}:#{line}: #{size}-line comment (max #{MAX})" }
+end
+
+def checked?(path) = path.match?(SCOPE) && !path.match?(EXEMPT) && File.file?(path)
+
+root = File.expand_path("..", __dir__)
+Dir.chdir(root)
+paths =
+  if ARGV.delete("--hook")
+    file = JSON.parse($stdin.read).dig("tool_input", "file_path").to_s
+    [ file.delete_prefix("#{root}/") ]
+  elsif ARGV.any? then ARGV
+  else Dir["{app,lib,test}/**/*"]
+  end
+
+problems = paths.select { checked?(it) }.sort.flat_map { long_comments(it) }
+exit if problems.empty?
+
+warn problems, "Cut each to at most #{MAX} lines that say why; longer reasoning belongs in an ADR, the glossary or the PR."
+exit 2

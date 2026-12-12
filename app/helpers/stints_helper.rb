@@ -13,4 +13,15 @@ module StintsHelper
     end
     safe_join(lines)
   end
+
+  # When a Driver must be in the car, in their Local Time (UTC with nobody on the Stint).
+  def in_the_car_by(driver, at)
+    driver ? at.in_time_zone(driver.time_zone).strftime("%H:%M %Z") : at.strftime("%H:%M UTC")
+  end
+
+  # A recorded stop's Actual End against its Planned End: "+25 min", "−3 min" or "on plan".
+  def off_plan(planned)
+    minutes = ((planned.actual_end_at - planned.planned_end_at) / 60).round
+    minutes.zero? ? "on plan" : format("%+d min", minutes).sub("-", "−")
+  end
 end

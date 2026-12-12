@@ -1,6 +1,12 @@
 class RacesController < ApplicationController
-  before_action :set_race, only: %i[show edit update copy destroy]
-  before_action -> { remember_race(@race) }, only: %i[show edit update]
+  # The New Race wizard's steps. Nothing is saved until Create Race: every answer travels in the form.
+  WIZARD_STEPS = %w[event slot car_class drivers stints review].freeze
+  # Picking one of these on a card moves the wizard on to the given step.
+  WIZARD_PICKS = { "preset" => "slot", "slot" => "car_class", "car_class" => "car_class", "stints_per_turn" => "review" }.freeze
+  CAR_CLASS_FIGURES = %w[fuel_tank fuel_per_lap pit_stop_seconds typical_lap].freeze
+
+  before_action :set_race, only: %i[show edit update copy destroy share]
+  before_action -> { remember_race(@race) }, only: %i[show edit update share]
 
   def index
   end
@@ -10,34 +16,46 @@ class RacesController < ApplicationController
   end
 
   def new
-    @race = Race.new
+    @answers = wizard_answers
+    @step = params[:step].presence_in(WIZARD_STEPS) || "event"
+    apply_wizard_pick
+    @answers[:drivers] << {} if params[:add_driver]
+    @answers[:drivers].delete_at(params[:remove_driver].to_i) if params[:remove_driver]
+    if @step == "review"
+      new_race = NewRaceForm.new(**new_race_answers)
+      @schedule = new_race.schedule
+      @error = new_race.error
+    end
   end
 
   def edit
   end
 
   def create
-    @race = Race.new(race_params)
-
-    respond_to do |format|
-      if @race.save
-        remember_race(@race)
-        format.html { redirect_to race_stints_path(@race), notice: "Race was successfully created." }
-        format.json { render :show, status: :created, location: @race }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @race.errors, status: :unprocessable_entity }
-      end
+    @answers = wizard_answers
+    @race = NewRaceForm.new(**new_race_answers).save
+    if @race.persisted?
+      remember_race(@race)
+      redirect_to share_race_path(@race), status: :see_other
+    else
+      @step = "review"
+      @error = @race.errors.full_messages.to_sentence
+      render :new, status: :unprocessable_entity
     end
+  end
+
+  # The wizard's last step: the new Race's Link to send to the team.
+  def share
   end
 
   def update
     respond_to do |format|
       if @race.update(race_params)
-        format.html { redirect_to edit_race_path(@race), notice: "Settings saved.", status: :see_other }
+        format.html { redirect_to edit_race_path(@race), status: :see_other }
         format.json { render :show, status: :ok, location: @race }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        # Autosave shows this next to the field, keeping what was typed. Plain text, or Turbo renders it as the page.
+        format.html { render plain: @race.errors.full_messages.to_sentence, content_type: "text/plain", status: :unprocessable_entity }
         format.json { render json: @race.errors, status: :unprocessable_entity }
       end
     end
@@ -81,6 +99,31 @@ class RacesController < ApplicationController
 
   def set_race
     @race = Race.find_by!(token: params.expect(:id))
+  end
+
+  def wizard_answers
+    answers = params.fetch(:wizard, {}).permit(:preset, :slot, :name, :session_start, :green_flag_at, :hours, :time_of_day,
+                                               :car_class, :stints_per_turn, *CAR_CLASS_FIGURES,
+                                               drivers: %i[name time_zone typical_lap]).to_h
+    answers[:drivers] = answers.fetch(:drivers, {}).values.presence || [ {} ]
+    answers[:stints_per_turn] ||= "2"
+    answers
+  end
+
+  def apply_wizard_pick
+    key, value = params.fetch(:pick, {}).permit(*WIZARD_PICKS.keys).to_h.first
+    return unless key
+
+    @answers.except!(*CAR_CLASS_FIGURES) if key.in?(%w[preset car_class]) && @answers[key] != value
+    @answers.except!(:slot, :car_class) if key == "preset" && @answers[key] != value
+    @answers[key] = value
+    @step = WIZARD_PICKS[key]
+  end
+
+  # The answers as NewRaceForm takes them: "custom" is no Preset, and Driver rows left without a name are dropped.
+  def new_race_answers
+    @answers.symbolize_keys.merge(preset: (@answers[:preset] unless @answers[:preset] == "custom"), car_class: @answers[:car_class],
+                                  drivers: @answers[:drivers].select { it[:name].present? })
   end
 
   def race_params

@@ -14,8 +14,12 @@ class DriversController < ApplicationController
   end
 
   def update
-    @driver.assign_attributes(driver_params)
-    save_and_return @driver, "Driver saved."
+    if @driver.update(driver_params)
+      redirect_to race_drivers_path(@race), status: :see_other
+    else
+      # Autosave shows this next to the field, keeping what was typed (plain text: Turbo renders nothing over the page).
+      render plain: @driver.errors.full_messages.to_sentence, status: :unprocessable_entity
+    end
   end
 
   def destroy

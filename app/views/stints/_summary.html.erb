@@ -1,22 +1,22 @@
-<%# Race summary: how the race is tracking and each Driver's laps against Fair Share. %>
-<div class="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
-  <div class="bg-zinc-900 rounded-lg px-4 py-3">
-    <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">Expected total laps</p>
-    <p id="expected_total_laps" class="font-display text-2xl font-bold text-white"><%= schedule.expected_total_laps %></p>
-  </div>
-  <div id="fair_share" class="bg-zinc-900 rounded-lg px-4 py-3 sm:col-span-2">
-    <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-1">
-      Fair Share<%= ": #{schedule.fair_share.to_f.round(1)} laps each" if schedule.fair_share %>
-    </p>
-    <ul class="font-body text-sm text-zinc-300 space-y-0.5">
-      <% schedule.driver_laps.each do |driver, laps| %>
-        <% met = laps >= schedule.fair_share %>
-        <li>
-          <span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background-color: <%= driver.colour %>"></span>
-          <%= driver.name %> <%= laps %> laps
-          <span class="<%= met ? "text-green-400" : "text-red-400" %>"><%= met ? "met" : "not met" %></span>
-        </li>
-      <% end %>
-    </ul>
-  </div>
+<%# Fair Share: a card per Driver on a Stint (chips you swipe on a phone), with their laps against iRacing's minimum. %>
+<% fair_share = schedule.fair_share %>
+<div id="fair_share" class="mb-6">
+  <p class="font-body text-xs text-zinc-500 uppercase tracking-wider mb-2">
+    Expected total laps <span id="expected_total_laps" class="text-white tabular-nums"><%= schedule.expected_total_laps %></span><%= " · Fair Share #{fair_share.to_f.round(1)} laps each" if fair_share %>
+  </p>
+  <ul class="flex gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap sm:gap-3 font-body text-sm text-zinc-300 tabular-nums">
+    <% schedule.driver_laps.each do |driver, laps| %>
+      <% below = (fair_share - laps).ceil %>
+      <% stints = schedule.stints.count { it.driver == driver } %>
+      <li class="shrink-0 whitespace-nowrap rounded-full bg-zinc-800 px-3 py-1 sm:w-52 sm:rounded-lg sm:bg-zinc-900 sm:px-4 sm:py-3 sm:border-l-4"
+          style="border-left-color: <%= driver.colour %>">
+        <span class="font-bold" style="color: <%= driver.colour %>"><%= driver.name.first(3).upcase %></span>
+        <span class="sm:block"><%= driver.name %> <%= pluralize(stints, "Stint") %> · <%= laps %> laps</span>
+        <span class="hidden sm:block my-1.5 h-1.5 rounded-full bg-zinc-800" aria-hidden="true">
+          <span class="block h-full rounded-full" style="width: <%= [ laps * 100 / fair_share, 100 ].min.to_f.round %>%; background-color: <%= driver.colour %>"></span>
+        </span>
+        <span class="<%= below.positive? ? "text-red-400" : "text-green-400" %>"><%= below.positive? ? "Below (#{below})" : "Fair Share met" %></span>
+      </li>
+    <% end %>
+  </ul>
 </div>

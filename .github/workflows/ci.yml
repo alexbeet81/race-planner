@@ -53,6 +53,9 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+      - name: Comments are at most 2 lines
+        run: bin/check-comments
+
   test:
     runs-on: ubuntu-latest
 

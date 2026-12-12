@@ -3,16 +3,20 @@ Rails.application.routes.draw do
   resources :races do
     delete :forget, on: :member
     post :copy, on: :member
-    resources :stints, only: %i[index update]
+    get :share, on: :member
+    resource :chosen_driver, controller: "chosen_driver", only: :update
+    resource :edit_lock, path: "lock", only: %i[create update destroy]
+    resources :stints, only: %i[index update] do
+      collection do
+        patch :unassign_all
+        patch :reassign
+      end
+    end
     resources :drivers, only: %i[index show create update destroy] do
       resource :reference_laps, path: "lap-times", only: :update
     end
     resources :time_of_day_periods, path: "periods", only: %i[create update destroy]
-    resources :driver_availabilities, path: "availability", only: :index do
-      collection do
-        post :toggle_slot
-      end
-    end
+    resources :driver_availabilities, path: "availability", only: %i[index create]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

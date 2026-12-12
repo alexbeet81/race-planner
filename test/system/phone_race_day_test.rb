@@ -16,7 +16,7 @@ class PhoneRaceDayTest < ApplicationSystemTestCase
     travel_to at("07:30:00")
     visit race_stints_url(@race)
 
-    within("#race_day") { assert_text "Stint 1 Alex" }
+    within("#race_day") { assert_text(/First Stint\s+1\s*Alex/) }
     assert find("#race_day").rect.y < find("#phone_stint_1").rect.y
   end
 

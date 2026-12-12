@@ -9,7 +9,7 @@
 }
 
 @layer base {
-  html { font-family: var(--font-body); font-variant-numeric: tabular-nums; background-color: var(--color-zinc-950); }
+  html { font-family: var(--font-body); font-variant-numeric: tabular-nums; background-color: #0b0b0d; }
   :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 }
 
@@ -21,3 +21,7 @@
 @utility animate-cta {
   animation: cta-pulse 2.5s ease-in-out infinite;
 }
+
+/* A teammate's change to a row: sky left bar and a short flash (presence_controller). Unlayered, so it beats utilities. */
+@keyframes remote-flash { from { background-color: #38bdf833; } }
+.changed-remote { box-shadow: inset 4px 0 #38bdf8; animation: remote-flash 2.5s ease-out; }

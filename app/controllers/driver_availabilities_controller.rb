@@ -4,7 +4,7 @@ class DriverAvailabilitiesController < ApplicationController
   before_action :set_race
 
   def index
-    @lanes = AvailabilityLanes.new(@race, you:, params:)
+    @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:)
   end
 
   # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.

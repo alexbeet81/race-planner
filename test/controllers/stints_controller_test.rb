@@ -43,7 +43,7 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a save tells open pages which row changed and who changed it" do
-    patch race_you_url(@race), params: { driver_id: @jo.id }
+    patch race_chosen_driver_url(@race), params: { driver_id: @jo.id }
     assert_broadcast_on("presence:#{@race.token}", changed: "stint_2", by: "Jo", from: "tab1") do
       patch race_stint_url(@race, 2), params: { stint: { fuel_mode: "fuel_save" } }, headers: { "X-Presence-Id" => "tab1" }
     end

@@ -11,9 +11,9 @@ class ApplicationController < ActionController::Base
 
   # Who are you: this browser's Driver per Race, { token => driver id }. Not authentication (ADR 0001).
   # Signed cookie: 50 entries keep it well under 4 KB.
-  YOUR_DRIVERS_CAP = 50
+  CHOSEN_DRIVERS_CAP = 50
 
-  helper_method :remembered_races, :you
+  helper_method :remembered_races, :chosen_driver
 
   private
 
@@ -43,18 +43,18 @@ class ApplicationController < ActionController::Base
   end
 
   # This browser's Driver of the Race, or nil when "just looking".
-  def you(race = @race)
-    race.drivers.find { it.id == your_driver_ids[race.token] }
+  def chosen_driver(race = @race)
+    race.drivers.find { it.id == chosen_driver_ids[race.token] }
   end
 
-  def remember_you(race, driver)
-    ids = your_driver_ids.except(race.token)
+  def remember_chosen_driver(race, driver)
+    ids = chosen_driver_ids.except(race.token)
     ids[race.token] = driver.id if driver
-    cookies.permanent.signed[:you] = { value: ids.to_a.last(YOUR_DRIVERS_CAP).to_h, httponly: true }
+    cookies.permanent.signed[:chosen_drivers] = { value: ids.to_a.last(CHOSEN_DRIVERS_CAP).to_h, httponly: true }
   end
 
-  def your_driver_ids
-    ids = cookies.signed[:you]
+  def chosen_driver_ids
+    ids = cookies.signed[:chosen_drivers]
     ids.is_a?(Hash) ? ids : {}
   end
 end

@@ -1,6 +1,6 @@
 <%# Availability Lanes on desktop: one lane per Driver plus Unassigned, Availability behind and Stints on top.
     The tool row and clock switch change the page in place (lanes_controller) and keep the choice in the URL. %>
-<% local_zone = you&.time_zone %>
+<% local_zone = chosen_driver&.time_zone %>
 <% tool_class = "min-h-9 flex items-center rounded border px-3 font-body text-sm cursor-pointer aria-pressed:ring-2 aria-pressed:ring-sky-400" %>
 <% switch_class = "px-2 py-1 rounded text-zinc-500 hover:text-sky-400 cursor-pointer aria-pressed:bg-zinc-800 aria-pressed:text-white" %>
 <% assigned = pluralize(assigned_stints, "Stint") %>
@@ -21,7 +21,7 @@
     <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
     <p role="status" class="hidden group-data-locked/lanes:block ml-4 font-body text-sm text-yellow-400"><%= EditLock::REFUSAL %></p>
 
-    <% if you %>
+    <% if chosen_driver %>
       <div role="group" aria-label="Clock" class="ml-auto flex gap-1 font-body text-xs">
         <button type="button" data-action="lanes#clock" data-lanes-clock-param="utc" aria-pressed="<%= !clock %>" class="<%= switch_class %>">Real Time (UTC)</button>
         <button type="button" data-action="lanes#clock" data-lanes-clock-param="local" aria-pressed="<%= clock.present? %>" class="<%= switch_class %>">
@@ -51,13 +51,13 @@
         <div class="flex items-center">
           <span class="w-44 shrink-0 pr-3 font-body text-xs text-zinc-500">
             <span class="group-data-[clock=local]/lanes:hidden">Real Time (UTC)</span>
-            <% if you %><span class="hidden group-data-[clock=local]/lanes:inline">My Local Time</span><% end %>
+            <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline">My Local Time</span><% end %>
           </span>
           <div class="flex flex-1 min-w-0">
             <% slots.each_slice(4) do |two_hours| %>
               <span data-real-time class="overflow-hidden whitespace-nowrap font-body text-xs text-zinc-400 tabular-nums" style="width: <%= two_hours.size * 100.0 / slots.size %>%">
                 <span class="group-data-[clock=local]/lanes:hidden"><%= two_hours.first.strftime("%H:%M") %></span>
-                <% if you %><span class="hidden group-data-[clock=local]/lanes:inline"><%= two_hours.first.in_time_zone(local_zone).strftime("%H:%M") %></span><% end %>
+                <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline"><%= two_hours.first.in_time_zone(local_zone).strftime("%H:%M") %></span><% end %>
               </span>
             <% end %>
           </div>
@@ -82,7 +82,7 @@
             <p class="font-body text-sm text-white truncate">
               <% if driver %>
                 <span data-driver-tag class="rounded border-2 px-1.5 font-semibold" style="border-color: <%= driver.colour %>"><%= driver.name %></span>
-                <%= tag.span "(you)", class: "text-xs text-zinc-400" if driver == you %>
+                <%= tag.span "(you)", class: "text-xs text-zinc-400" if driver == chosen_driver %>
               <% else %>
                 <span class="px-1.5 font-semibold text-zinc-400">Unassigned</span>
               <% end %>

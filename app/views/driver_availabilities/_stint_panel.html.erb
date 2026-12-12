@@ -7,8 +7,8 @@
   <h3 id="stint_panel_<%= n %>_title" class="font-bold text-lg">Stint <%= n %></h3>
   <p class="text-sm text-zinc-300 tabular-nums">
     <span class="group-data-[clock=local]/lanes:hidden"><%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC</span>
-    <% if you %><span class="hidden group-data-[clock=local]/lanes:inline">
-      <%= planned.start_at.in_time_zone(you.time_zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(you.time_zone).strftime("%H:%M %Z") %></span><% end %> ·
+    <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline">
+      <%= planned.start_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M %Z") %></span><% end %> ·
     <%= planned.laps %> laps<%= " → flag" if planned.last %> ·
     Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %> <%= schedule.period_at(planned.start_at)&.name %>
   </p>

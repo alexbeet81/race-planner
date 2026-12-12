@@ -24,7 +24,7 @@ class StintsController < ApplicationController
     before = stint_params.keys.index_with { stint.public_send(it) }
     if stint.update(stint_params)
       EditLock.release(@race, presence_id)
-      PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: you, from: presence_id)
+      PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: chosen_driver, from: presence_id)
       undo = undo_for(stint, before)
       respond_to do |format|
         format.html { redirect_back_or_to race_stints_path(@race), flash: { undo: }.compact, status: :see_other }

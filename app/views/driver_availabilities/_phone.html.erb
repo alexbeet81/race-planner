@@ -1,11 +1,11 @@
 <%# Availability Lanes on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours
     to Set Availability (phone_lanes_controller). %>
-<% zone = you&.time_zone || "UTC" %>
+<% zone = chosen_driver&.time_zone || "UTC" %>
 <% zone_name = slots.first.in_time_zone(zone).strftime("%Z") %>
 <% local = ->(at) { at.in_time_zone(zone).strftime("%H:%M") } %>
 <% stint_at = ->(at) { schedule.stints.find { it.start_at <= at && at < it.end_at } } %>
 <% not_set = ->(driver) { "#{format("%g", slots.count { !slot_map[[driver.id, it.to_i]] } / 2.0)} h not set" } %>
-<% name = ->(driver) { "#{driver.name}#{" (you)" if driver == you}" } %>
+<% name = ->(driver) { "#{driver.name}#{" (you)" if driver == chosen_driver}" } %>
 
 <div class="sm:hidden space-y-6">
   <section id="team_availability" class="space-y-3">
@@ -42,7 +42,7 @@
         <% end %>
       <% end %>
     </nav>
-    <% if editing != you %>
+    <% if editing != chosen_driver %>
       <p class="font-body text-sm text-amber-400">Editing <%= editing.name %>'s Availability. <%= editing.name %> will see you changed it.</p>
     <% end %>
 

@@ -23,7 +23,7 @@
       <%= render "summary", schedule: @schedule %>
       <ul id="phone_stints" class="sm:hidden rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @schedule.stints.each do |planned| %>
-          <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == you %>
+          <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == chosen_driver %>
         <% end %>
       </ul>
       <%= render "grid", race: @race, schedule: @schedule, drivers:, on_track: %>

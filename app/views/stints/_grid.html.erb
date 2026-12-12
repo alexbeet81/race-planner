@@ -22,7 +22,7 @@
   <% schedule.stints.each do |planned| %>
     <% stint = planned.stint %>
     <% n = planned.number %>
-    <% yours = planned.driver && planned.driver == you %>
+    <% yours = planned.driver && planned.driver == chosen_driver %>
     <% on_track_here = n == on_track&.number %>
     <% warnings = planned.driver ? schedule.warnings(planned) : [ "No Driver", *schedule.warnings(planned) ] %>
     <div id="stint_<%= n %>" role="row" data-grid-row

@@ -20,6 +20,8 @@ en:
         other_race: "must be in this race"
         mistyped_time: "time must be typed as HH:MM, e.g. 08:00"
         mistyped_time_of_day: "must be typed as HH:MM, e.g. 08:00"
+        not_positive: "must be longer than zero"
+        more_than_tank: "can't be more than the tank"
       models:
         race:
           attributes:
@@ -27,16 +29,8 @@ en:
               record_not_copied: "%{record} %{errors}"
             green_flag_at:
               before_session_start: "can't be before Session Start"
-            race_duration:
-              not_positive: "must be longer than zero"
-            pit_stop_time:
-              not_positive: "must be longer than zero"
             tyre_change_time:
               negative: "can't be negative"
-            fuel_per_lap:
-              more_than_tank: "can't be more than the tank"
-            fuel_save_fuel_per_lap:
-              more_than_tank: "can't be more than the tank"
         driver:
           attributes:
             time_zone:

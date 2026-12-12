@@ -5,9 +5,10 @@ import { request } from "controllers/lanes_controller"
 // Availability on a phone: a tapped half-hour colours at once and saves in the background (`to`). With "Fill a range"
 // on, the first tap is held back, and the second colours the whole range and saves it once (`from`, `to`).
 // A failed save puts the colours back; a good one morphs the page so Team Availability catches up.
+// Each save first takes the Race's edit lock (ADR 0003), and the save releases it; a refused take undoes the tap.
 export default class extends Controller {
   static targets = [ "range", "hint" ]
-  static values = { colours: Object } // slot classes by status ("clear" is not set)
+  static values = { colours: Object, lock: String } // slot classes by status ("clear" is not set); the lock's URL
 
   async tap(event) {
     event.preventDefault()
@@ -31,9 +32,11 @@ export default class extends Controller {
     edit.forEach((slot) => this.colour(slot, body.get("status")))
 
     this.dispatch("saving", { prefix: "lanes" })
-    const { ok } = await request(this.element.action, { method: "POST", body, headers: { Accept: "application/json" } })
+    let response = await request(this.lockValue, { method: "POST" })
+    if (response.ok) response = await request(this.element.action, { method: "POST", body, headers: { Accept: "application/json" } })
+    const { ok } = response
     if (!ok) edit.forEach((slot, i) => this.colour(slot, was[i]))
-    this.dispatch("saved", { prefix: "lanes", detail: { ok } })
+    this.dispatch("saved", { prefix: "lanes", detail: { ok, conflict: response.status === 409 } })
     if (ok) Turbo.visit(location.href, { action: "replace" }) // morphs, like a live refresh
   }
 

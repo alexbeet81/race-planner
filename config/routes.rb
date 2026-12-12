@@ -5,7 +5,7 @@ Rails.application.routes.draw do
     post :copy, on: :member
     get :share, on: :member
     resource :you, controller: "you", only: :update
-    resource :edit_lock, path: "lock", only: %i[create update]
+    resource :edit_lock, path: "lock", only: %i[create update destroy]
     resources :stints, only: %i[index update] do
       collection do
         patch :unassign_all

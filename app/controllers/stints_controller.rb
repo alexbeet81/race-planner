@@ -1,5 +1,7 @@
 class StintsController < ApplicationController
   before_action :set_race
+  # The edit lock (ADR 0003) covers Availability Lanes only: Stint updates from there send `lanes`; the Schedule doesn't.
+  before_action :refuse_during_others_edit, only: %i[update unassign_all], if: -> { action_name == "unassign_all" || params[:lanes] }
 
   # Stint columns the Undo toast describes, in display order.
   UNDO_LABELS = {
@@ -21,7 +23,8 @@ class StintsController < ApplicationController
     stint = @race.stints.find_or_initialize_by(number: params[:id])
     before = stint_params.keys.index_with { stint.public_send(it) }
     if stint.update(stint_params)
-      PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: you, from: request.headers["X-Presence-Id"])
+      EditLock.release(@race, presence_id)
+      PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: you, from: presence_id)
       undo = undo_for(stint, before)
       respond_to do |format|
         format.html { redirect_back_or_to race_stints_path(@race), flash: { undo: }.compact, status: :see_other }
@@ -38,6 +41,7 @@ class StintsController < ApplicationController
     assigned = @race.stints.assigned
     drivers = assigned.pluck(:number, :driver_id).to_h { |number, driver_id| [ number.to_s, driver_id.to_s ] }
     assigned.update_all(driver_id: nil)
+    EditLock.release(@race, presence_id)
     @race.refresh_open_pages
     undo = { "description" => "#{helpers.pluralize(drivers.size, "Stint")} unassigned.", "drivers" => drivers }
     redirect_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other
@@ -82,6 +86,11 @@ class StintsController < ApplicationController
     when "actual_end_at" then stint.actual_end_at&.strftime("%H:%M") || "none"
     else stint[column].presence || "none"
     end
+  end
+
+  # Plain text, so autosave shows it next to the field and Turbo renders nothing over the page.
+  def refuse_during_others_edit
+    render plain: "Someone else is editing", status: :conflict if EditLock.held_by_other?(@race, presence_id)
   end
 
   def set_race

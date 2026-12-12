@@ -5,7 +5,7 @@ const SAVED_MS = 3000
 // The header's save status, over every form on the page: "Saving…" while any save is in flight,
 // "N changes not saved" while any was refused (until that same change saves), else "All changes saved".
 // Availability Lanes saves (lanes:saving / lanes:saved) show "Saved" for a moment, or "Your change wasn't saved"
-// ("Someone else is editing" when the edit lock refused it) until the next one saves.
+// ("Someone else is editing" when the edit lock refused it, a form's 409 too) until the next one saves.
 export default class extends Controller {
   connect() {
     this.pending = 0
@@ -23,8 +23,10 @@ export default class extends Controller {
   end({ target, detail }) {
     this.pending = Math.max(0, this.pending - 1)
     const change = this.changes.get(target)
-    if (detail.success === false) this.failed.add(change)
+    const conflict = detail.fetchResponse?.statusCode === 409 // the edit lock: said as Someone else is editing instead
+    if (detail.success === false && !conflict) this.failed.add(change)
     if (detail.success) this.failed.delete(change)
+    if (detail.success !== undefined) this.lanesFailed = conflict && "Someone else is editing"
     this.render()
   }
 

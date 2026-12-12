@@ -367,6 +367,68 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     assert_nil @race.stints.find_by(number: 2)&.driver
   end
 
+  test "dragging a Stint holds the lock, so another tab shows Someone else is editing and can't drag" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    teammate = current_window
+
+    within_window open_new_window do
+      visit race_driver_availabilities_url(@race, tool: "stints")
+      mouse = page.driver.browser.action
+      mouse.move_to(find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).native)
+           .click_and_hold.move_to(find("[data-lane='Ann'] form").native).perform
+
+      within_window(teammate) do
+        assert_text "Someone else is editing"
+        find("[data-lane='Alex']").find(:button, "#1", exact_text: true).drag_to find("[data-lane='Ann']")
+        within("[data-lane='Alex']") { assert_text "#1" }
+        sleep 0.5 # no save goes out
+        assert_equal drivers(:one), stints(:one).reload.driver
+      end
+
+      mouse.release.perform
+      within("#save_status") { assert_text "Saved" }
+    end
+
+    within_window(teammate) do
+      assert_no_text "Someone else is editing"
+      within("[data-lane='Ann']") { assert_text "#2" }
+    end
+    assert_equal @ann, @race.stints.find_by(number: 2).driver
+  end
+
+  test "a Stint drop that loses the race for the lock moves back and says Someone else is editing" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    mouse = page.driver.browser.action
+    mouse.move_to(find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).native).click_and_hold.perform
+    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current) # taken just before this tab's take
+    mouse.move_to(find("[data-lane='Ann'] form").native).release.perform
+
+    within("#save_status") { assert_text "Someone else is editing" }
+    within("[data-lane='Unassigned']") { assert_text "#2" }
+    assert_nil @race.stints.find_by(number: 2)&.driver
+  end
+
+  test "side-panel clicks and autosaves are refused while another tab edits" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    click_on "#1", exact: true
+    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current)
+
+    within("#stint_panel") { click_on "Unassigned" }
+    within("#save_status") { assert_text "Someone else is editing" }
+    assert_equal drivers(:one), stints(:one).reload.driver
+
+    within("#stint_panel") do
+      select "fuel-save", from: "Fuel Mode"
+      assert_text "Not saved: Someone else is editing"
+    end
+    assert_equal "standard", stints(:one).reload.fuel_mode
+
+    EditLock.delete_all
+    within("#stint_panel") { click_on "Unassigned" }
+    within("#save_status") { assert_no_text "Someone else is editing" }
+    assert_nil stints(:one).reload.driver
+  end
+
   private
 
   def hold_saves(path)

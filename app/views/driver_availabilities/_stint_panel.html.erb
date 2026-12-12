@@ -22,7 +22,7 @@
       <% [ *drivers, nil ].each do |driver| %>
         <% status = schedule.availability(driver, planned) if driver %>
         <%= button_to driver ? "#{driver.name}: #{status.capitalize}" : "Unassigned", race_stint_path(race, n), method: :patch,
-              params: { stint: { driver_id: driver&.id } }, id: "assign_#{n}_#{driver&.id || "none"}",
+              params: { lanes: 1, stint: { driver_id: driver&.id } }, id: "assign_#{n}_#{driver&.id || "none"}",
               aria: { pressed: (planned.driver == driver).to_s },
               class: "min-h-9 rounded border px-3 text-sm cursor-pointer #{slot_colours(status == "not set" ? nil : status)} #{"ring-2 ring-sky-400" if planned.driver == driver}" %>
       <% end %>
@@ -31,6 +31,7 @@
 
   <%= form_with model: planned.stint, url: race_stint_path(race, n), method: :patch, namespace: "panel_#{n}", class: "space-y-3",
         data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+    <%= hidden_field_tag :lanes, 1, id: nil %><%# the edit lock covers it (StintsController) %>
     <div><%= f.label :fuel_mode, "Fuel Mode", class: label %>
       <%= f.select :fuel_mode, FuelMode::MODES.map { [ FuelMode.label(it), it ] }, {}, class: field %></div>
     <div class="flex items-center gap-2 min-h-9"><%= f.check_box :change_tyres, class: "size-4" %>

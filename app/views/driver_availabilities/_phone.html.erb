@@ -48,7 +48,7 @@
 
     <%= form_with url: paint_race_driver_availabilities_path(race), class: "space-y-3",
           data: { controller: "paint", action: "submit->paint#tap",
-                  paint_colours_value: slot_colours_json } do |f| %>
+                  paint_colours_value: slot_colours_json, paint_lock_value: race_edit_lock_path(race) } do |f| %>
       <%= f.hidden_field :driver_id, value: editing.id %>
       <fieldset class="grid grid-cols-4 gap-2">
         <legend class="sr-only">Paint</legend>

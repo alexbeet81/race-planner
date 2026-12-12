@@ -104,7 +104,22 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     assert_selector :button, "09:00 BST: Not set, Stint 1"
   end
 
-  private
+  test "a tap while another tab edits is undone and says Someone else is editing" do
+    pick_you "Alex"
+    EditLock.create!(race: @race, holder: "another tab", active_at: Time.current)
+
+    assert_no_difference("DriverAvailability.count") do
+      find(:button, "09:00 BST: Not set, Stint 1").click
+      within("#save_status") { assert_text "Someone else is editing" }
+    end
+    assert_selector :button, "09:00 BST: Not set, Stint 1"
+    EditLock.delete_all
+
+    find(:button, "09:00 BST: Not set, Stint 1").click
+    within("#save_status") { assert_text "Saved" }
+    assert_equal 1, DriverAvailability.where(driver: @alex, window_start_at: "2026-09-19 08:00").count
+  end
+
 
   # Holds each Availability save until the test calls window.saves[n]().
   def hold_saves

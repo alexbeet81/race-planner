@@ -10,8 +10,9 @@ import { presenceId } from "controllers/presence_controller"
 // Stints tool: drag a Stint block to another lane (pointer events, not HTML drag and drop). Over a lane it says whether
 // that Driver is open for the Stint. The drop moves the block at once and saves one Stint update in the background; a
 // failed save moves it back.
-// Edit lock (ADR 0003): pressing takes the Race's lock without waiting, and pings it every 3 s while held; the save
-// releases it. Losing the lock undoes the edit. While another tab holds it the lanes dim and refuse to start an edit.
+// Edit lock (ADR 0003): pressing a half-hour, or starting a Stint drag (past DRAG_PX, so selecting one doesn't lock
+// the lanes), takes the Race's lock without waiting, and pings it every 3 s while held; the save releases it, and a
+// drag dropped without a save gives it up. Losing the lock undoes the edit. While another tab holds it the lanes dim and refuse to start an edit.
 const DRAG_PX = 5
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1)
 
@@ -86,8 +87,12 @@ export default class extends Controller {
     const slots = [ ...slot.form.querySelectorAll("button[name=to]") ]
     this.edit = { form: slot.form, slots, was: slots.map((it) => it.dataset.status), first: slot, last: slot, status: this.element.dataset.tool }
     this.draw()
-    this.edit.locking = request(this.lockValue, { method: "POST" })
+    this.edit.locking = this.takeLock()
+  }
+
+  takeLock() {
     this.keepAlive = setInterval(() => request(this.lockValue, { method: "PATCH" }), 3000)
+    return request(this.lockValue, { method: "POST" })
   }
 
   extend(event) {
@@ -147,7 +152,7 @@ export default class extends Controller {
 
   // A Stint drag (Stints tool): our own pointer drag, so it works the same in every browser. Under DRAG_PX it's a click.
   grab(event) {
-    if (event.button !== 0 || this.drag) return
+    if (event.button !== 0 || this.drag || this.lockedOut) return
     const block = event.currentTarget
     this.drag = { block, x: event.clientX, y: event.clientY, home: block.parentElement, colour: block.style.backgroundColor }
     block.setPointerCapture(event.pointerId)
@@ -158,6 +163,7 @@ export default class extends Controller {
     if (!drag || drag.saving) return
     const [ dx, dy ] = [ event.clientX - drag.x, event.clientY - drag.y ]
     if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
+    if (!drag.moving) drag.locking = this.takeLock()
     drag.moving = true
     drag.block.style.transform = `translate(${dx}px, ${dy}px)`
     drag.block.style.zIndex = 50
@@ -203,12 +209,14 @@ export default class extends Controller {
   async drop() {
     const drag = this.drag
     if (!drag || drag.saving) return
+    clearInterval(this.keepAlive)
     this.unlight(drag.lane)
     this.dragLabel?.remove()
     Object.assign(drag.block.style, { transform: "", zIndex: "" })
     const lane = drag.moving ? drag.lane : null
     const track = lane?.querySelector("[data-track]")
     if (!track || track === drag.home) {
+      if (drag.locking) drag.locking.then(() => request(this.lockValue, { method: "DELETE" }))
       this.drag = null
       return
     }
@@ -217,7 +225,9 @@ export default class extends Controller {
     this.dispatch("saving", { prefix: "lanes" })
     const body = new FormData()
     body.set("stint[driver_id]", lane.dataset.driverId)
-    const response = await request(drag.block.dataset.url, { method: "PATCH", body, headers: { Accept: "application/json" } })
+    body.set("lanes", 1)
+    let response = await drag.locking
+    if (response.ok) response = await request(drag.block.dataset.url, { method: "PATCH", body, headers: { Accept: "application/json" } })
     if (!response.ok) this.place(drag.block, drag.home, drag.colour)
     this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409 } })
     this.drag = null

@@ -1,9 +1,17 @@
 import { Turbo } from "@hotwired/turbo-rails"
-import { EditLockController, request, statusName } from "controllers/edit_lock"
+import { EditLockController, request } from "controllers/edit_lock"
 
 // Availability Lanes on desktop: Set Availability by dragging along a lane, Assign by dragging a Stint to a lane.
 // Each edit draws at once, takes the edit lock (ADR 0003) and saves on let go; a failed save is undone.
 const DRAG_PX = 5
+// A dragged Stint's verdict for the lane under it: colour, and what the lane says
+const VERDICTS = {
+  open: [ "#86efac", "Open: drop here" ],
+  tentative: [ "#facc15", "Tentative for part of this Stint" ],
+  blocked: [ "#f87171", "Blocked for part of this Stint" ],
+  "not set": [ "#facc15", "No Availability filled in" ],
+  unassigned: [ "#f87171", "No Driver: this Stint will need one" ]
+}
 
 export default class extends EditLockController {
   static targets = ["unassign"]
@@ -131,13 +139,12 @@ export default class extends EditLockController {
     if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
     if (!drag.moving) drag.locking = this.takeLock()
     drag.moving = true
-    drag.block.style.transform = `translate(${dx}px, ${dy}px)`
-    drag.block.style.zIndex = 50
+    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px #000a" })
     const lane = this.laneAt(event.clientY)
     if (lane === drag.lane) return
     this.unlight(drag.lane)
     drag.lane = lane
-    this.label(lane, event)
+    this.label(lane)
   }
 
   laneAt(y) {
@@ -147,28 +154,25 @@ export default class extends EditLockController {
     })
   }
 
-  // The lane lights up in the Driver's Availability colour for the Stint; a label above the block says it too.
-  label(lane, event) {
+  // The lane lights up in the verdict's colour and says it; a chip above the block names the lane and verdict.
+  label(lane) {
     const { block } = this.drag
-    const stint = block.dataset.stint
-    let text = ""
-    if (lane?.dataset.driverId) {
-      const status = JSON.parse(block.dataset.verdicts)[lane.dataset.driverId]
+    const status = lane && (lane.dataset.driverId ? JSON.parse(block.dataset.verdicts)[lane.dataset.driverId] : "unassigned")
+    const [ colour, verdict ] = VERDICTS[status] || []
+    if (lane) {
       lane.dataset.drop = status
-      lane.classList.add(...this.classes(status))
-      lane.querySelector("[data-verdict]").textContent = status === "open" ? "Open: drop here" : `${statusName(status)} for Stint ${stint}`
-      text = `${lane.dataset.lane}: ${status}`
-    } else if (lane) {
-      text = `Stint ${stint} will need a Driver`
+      lane.style.setProperty("--verdict", colour)
+      lane.querySelector("[data-verdict]").textContent = verdict
     }
+    Object.assign(block.style, { outline: colour ? `3px solid ${colour}` : "", outlineOffset: "2px" })
     if (!this.dragLabel) {
-      this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full rounded bg-zinc-950 px-1.5 font-body text-xs text-white pointer-events-none" })
+      this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-semibold text-[#0b0b0d] pointer-events-none" })
       this.dragLabel.dataset.dragLabel = ""
     }
-    this.dragLabel.textContent = text
-    this.dragLabel.hidden = !text
+    this.dragLabel.textContent = !lane ? "" : lane.dataset.driverId ? `${lane.dataset.lane}: ${status}` : "Unassigned: no Driver"
+    this.dragLabel.hidden = !lane
     const { left, top } = block.getBoundingClientRect()
-    Object.assign(this.dragLabel.style, { left: `${left}px`, top: `${top - 4}px` })
+    Object.assign(this.dragLabel.style, { left: `${left}px`, top: `${top - 8}px`, backgroundColor: colour })
     this.element.append(this.dragLabel)
   }
 
@@ -178,7 +182,7 @@ export default class extends EditLockController {
     clearInterval(this.keepAlive)
     this.unlight(drag.lane)
     this.dragLabel?.remove()
-    Object.assign(drag.block.style, { transform: "", zIndex: "" })
+    Object.assign(drag.block.style, { transform: "", zIndex: "", opacity: "", boxShadow: "", outline: "", outlineOffset: "" })
     const lane = drag.moving ? drag.lane : null
     const track = lane?.querySelector("[data-track]")
     if (!track || track === drag.home) {
@@ -205,8 +209,8 @@ export default class extends EditLockController {
 
   unlight(lane) {
     if (!lane?.dataset.drop) return
-    lane.classList.remove(...this.classes(lane.dataset.drop))
     lane.removeAttribute("data-drop")
+    lane.style.removeProperty("--verdict")
     lane.querySelector("[data-verdict]").textContent = ""
   }
 }

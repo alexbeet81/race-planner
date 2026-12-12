@@ -35,7 +35,7 @@ class RacesTest < ApplicationSystemTestCase
     end
     assert_text "Period added."
 
-    within "#time_of_day_period_#{time_of_day_periods(:morning).id}" do
+    within "#time_of_day_period_#{time_of_day_periods(:morning).token}" do
       assert_text "→ 19:00"
       assert_no_button "Save"
       fill_in "% slower", with: "0.2\n"
@@ -43,7 +43,7 @@ class RacesTest < ApplicationSystemTestCase
     end
     assert_equal 1.002, time_of_day_periods(:morning).reload.factor.to_f
 
-    within "#time_of_day_period_#{time_of_day_periods(:morning).id}" do # Night holds Alex's Reference Lap
+    within "#time_of_day_period_#{time_of_day_periods(:morning).token}" do # Night holds Alex's Reference Lap
       click_on "Remove"
     end
     assert_text "Period removed."

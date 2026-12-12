@@ -1,10 +1,10 @@
 class ReferenceLapsController < ApplicationController
   before_action :set_race_and_driver
 
-  # Saves the cells sent (autosave sends one): lap_times[<period id>][standard|fuel_save] = "1:58.8" or blank.
+  # Saves the cells sent (autosave sends one): lap_times[<period token>][standard|fuel_save] = "1:58.8" or blank.
   def update
     typed = params.permit(lap_times: {}).fetch(:lap_times, {}).to_h
-    cells = @race.time_of_day_periods.filter_map { |period| [ period, typed[period.id.to_s] ] if typed[period.id.to_s].is_a?(Hash) }.to_h
+    cells = @race.time_of_day_periods.filter_map { |period| [ period, typed[period.token] ] if typed[period.token].is_a?(Hash) }.to_h
     errors = @driver.enter_reference_laps(cells)
 
     if errors.empty?

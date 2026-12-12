@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,8 +98,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.decimal "factor", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "token", null: false
     t.index ["race_id", "start_time_of_day"], name: "index_time_of_day_periods_on_race_id_and_start_time_of_day", unique: true
     t.index ["race_id"], name: "index_time_of_day_periods_on_race_id"
+    t.index ["token"], name: "index_time_of_day_periods_on_token", unique: true
   end
 
   add_foreign_key "driver_availabilities", "drivers"

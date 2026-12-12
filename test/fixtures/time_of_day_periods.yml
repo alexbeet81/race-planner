@@ -1,11 +1,13 @@
 night:
   race: one
+  token: periodnightperiodnight01
   name: Night
   start_time_of_day: "21:00"
   factor: 0.99
 
 morning:
   race: one
+  token: periodmorningperiodmorn1
   name: Morning
   start_time_of_day: "04:00"
   factor: 1.00

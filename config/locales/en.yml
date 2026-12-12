@@ -193,6 +193,84 @@ en:
       delete_race: "Delete race"
       all_races_back: "← All Races"
       race_pages: "Race pages"
+    index:
+      title: "Speed Bastards — Endurance Race Planner"
+      brand: "Speed Bastards"
+      create_race_plan_arrow: "Create Race Plan →"
+      create_race_plan_html: "⚑&nbsp;&nbsp;Create Race Plan"
+      eyebrow: "Endurance Sim-Racing Planner"
+      headline:
+        plan_every: "Plan Every"
+        lap: "Lap."
+        win_the: "Win The"
+        endurance: "Endurance."
+      intro_html: "Coordinate your sim-racing team with precision. Manage drivers, map availability windows, plan stints, calculate fuel, and sync IRL&nbsp;&amp;&nbsp;in-game time — all from one pit wall."
+      your_races: "Your races"
+      forget: "Forget"
+      forget_hint: "Remove from this browser only. The Share Link still works."
+      start_a_new_race: "Start a new Race"
+      preset_details: "%{hours}h · %{track} · %{date}"
+      custom_hint: "League or private race: type in its timing"
+      stats:
+        race_duration:
+          value: "24h+"
+          label: "Race Duration"
+        drivers_per_race:
+          value: "∞"
+          label: "Drivers Per Race"
+        time_sync:
+          value: "IRL+IG"
+          label: "Time Sync"
+        fuel_planning:
+          value: "0 DNFs"
+          label: "With Fuel Planning"
+      features:
+        eyebrow: "Everything You Need"
+        heading: "Built For"
+        heading_dim: "Endurance Teams"
+        driver_management:
+          title: "Driver Management"
+          text: "Build your team roster. Know exactly who's in your lineup before the lights go out."
+        availability_windows:
+          title: "Availability Windows"
+          text: "Mark drivers as open, tentative, or blocked. Never schedule someone who isn't at their rig."
+        stint_planner:
+          title: "Stint Planner"
+          text: "Map every stint from green flag to checkered. Assign drivers and lock in rotation before race day."
+        fuel_calculator:
+          title: "Fuel Calculator"
+          text: "Input your tank size and average lap time. We calculate pit windows so you never run dry mid-stint."
+        lap_calculations:
+          title: "Lap Calculations"
+          text: "Auto-calculate expected laps per stint. Track actual vs planned as the race unfolds in real time."
+        irl_and_in_game_time:
+          title: "IRL + In-Game Time"
+          text: "Track real-world and in-game clocks simultaneously. Keep pit crew and drivers perfectly synced."
+      steps:
+        eyebrow: "Simple Process"
+        heading: "From Setup"
+        heading_dim: "To Green Flag"
+        step_1:
+          title: "Create Your Race Plan"
+          text: "Set race duration, session start, green flag offset, and in-game clock. Your pit wall is open for business."
+        step_2:
+          title: "Add Drivers & Availability"
+          text: "Add each team driver and mark their availability windows. Know your lineup cold before you even queue up."
+        step_3:
+          title: "Plan Stints & Execute"
+          text: "Build the stint schedule, confirm fuel windows, verify lap counts. Hit green flag with a plan that holds all race long."
+      ready_to_race: "Ready to Race?"
+      stop_planning: "Stop planning in spreadsheets. Start winning with a proper pit wall."
+      footer_brand: "Speed Bastards Race Planner"
+      tagline: "Built for endurance. Designed for victory."
+    share:
+      title: "Share %{race}"
+      ready: "Your Race is ready"
+      intro: "Send the Share Link to your team. Anyone with it can open the Race and plan with you. This browser remembers the Race too."
+      share_link: "Share Link"
+      copy_link: "Copy link"
+      complete: "The Schedule is already complete: %{stints} with a Driver on each. Drivers can add their Reference Laps and Availability from the link."
+      open_schedule: "Open the Schedule →"
     wizard:
       steps:
         event: "Event"
@@ -332,6 +410,42 @@ en:
       advanced: "Advanced"
       fuel_save_percent_slower: "Fuel-save laps are slower by (%)"
       fuel_save_percent_slower_hint: "Used for Drivers who haven't entered a fuel-save lap time. Leave it unless your team has measured its own."
+
+  fuel_modes:
+    standard: "standard"
+    fuel_save: "fuel-save"
+
+  drivers:
+    fields:
+      colour: "Colour"
+      name: "Name"
+      time_zone: "Time zone"
+      max_stints_in_a_row: "Max Stints in a row"
+      stints_in_a_row_max: "Stints in a row max"
+    index:
+      title: "Drivers – %{race}"
+      drivers: "Drivers"
+      intro: "Everyone who may drive. Time zone is where the Driver is, for showing them times in their own Local Time. Leave the Stints limit empty for no limit."
+      lap_times: "Lap times"
+      remove: "Remove"
+      remove_confirm: "Remove %{name}? Their Stints become unassigned and their availability is deleted."
+      add_driver: "Add driver"
+    show:
+      title: "%{driver} – %{race}"
+      drivers: "← Drivers"
+      lap_times: "Lap Times"
+      intro: "Type Reference Laps as m:ss.sss, e.g. 1:58.8. Empty cells are estimated from the nearest Reference Lap and shown in grey italics; clear a cell to go back to its estimate."
+      period: "Time-of-Day Period"
+      period_hours: "%{from}–%{to}"
+      cell: "%{period} %{fuel_mode}"
+      lap_time_format: "m:ss.sss"
+      lap_time_hint: "m:ss.sss, e.g. 1:58.8"
+      estimated: "Estimated"
+      est: "est."
+    # Driver#enter_reference_laps's errors.
+    reference_laps:
+      cell_error: "%{period} %{fuel_mode}: %{error}"
+      needs_standard: "%{name} is on a Stint, so needs at least one standard Reference Lap"
 
   stints:
     on_plan: "on plan"

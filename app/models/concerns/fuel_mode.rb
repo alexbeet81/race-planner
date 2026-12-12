@@ -8,6 +8,7 @@ module FuelMode
     enum :fuel_mode, MODES.index_by(&:itself), validate: true
   end
 
-  # "standard" / "fuel-save", as the glossary writes them.
-  def self.label(mode) = mode.to_s.dasherize
+  # i18n-tasks-use t("fuel_modes.standard")
+  # i18n-tasks-use t("fuel_modes.fuel_save")
+  def self.label(mode) = I18n.t("fuel_modes.#{mode}")
 end

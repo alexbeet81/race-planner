@@ -1,4 +1,4 @@
-<% content_for :title, "#{@driver.name} – #{@race.display_name}" %>
+<% content_for :title, t(".title", driver: @driver.name, race: @race.display_name) %>
 <% periods = @race.time_of_day_periods.to_a %>
 <% field = "bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white placeholder-zinc-500 placeholder:italic w-28" %>
 
@@ -6,7 +6,7 @@
   <%= render "races/header", race: @race, active_tab: "drivers" %>
 
   <div class="max-w-6xl mx-auto px-6 py-8">
-    <%= link_to "← Drivers", race_drivers_path(@race), class: "font-body text-sm text-zinc-500 hover:text-zinc-300" %>
+    <%= link_to t(".drivers"), race_drivers_path(@race), class: "font-body text-sm text-zinc-500 hover:text-zinc-300" %>
     <h2 class="flex items-center gap-3 font-display font-black uppercase text-white text-3xl mt-4 mb-1">
       <span class="inline-block w-4 h-4 rounded-full" style="background-color: <%= @driver.colour %>"></span>
       <%= @driver.name %>
@@ -14,17 +14,16 @@
     <p class="font-body text-sm text-zinc-500 mb-8"><%= @driver.time_zone %></p>
 
     <section id="lap_times">
-      <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Lap Times</h3>
+      <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2"><%= t(".lap_times") %></h3>
       <p class="font-body text-sm text-zinc-500 mb-6">
-        Type Reference Laps as m:ss.sss, e.g. 1:58.8. Empty cells are estimated from the nearest Reference Lap
-        and shown in grey italics; clear a cell to go back to its estimate.
+        <%= t(".intro") %>
       </p>
 
       <%= form_with url: race_driver_reference_laps_path(@race, @driver), method: :patch, id: "lap_time_grid", data: autosave_data do %>
         <table class="font-body text-sm mb-6">
           <thead>
             <tr class="text-left text-xs text-zinc-500 uppercase tracking-wider">
-              <th class="font-normal pr-6 pb-2">Time-of-Day Period</th>
+              <th class="font-normal pr-6 pb-2"><%= t(".period") %></th>
               <% FuelMode::MODES.each do |mode| %>
                 <th class="font-normal pr-6 pb-2"><%= FuelMode.label(mode) %></th>
               <% end %>
@@ -35,19 +34,19 @@
               <tr>
                 <th scope="row" class="text-left font-normal text-white pr-6 py-1.5">
                   <%= period.name %>
-                  <span class="text-zinc-500 ml-1"><%= period.start_time_of_day.strftime("%H:%M") %>–<%= periods[(i + 1) % periods.size].start_time_of_day.strftime("%H:%M") %></span>
+                  <span class="text-zinc-500 ml-1"><%= t(".period_hours", from: period.start_time_of_day.strftime("%H:%M"), to: periods[(i + 1) % periods.size].start_time_of_day.strftime("%H:%M")) %></span>
                 </th>
                 <% FuelMode::MODES.each do |mode| %>
                   <% lap = @driver.lap_time(period, mode) %>
                   <% name = "lap_times[#{period.token}][#{mode}]" %>
                   <td class="pr-6 py-1.5">
-                    <%= label_tag "lap_time_#{period.token}_#{mode}", "#{period.name} #{FuelMode.label(mode)}", class: "sr-only" %>
+                    <%= label_tag "lap_time_#{period.token}_#{mode}", t(".cell", period: period.name, fuel_mode: FuelMode.label(mode)), class: "sr-only" %>
                     <%= text_field_tag name,
                           (format_lap_time(lap.seconds) if lap && !lap.estimated),
-                          placeholder: lap&.estimated ? format_lap_time(lap.seconds) : "m:ss.sss",
-                          title: lap&.estimated ? "Estimated" : "m:ss.sss, e.g. 1:58.8",
+                          placeholder: lap&.estimated ? format_lap_time(lap.seconds) : t(".lap_time_format"),
+                          title: lap&.estimated ? t(".estimated") : t(".lap_time_hint"),
                           id: "lap_time_#{period.token}_#{mode}", autocomplete: "off", class: field %>
-                    <% if lap&.estimated %><span class="text-xs text-zinc-600 ml-1">est.</span><% end %>
+                    <% if lap&.estimated %><span class="text-xs text-zinc-600 ml-1"><%= t(".est") %></span><% end %>
                   </td>
                 <% end %>
               </tr>

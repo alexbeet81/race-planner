@@ -16,9 +16,8 @@ class DriverAvailabilitiesController < ApplicationController
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
   end
 
-  # Sets one status ("clear" removes) on every slot from one tapped slot to another, either way round.
-  # A single tap sends only `to`.
-  # The desktop lanes ask for JSON and get no content back; other tabs catch up through the live refresh.
+  # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.
+  # JSON callers get no content: other tabs catch up through the live refresh.
   def paint
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::PAINT_STATUSES)
     return head :conflict if EditLock.held_by_other?(@race, presence_id)

@@ -1,8 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The planning grid's keyboard: arrow keys move focus between editable cells (Tab already does, in order).
-// Left and right are left to text fields; up and down always move (so they never change a select by accident).
-// Bound on the grid element only, so keys outside it are untouched.
+// Arrow keys move between editable cells. Left and right are left to text fields; up and down always
+// move, so they never change a select by accident.
 const MOVES = { ArrowUp: [ -1, 0 ], ArrowDown: [ 1, 0 ], ArrowLeft: [ 0, -1 ], ArrowRight: [ 0, 1 ] }
 
 export default class extends Controller {

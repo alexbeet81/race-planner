@@ -1,11 +1,5 @@
-# The Schedule of a Race, calculated from its settings, Drivers, Reference Laps and each Stint's inputs and
-# actuals. Nothing here is stored: pages (and live updates) render Schedule.for(race).
-#
-# The rule, as the workbook: laps = floor(tank ÷ fuel per lap for the Fuel Mode); duration =
-# laps × (Lap Time + Pace Adjustments so far) + pit stop (+ tyre change); the Lap Time is the Driver's (or the
-# team average when unassigned) for the Time-of-Day Period the Stint starts in. Each Stint starts at the previous
-# one's Actual End, else its Planned End, and Stints are added until one reaches the flag, which cuts it short.
-# A Stint whose fuel runs out before the flag but whose pit stop ends after it is also the last, short of fuel.
+# Calculated, never stored. As the team's workbook: laps = floor(tank ÷ fuel per lap); duration = laps ×
+# (Lap Time + Pace Adjustments so far) + pit stop (+ tyres), the Lap Time taken in the period the Stint starts.
 class Schedule
   PlannedStint = Data.define(:stint, :driver, :start_at, :laps, :lap_time, :planned_end_at, :ideal_in_lap, :last, :laps_short) do
     delegate :number, :fuel_mode, :change_tyres, :pace_adjustment, :actual_end_at, :actual_laps, :actual_in_lap, to: :stint

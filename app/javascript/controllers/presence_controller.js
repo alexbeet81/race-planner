@@ -1,9 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { cable } from "@hotwired/turbo-rails"
 
-// Presence (PresenceChannel): avatars of who has this Race open, and a flash on a Stint row a teammate just changed.
-// One id per browser tab, sent with every Turbo request (X-Presence-Id) so our own changes don't flash here. It also
-// holds the edit lock (EditLock), whose takes and releases are passed on as presence:lock for the lanes.
+// One id per tab, sent as X-Presence-Id so our own changes don't flash here; it also holds the edit lock,
+// whose takes and releases are passed on as presence:lock.
 export const presenceId = Math.random().toString(36).slice(2)
 const FLASH_MS = 5000
 

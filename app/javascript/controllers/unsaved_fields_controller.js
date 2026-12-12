@@ -1,8 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Live updates (ADR 0002): any save, a teammate's or this user's, refreshes the page by morphing it. Keep the field
-// that has focus and every field this user has changed but not saved, except the fields being saved: the save's
-// redirect back here should show what was stored. Fields, not forms: autosave sends one field of a form at a time.
+// A morph keeps the focused field and every unsaved change, but not fields being saved: their redirect
+// should show what was stored. Fields, not forms, because autosave sends one field at a time.
 export default class extends Controller {
   connect() {
     this.saving = new Set()

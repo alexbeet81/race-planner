@@ -1,6 +1,5 @@
-# The edit lock on a Race's Availability Lanes (ADR 0003): at most one per Race, held by a browser tab's presence id
-# for one edit. Taking it is one insert that does nothing on conflict, so the first one wins. A lock idle for
-# STALE_AFTER is cleared by the next take. Takes and releases are broadcast on the Race's presence stream.
+# One edit at a time on a Race's Availability Lanes (ADR 0003): one insert that does nothing on conflict, so the
+# first tab wins. A lock idle for STALE_AFTER is cleared by the next take.
 class EditLock < ApplicationRecord
   STALE_AFTER = 10.seconds
 

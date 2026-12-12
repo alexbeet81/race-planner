@@ -2,17 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { presenceId } from "controllers/presence_controller"
 
-// Availability Lanes. The tool row and the clock switch change the page in place and keep the choice in the URL, so a
-// reload (or a live refresh's morph) keeps it. A click (or Enter) on a Stint selects it (yellow outline) and shows it
-// in the side panel.
-// Paint tools: pressing a half-hour colours it, and moving along the lane colours everything back to it, either way
-// round. Letting go saves the run once (`from`, `to`, status) in the background; a failed save puts the colours back.
-// Stints tool: drag a Stint block to another lane (pointer events, not HTML drag and drop). Over a lane it says whether
-// that Driver is open for the Stint. The drop moves the block at once and saves one Stint update in the background; a
-// failed save moves it back.
-// Edit lock (ADR 0003): pressing a half-hour, or starting a Stint drag (past DRAG_PX, so selecting one doesn't lock
-// the lanes), takes the Race's lock without waiting, and pings it every 3 s while held; the save releases it, and a
-// drag dropped without a save gives it up. Losing the lock undoes the edit. While another tab holds it the lanes dim and refuse to start an edit.
+// Availability Lanes on desktop: Set Availability by dragging along a lane, Assign by dragging a Stint to a lane.
+// Each edit draws at once, takes the edit lock (ADR 0003) and saves on let go; a failed save is undone.
 const DRAG_PX = 5
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1)
 
@@ -89,7 +80,7 @@ export default class extends Controller {
     return Boolean(this.holderValue) && this.holderValue !== presenceId
   }
 
-  // A paint edit: colour from the pressed half-hour to the one under the pointer, then one save on release.
+  // Set Availability: colour from the pressed half-hour to the one under the pointer, then one save on release.
   start(event) {
     const slot = event.target.closest("button[name=to]")
     if (!slot || slot.disabled || event.button !== 0 || this.edit || this.lockedOut) return
@@ -159,7 +150,7 @@ export default class extends Controller {
     this.held = true
   }
 
-  // A Stint drag (Stints tool): our own pointer drag, so it works the same in every browser. Under DRAG_PX it's a click.
+  // Our own pointer drag, not HTML drag and drop, so it works the same in every browser. Under DRAG_PX it's a click.
   grab(event) {
     if (event.button !== 0 || this.drag || this.lockedOut) return
     const block = event.currentTarget

@@ -27,11 +27,8 @@ class Driver < ApplicationRecord
     PALETTE.find { !used.include?(it) } || PALETTE[used.size % PALETTE.size]
   end
 
-  # The Lap Time for one Time-of-Day Period and Fuel Mode, or nil when there's nothing to estimate from:
-  # 1. the Reference Lap for that cell;
-  # 2. else the nearest Reference Lap in the same Fuel Mode (periods wrap round midnight; on a tie the one
-  #    before), scaled by the two periods' factors;
-  # 3. else, for fuel-save, the standard Lap Time × the Race's fuel-save factor.
+  # The cell's Reference Lap, else the nearest in that Fuel Mode (wrapping midnight, ties go earlier) scaled
+  # by the periods' factors, else for fuel-save the standard Lap Time × the fuel-save factor; or nil.
   def lap_time(period, fuel_mode)
     fuel_mode = fuel_mode.to_s
     laps = reference_laps.select { it.fuel_mode == fuel_mode }

@@ -1,8 +1,7 @@
 require "test_helper"
 
-# shortcut: Chrome 158+ rejects origin "*" in Capybara 3.40's reset! (Storage.clearDataForOrigin),
-# erroring every system test on teardown. Fall back to clearing cookies, the only storage Capybara clears
-# by default. Delete this once a Capybara release fixes reset!.
+# shortcut: Chrome 158+ rejects origin "*" in Capybara 3.40's reset!, so clear cookies (its default) instead.
+# Delete once a Capybara release fixes reset!.
 module ChromeClearStorageFallback
   def execute_cdp(cmd, params = {})
     super

@@ -1,6 +1,5 @@
-# Presence: who has the Race open, and which Stint row a teammate just changed. Stateless on the server: a page
-# announces itself when it subscribes, the pages already open answer once with "here", and leaving says "left".
-# Only the Race Link names the stream (ADR 0001). The page sends its Who are you Driver: a choice, not authentication.
+# Stateless presence: a page announces itself, open pages answer "here", leaving says "left".
+# Only the Race Link names the stream (ADR 0001); the You Driver is a choice, not authentication.
 class PresenceChannel < ActionCable::Channel::Base
   def subscribed
     @race = Race.find_by(token: params[:race])

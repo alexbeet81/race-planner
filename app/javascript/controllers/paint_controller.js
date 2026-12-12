@@ -3,11 +3,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { request } from "controllers/lanes_controller"
 import { presenceId } from "controllers/presence_controller"
 
-// Availability on a phone: a tapped half-hour colours at once and saves in the background (`to`). With "Fill a range"
-// on, the first tap is held back, and the second colours the whole range and saves it once (`from`, `to`).
-// A failed save puts the colours back; a good one morphs the page so Team Availability catches up.
-// Each save first takes the Race's edit lock (ADR 0003), and the save releases it; a refused take undoes the tap.
-// While another tab holds it the slots dim, say "Someone else is editing" and taps are refused before they start.
+// Availability Lanes on a phone: a tap colours at once and saves after. With "Fill a range" on, the first tap
+// waits for the second, then the range saves once.
 export default class extends Controller {
   static targets = [ "range", "hint" ]
   static values = { colours: Object, lock: String, holder: String } // slot classes by status ("clear" is not set); the lock's URL and holder
@@ -73,7 +70,7 @@ export default class extends Controller {
     slot.title = label
   }
 
-  // The paint status stays in the URL, so the morph after a save (or a reload) keeps it.
+  // The status stays in the URL, so the morph after a save (or a reload) keeps it.
   remember({ target: { value } }) {
     const url = new URL(location.href)
     url.searchParams.set("status", value)

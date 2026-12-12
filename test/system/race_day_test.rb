@@ -1,7 +1,6 @@
 require "application_system_test_case"
 
-# Race day on the Schedule: the section above the Stints depends only on the time.
-# Race one as in StintsTest: Session Start 07:00, Green Flag 08:00 UTC, Alex (Europe/London) on Stint 1,
+# Race one: Session Start 07:00, Green Flag 08:00 UTC, Alex (Europe/London) on Stint 1,
 # 29 laps of 2:00.707 + 74 s pit: Planned End 08:59:34.5.
 class RaceDayTest < ApplicationSystemTestCase
   setup { @race = races(:one) }

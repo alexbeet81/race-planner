@@ -1,11 +1,8 @@
-# The New Race wizard's answers, turned into a Race with a complete Schedule: timing from a Preset's Time Slot
-# (or typed in for a custom race), a Car Class's figures (as edited), Drivers each with a standard Reference Lap
-# in the Green Flag's period, and Stints rotating through the Drivers in the order listed, N per turn, to the flag.
-# Availability is ignored. The Race keeps its own copy of everything; nothing points back at the Preset.
+# Turns the New Race wizard's answers into a Race with Stints rotating through the Drivers, N per turn.
+# The Race copies everything it needs: nothing points back at the Preset.
 class NewRace
-  # drivers: [{ name:, time_zone:, typical_lap: "m:ss.s" or blank for the Car Class lap }].
-  # Custom timing (no preset): session_start, green_flag_at ("2027-02-06 12:30", UTC), hours, time_of_day ("HH:MM").
-  # fuel_tank, fuel_per_lap, pit_stop_seconds and typical_lap, when given, replace the Car Class's figures.
+  # drivers: [{ name:, time_zone:, typical_lap: "m:ss.s" }]. Without a preset: session_start, green_flag_at
+  # ("2027-02-06 12:30", UTC), hours, time_of_day ("HH:MM"). `figures` replace the Car Class's.
   def initialize(drivers:, stints_per_turn:, car_class:, preset: nil, slot: nil, name: nil,
                  session_start: nil, green_flag_at: nil, hours: nil, time_of_day: nil, **figures)
     @preset = Preset.find(preset) if preset.present?

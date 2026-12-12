@@ -1,9 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Autosave a form (ADR 0002): a select or checkbox saves on change, a text or number field on blur or Enter,
-// and Esc puts back the last saved value. Each save sends only the changed field, so two teammates editing
-// different fields of one Stint both keep theirs (last write wins per field).
-// Saves run one at a time: Turbo cancels a form submission still in flight when the next one starts.
+// Sends only the changed field, so teammates editing different fields of one Stint both keep theirs.
+// Saves are queued: Turbo cancels a submission still in flight when the next one starts.
 let queue = Promise.resolve()
 const SETTLE_MS = 10000 // give up waiting on a save's refresh after this
 

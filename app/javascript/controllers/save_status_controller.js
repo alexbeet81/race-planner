@@ -2,10 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 const SAVED_MS = 3000
 
-// The header's save status, over every form on the page: "Saving…" while any save is in flight,
-// "N changes not saved" while any was refused (until that same change saves), else "All changes saved".
-// Availability Lanes saves (lanes:saving / lanes:saved) show "Saved" for a moment, or "Your change wasn't saved"
-// ("Someone else is editing" when the edit lock refused it, a form's 409 too) until the next one saves.
+// A refused form change stays "not saved" until that same change saves. A refused lanes edit (lanes:saved) shows
+// until the next save; a 409 says "Someone else is editing" instead.
 export default class extends Controller {
   connect() {
     this.pending = 0

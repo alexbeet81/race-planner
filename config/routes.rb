@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  # Everything under a race is reached only through its Race Link token (ADR 0001): no shallow routes.
+  # Everything under a race is reached only through its Share Link token (ADR 0001): no shallow routes.
   resources :races do
     delete :forget, on: :member
     post :copy, on: :member

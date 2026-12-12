@@ -43,7 +43,7 @@ class RacesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#review", text: /Add at least one Driver/
   end
 
-  test "Create Race saves it, remembers it and shows its Race Link" do
+  test "Create Race saves it, remembers it and shows its Share Link" do
     assert_difference("Race.count") do
       post races_url, params: { wizard: wizard_answers }
     end

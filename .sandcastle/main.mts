@@ -32,6 +32,7 @@ import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import { z } from "zod";
 import { notIntegrationBranch } from "./branch.mts";
+import { readyIssues, unblocked } from "./issues.mts";
 import { type Session, untilLimitResets } from "./limit.mts";
 
 // The planner emits its plan as JSON inside <plan> tags; Output.object extracts
@@ -166,7 +167,10 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     output: sandcastle.Output.object({ tag: "plan", schema: planSchema }),
   }));
 
-  const issues = plan.output.issues;
+  const issues = unblocked(plan.output.issues, await readyIssues());
+  for (const dropped of plan.output.issues.filter((i) => !issues.includes(i))) {
+    console.log(`  Skipping ${dropped.id}: it has open blockers on GitHub.`);
+  }
 
   if (issues.length === 0) {
     // No unblocked work — either everything is done or everything is blocked.

@@ -98,30 +98,25 @@ class UndoToastTest < ApplicationSystemTestCase
   test "your own change gets an Undo toast that restores it for everyone; a teammate's doesn't" do
     race = races(:one)
     race.drivers.create!(name: "Jo").reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: "1:50.0")
+    # The Undo toast is in this browser's flash, so a teammate must be another browser, not another tab.
+    using_session(:teammate) { visit race_stints_url(race) }
+
     visit race_stints_url(race)
-    teammate = current_window
-
-    mine = open_new_window
-    within_window mine do
-      visit race_stints_url(race)
-      within("#stint_1") do
-        select "Jo", from: "Driver"
-      end
-      within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Jo" }
+    within("#stint_1") do
+      select "Jo", from: "Driver"
     end
+    within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Jo" }
 
-    within_window(teammate) do
+    using_session(:teammate) do
       within("#stint_1") { assert_text "Jo" }
       assert_no_selector "#undo_toast"
     end
 
-    within_window mine do
-      within("#undo_toast") { click_on "Undo" }
-      within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Alex" }
-      assert_no_selector "#undo_toast", wait: 10 # fades by itself
-    end
+    within("#undo_toast") { click_on "Undo" }
+    within("[role=status]#undo_toast") { assert_text "Stint 1: Driver → Alex" }
+    assert_no_selector "#undo_toast", wait: 10 # fades by itself
 
-    within_window(teammate) do
+    using_session(:teammate) do
       within("#stint_1") { assert_text "Alex" }
       assert_no_selector "#undo_toast"
     end

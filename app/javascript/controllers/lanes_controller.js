@@ -189,8 +189,10 @@ export default class extends Controller {
     } else if (lane) {
       text = `Stint ${stint} will need a Driver`
     }
-    this.dragLabel ||= Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full rounded bg-zinc-950 px-1.5 font-body text-xs text-white pointer-events-none" })
-    this.dragLabel.dataset.dragLabel = ""
+    if (!this.dragLabel) {
+      this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full rounded bg-zinc-950 px-1.5 font-body text-xs text-white pointer-events-none" })
+      this.dragLabel.dataset.dragLabel = ""
+    }
     this.dragLabel.textContent = text
     this.dragLabel.hidden = !text
     const { left, top } = block.getBoundingClientRect()
@@ -204,10 +206,14 @@ export default class extends Controller {
     this.unlight(drag.lane)
     this.dragLabel?.remove()
     Object.assign(drag.block.style, { transform: "", zIndex: "" })
-    const lane = drag.moving && drag.lane
-    if (!lane || lane.querySelector("[data-track]") === drag.home) return this.drag = null
+    const lane = drag.moving ? drag.lane : null
+    const track = lane?.querySelector("[data-track]")
+    if (!track || track === drag.home) {
+      this.drag = null
+      return
+    }
     drag.saving = true
-    this.place(drag.block, lane.querySelector("[data-track]"), lane.dataset.colour)
+    this.place(drag.block, track, lane.dataset.colour)
     this.dispatch("saving", { prefix: "lanes" })
     const body = new FormData()
     body.set("stint[driver_id]", lane.dataset.driverId)

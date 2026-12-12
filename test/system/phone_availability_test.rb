@@ -168,15 +168,4 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
         : fetch(...args)
     JS
   end
-
-  # Holds each page load (a GET of the Availability page) until the test calls window.loads[n]().
-  def hold_page_loads
-    page.execute_script(<<~JS)
-      window.loads = []
-      const fetch = window.fetch
-      window.fetch = (...args) => (args[1]?.method || "GET") === "GET" && /availability(\\?|$)/.test(String(args[0]))
-        ? new Promise((resolve) => window.loads.push(() => resolve(fetch(...args))))
-        : fetch(...args)
-    JS
-  end
 end

@@ -77,6 +77,14 @@ const release = (id: string) =>
   gh("issue", "edit", id, "--remove-label", "in-progress", "--add-label", "ready-for-agent");
 const comment = (id: string, body: string) =>
   gh("issue", "comment", id, "--body", body);
+// Merged issues stay open until their stacked PR (with `Closes #N`) reaches main.
+const stack = (id: string) =>
+  gh("issue", "edit", id, "--remove-label", "in-progress", "--add-label", "in-stack");
+
+// The branch Sandcastle merges into, named in each merged issue's comment.
+const integrationBranch = (
+  await promisify(execFile)("git", ["branch", "--show-current"])
+).stdout.trim();
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -297,11 +305,8 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // -------------------------------------------------------------------------
   // Phase 3: Merge
   //
-  // One agent merges all completed branches into the current branch,
-  // resolving any conflicts and running tests to confirm everything works.
-  //
-  // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
-  // uses to know which branches to merge and which issues to close.
+  // One agent merges the completed branches into the current branch, one
+  // --no-ff merge each in plan order, so each issue becomes one stacked PR.
   // -------------------------------------------------------------------------
   await untilLimitResets({ agent, maxIterations: 1 }, (attempt) => sandcastle.run({
     sandbox: noSandbox(),
@@ -311,8 +316,6 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     promptArgs: {
       // A markdown list of branch names, one per line.
       BRANCHES: completedBranches.map((b) => `- ${b}`).join("\n"),
-      // A markdown list of issue IDs and titles, one per line.
-      ISSUES: completedIssues.map((i) => `- ${i.id}: ${i.title}`).join("\n"),
     },
     ...attempt,
   }));
@@ -324,8 +327,11 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
         await comment(issue.id, `Sandcastle could not merge \`${issue.branch}\`. It will try again.`);
         await release(issue.id);
       } else {
-        await comment(issue.id, `Sandcastle merged \`${issue.branch}\`.`);
-        await gh("issue", "edit", issue.id, "--remove-label", "in-progress");
+        await comment(
+          issue.id,
+          `Sandcastle merged \`${issue.branch}\` into \`${integrationBranch}\`. This stays open until its stacked PR reaches main.`,
+        );
+        await stack(issue.id);
       }
     }),
   );

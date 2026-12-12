@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Race wizard · Timing board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0b0b0d}
+a{color:#38bdf8}a:hover{color:#7dd3fc}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 16px">
+  <div style="max-width: 1180px; margin: 0 auto; padding: 28px max(3vw,16px) 40px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; margin-bottom: 20px">
+      <h1 style="margin: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 36px; line-height: 1.05; color: #fff">New Race</h1>
+      <ol aria-label="Steps" style="list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: 14px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+          <li><button onClick="{{s.go}}" disabled="{{s.off}}" aria-current="{{s.cur}}" style="{{s.style}}">{{s.n}} · {{s.label}}</button></li>
+        </sc-for>
+      </ol>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px">
+      <main style="flex: 999 1 560px; min-width: 0">
+        <sc-if value="{{at.event}}" hint-placeholder-val="{{ true }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Which race are you planning?</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">Pick a Preset to fill in its timing and Time-of-Day Periods, soonest first. Your Race keeps its own copy, so you can change any of it later.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px">
+            <sc-for list="{{events}}" as="e" hint-placeholder-count="5">
+              <button onClick="{{e.go}}" aria-pressed="{{e.on}}" style="{{e.style}}">
+                <span style="display: block; font-size: 13px; color: #facc15; min-height: 18px">{{e.badge}}</span>
+                <span style="display: block; font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff; line-height: 1.05">{{e.name}}</span>
+                <span style="display: block; font-size: 14px; color: #a1a1aa; margin-top: 4px">{{e.sub}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 13px; color: #a1a1aa">Sample Presets: the real dates and slots come from a list kept in the app's code.</p>
+        </sc-if>
+
+        <sc-if value="{{at.slot}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Which time slot?</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">Sets Session Start, Green Flag and Time of Day at Green Flag. Shown in UTC and in your time (London).</p>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{slots}}" as="s" hint-placeholder-count="4">
+              <button onClick="{{s.go}}" aria-pressed="{{s.on}}" style="{{s.style}}">
+                <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 20px; color: #fff; width: 190px">Green Flag {{s.utc}}</span>
+                <span style="flex: 1; color: #d4d4d8">{{s.local}} your time · Session Start {{s.session}} UTC</span>
+                <span style="color: #a1a1aa; font-size: 14px">Time of Day at Green Flag {{s.tod}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{at.timing}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Race timing</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">A custom race has no Preset, so fill in the timing yourself. All times in UTC.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Session Start<input type="datetime-local" value="{{custom.session}}" onChange="{{custom.onSession}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; color-scheme: dark"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Green Flag<input type="datetime-local" value="{{custom.green}}" onChange="{{custom.onGreen}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; color-scheme: dark"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Length (hours)<input inputMode="decimal" value="{{custom.hours}}" onChange="{{custom.onHours}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Time of Day at Green Flag<input type="time" value="{{custom.tod}}" onChange="{{custom.onTod}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; color-scheme: dark"></label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{at.car}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Which Car Class?</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">Fills in rough figures so the Schedule is believable straight away. Change them now, or later in Settings once you've measured your own.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 18px">
+            <sc-for list="{{cars}}" as="c" hint-placeholder-count="3">
+              <button onClick="{{c.go}}" aria-pressed="{{c.on}}" style="{{c.style}}"><span style="display: block; font-family: Inter, sans-serif; font-weight: 600; font-size: 20px; color: #fff">{{c.name}}</span><span style="font-size: 14px; color: #a1a1aa">{{c.sub}}</span></button>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Tank size (L)<input inputMode="decimal" value="{{fig.tank}}" onChange="{{fig.onTank}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Fuel per lap (L)<input inputMode="decimal" value="{{fig.fuel}}" onChange="{{fig.onFuel}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Pit stop time (s)<input inputMode="decimal" value="{{fig.pit}}" onChange="{{fig.onPit}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Typical lap (m:ss.s)<input value="{{fig.lap}}" onChange="{{fig.onLap}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px"></label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{at.team}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Who's driving?</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">List them in the order they'll take turns. A typical lap is optional: leave it blank to use the Car Class's {{fig.lap}}, and replace it with Reference Laps later.</p>
+          <div style="display: grid; grid-template-columns: 14px minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.2fr) 44px; gap: 8px; align-items: center">
+            <span></span><span style="font-size: 13px; color: #a1a1aa">Name</span><span style="font-size: 13px; color: #a1a1aa">Time zone</span><span style="font-size: 13px; color: #a1a1aa">Typical lap</span><span></span>
+            <sc-for list="{{drivers}}" as="d" hint-placeholder-count="3">
+              <span style="width: 12px; height: 12px; border-radius: 50%; background: {{d.colour}}"></span>
+              <input aria-label="Driver {{d.n}} name" value="{{d.name}}" onChange="{{d.onName}}" placeholder="Driver name" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; min-width: 0">
+              <select aria-label="Driver {{d.n}} time zone" value="{{d.zone}}" onChange="{{d.onZone}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; min-width: 0">
+                <option value="Europe/London">Europe/London</option><option value="Europe/Berlin">Europe/Berlin</option><option value="America/New_York">America/New_York</option><option value="America/Los_Angeles">America/Los_Angeles</option><option value="Australia/Sydney">Australia/Sydney</option>
+              </select>
+              <input aria-label="Driver {{d.n}} typical lap" value="{{d.lap}}" onChange="{{d.onLap}}" placeholder="{{d.ph}}" style="background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px; min-width: 0">
+              <button onClick="{{d.remove}}" aria-label="Remove Driver {{d.n}}" style="width: 44px; height: 44px; background: transparent; color: #a1a1aa; border: 1px solid #3f3f46; border-radius: 6px; cursor: pointer; font-size: 20px">×</button>
+            </sc-for>
+          </div>
+          <button onClick="{{addDriver}}" style="margin-top: 10px; min-height: 44px; background: transparent; color: #facc15; border: 1px dashed #facc1566; border-radius: 6px; padding: 8px 14px; cursor: pointer">+ Add a Driver</button>
+        </sc-if>
+
+        <sc-if value="{{at.turn}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">How many Stints per turn?</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">The Drivers take turns in the order you listed them, each doing this many Stints in a row. Availability isn't used here: the Schedule warns about clashes once Drivers fill it in.</p>
+          <div role="group" aria-label="Stints per turn" style="display: flex; gap: 10px; flex-wrap: wrap">
+            <sc-for list="{{perTurn}}" as="p" hint-placeholder-count="3">
+              <button onClick="{{p.go}}" aria-pressed="{{p.on}}" style="{{p.style}}"><span style="display: block; font-family: Inter, sans-serif; font-weight: 600; font-size: 30px; color: #fff">{{p.n}}</span><span style="font-size: 14px; color: #a1a1aa">{{p.sub}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{at.review}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Review the Schedule</h2>
+          <p style="margin: 0 0 12px; color: #a1a1aa">This is exactly what will be created: {{plan.count}} Stints to the Chequered Flag. Nothing is saved until you press Create Race.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+            <sc-for list="{{plan.share}}" as="s" hint-placeholder-count="3">
+              <span style="background: #18181b; border: 1.5px solid {{s.colour}}; border-radius: 6px; padding: 6px 10px; font-size: 14px; color: #d4d4d8">{{s.name}} · {{s.stints}} Stints · {{s.laps}} laps</span>
+            </sc-for>
+          </div>
+          <div style="max-height: 420px; overflow: auto; border: 1px solid #26262a; border-radius: 8px">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums">
+              <thead><tr style="text-align: left; color: #a1a1aa; font-size: 13px; background: #18181b"><th style="padding: 8px 12px; font-weight: 500">#</th><th style="padding: 8px; font-weight: 500">Driver</th><th style="padding: 8px; font-weight: 500">Start (UTC)</th><th style="padding: 8px; font-weight: 500">Planned End</th><th style="padding: 8px; font-weight: 500">Laps</th><th style="padding: 8px; font-weight: 500">Lap Time</th></tr></thead>
+              <tbody>
+                <sc-for list="{{plan.rows}}" as="r" hint-placeholder-count="8">
+                  <tr><td style="padding: 6px 12px; border-top: 1px solid #26262a; color: #71717a">{{r.num}}</td><td style="padding: 6px 8px; border-top: 1px solid #26262a; color: #fff"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{r.colour}}; margin-right: 6px"></span>{{r.driver}}</td><td style="padding: 6px 8px; border-top: 1px solid #26262a">{{r.start}}</td><td style="padding: 6px 8px; border-top: 1px solid #26262a; color: #d4d4d8">{{r.end}}</td><td style="padding: 6px 8px; border-top: 1px solid #26262a; color: #d4d4d8">{{r.laps}}</td><td style="padding: 6px 8px; border-top: 1px solid #26262a; color: #a1a1aa">{{r.lap}}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{at.done}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 4px; font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff">Your Race is ready</h2>
+          <p style="margin: 0 0 16px; color: #a1a1aa">Send the Race Link to your team. Anyone with it can open the Race and plan with you. This browser remembers the Race too.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <input readOnly="{{ true }}" value="https://raceplanner.app/races/k3Jx9qP2vT" aria-label="Race Link" style="flex: 1; min-width: 240px; background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px">
+            <button onClick="{{copy}}" style="min-height: 44px; background: #facc15; color: #0b0b0d; border: 0; border-radius: 6px; padding: 8px 18px; font-weight: 600; cursor: pointer">{{copyText}}</button>
+          </div>
+          <p style="margin: 16px 0 0; color: #d4d4d8">The Schedule is already complete: {{plan.count}} Stints with a Driver on each. Drivers can add their Reference Laps and Availability from the link.</p>
+          <a href="Main-TimingBoard.dc.html" style="display: inline-block; margin-top: 12px">Open the Schedule →</a>
+        </sc-if>
+
+        <div style="display: flex; gap: 10px; margin-top: 24px">
+          <sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button onClick="{{back}}" style="min-height: 44px; background: transparent; color: #d4d4d8; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px 18px; cursor: pointer">Back</button></sc-if>
+          <sc-if value="{{canNext}}" hint-placeholder-val="{{ true }}"><button onClick="{{next}}" style="min-height: 44px; background: #facc15; color: #0b0b0d; border: 0; border-radius: 6px; padding: 8px 22px; font-weight: 600; cursor: pointer">{{nextLabel}}</button></sc-if>
+        </div>
+      </main>
+
+      <aside aria-label="Your choices" style="flex: 1 1 260px; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 18px; align-self: flex-start">
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; color: #a1a1aa; margin-bottom: 8px">So far</div>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 14px">
+          <sc-for list="{{summary}}" as="r" hint-placeholder-count="8">
+            <dt style="color: #a1a1aa">{{r.k}}</dt><dd style="margin: 0; color: #fff">{{r.v}}</dd>
+          </sc-for>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { step: 0, ev: 0, slot: 2, car: 0, fig: null, perTurn: 2, copied: false,
+      drivers: [{ name: 'Ted', zone: 'Europe/London', lap: '' }, { name: 'Alex', zone: 'Europe/London', lap: '1:57.9' }, { name: 'Stephen', zone: 'Europe/Berlin', lap: '' }, { name: 'Stewart', zone: 'America/New_York', lap: '2:00.4' }],
+      custom: { session: '2027-02-06T11:00', green: '2027-02-06T12:00', hours: '6', tod: '12:00' } };
+  }
+  renderVals() {
+    const S = this.state;
+    const EV = [
+      { name: 'Daytona 24', track: 'Daytona Road Course', when: 'Jan 2027', hours: 24, badge: 'Coming up next', tods: ['13:40', '14:00', '14:30', '15:00'] },
+      { name: 'Sebring 12', track: 'Sebring International', when: 'Mar 2027', hours: 12, badge: '', tods: ['10:00', '10:00', '10:30', '11:00'] },
+      { name: 'Le Mans 24', track: 'Circuit de la Sarthe', when: 'Jun 2027', hours: 24, badge: '', tods: ['15:00', '15:00', '15:30', '16:00'] },
+      { name: 'Spa 24', track: 'Spa-Francorchamps', when: 'Jul 2027', hours: 24, badge: '', tods: ['16:30', '16:30', '16:30', '16:30'] },
+      { name: 'Custom race', custom: true, badge: '' }
+    ];
+    const SL = [['Fri', 1080], ['Sat', 0], ['Sat', 720], ['Sat', 960]];
+    const CARS = [{ name: 'GTP', tank: '88', fuel: '2.95', pit: '42', lap: '1:58.6' }, { name: 'LMP2', tank: '75', fuel: '2.6', pit: '38', lap: '2:04.1' }, { name: 'GT3', tank: '106', fuel: '3.71', pit: '46', lap: '2:12.3' }];
+    const COL = ['#f472b6', '#38bdf8', '#a3e635', '#c084fc', '#fb923c', '#2dd4bf'];
+    const card = (on, extra) => (extra || '') + 'text-align:left;min-height:44px;border-radius:8px;cursor:pointer;padding:14px;background:' + (on ? '#26262a' : '#18181b') + ';border:1px solid ' + (on ? '#facc15' : '#26262a');
+    const e = EV[S.ev]; const custom = !!e.custom;
+    const fig = S.fig || CARS[S.car];
+    const order = custom ? ['event', 'timing', 'car', 'team', 'turn', 'review', 'done'] : ['event', 'slot', 'car', 'team', 'turn', 'review', 'done'];
+    const key = order[Math.min(S.step, order.length - 1)];
+    const labels = { event: 'Event', slot: 'Time slot', timing: 'Timing', car: 'Car Class', team: 'Drivers', turn: 'Stints per turn', review: 'Review', done: 'Share' };
+    const at = {}; order.forEach((k) => { at[k] = k === key; });
+    const hm = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+    const parseLap = (v) => { const m = /^(\d+):(\d{1,2}(?:\.\d+)?)$/.exec((v || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
+    const lt = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+    const named = S.drivers.map((d, i) => ({ ...d, colour: COL[i % 6] })).filter((d) => d.name.trim());
+    // review: rotate Drivers in listed order, perTurn Stints each, full tanks to the flag
+    const hours = custom ? (Number(S.custom.hours) || 0) : e.hours; const green = custom ? (+S.custom.green.slice(11, 13) * 60 + +S.custom.green.slice(14, 16)) : SL[S.slot][1];
+    const end = green + hours * 60; const lapsPerTank = Math.max(1, Math.floor((Number(fig.tank) || 0) / (Number(fig.fuel) || 1)));
+    const rows = []; const share = {}; let t = green; let k = 0; const rough = parseLap(fig.lap) || 120;
+    while (named.length && t < end && k < 400) {
+      const d = named[Math.floor(k / S.perTurn) % named.length]; const lap = parseLap(d.lap) || rough;
+      let laps = lapsPerTank; let dur = (laps * lap + (Number(fig.pit) || 0)) / 60;
+      if (t + dur >= end) { laps = Math.ceil((end - t) * 60 / lap); dur = laps * lap / 60; }
+      rows.push({ num: k + 1, driver: d.name, colour: d.colour, start: (t >= 1440 ? 'Day 2 ' : '') + hm(t), end: hm(t + dur), laps, lap: lt(lap) });
+      share[d.name] = share[d.name] || { name: d.name, colour: d.colour, stints: 0, laps: 0 }; share[d.name].stints++; share[d.name].laps += laps;
+      t += dur; k++;
+    }
+    const setFig = (f) => (ev) => this.setState({ fig: { ...fig, [f]: ev.target.value } });
+    const setCustom = (f) => (ev) => this.setState({ custom: { ...S.custom, [f]: ev.target.value } });
+    const setDriver = (i, f) => (ev) => { const d = S.drivers.slice(); d[i] = { ...d[i], [f]: ev.target.value }; this.setState({ drivers: d }); };
+    const canGo = (i) => i <= S.step || (order[i] !== 'done' && (i <= order.indexOf('team') || named.length > 0));
+    return {
+      at, fig: { ...fig, onTank: setFig('tank'), onFuel: setFig('fuel'), onPit: setFig('pit'), onLap: setFig('lap') },
+      steps: order.map((k2, i) => ({ n: i + 1, label: labels[k2], cur: i === S.step ? 'step' : undefined, off: key === 'done' || !canGo(i), go: () => this.setState({ step: i }), style: 'min-height:36px;border-radius:18px;padding:4px 12px;cursor:pointer;border:1px solid ' + (i === S.step ? '#facc15' : '#3f3f46') + ';background:' + (i < S.step ? '#26262a' : 'transparent') + ';color:' + (i === S.step ? '#facc15' : i < S.step ? '#e4e4e7' : '#a1a1aa') })),
+      events: EV.map((x, i) => ({ name: x.name, badge: x.badge, on: S.ev === i, sub: x.custom ? 'Any league race or private event: fill in the timing yourself' : x.hours + 'h · ' + x.track + ' · ' + x.when, go: () => this.setState({ ev: i, step: 1 }), style: card(S.ev === i) })),
+      slots: SL.map((s, i) => ({ utc: s[0] + ' ' + hm(s[1]), local: s[0] + ' ' + hm(s[1] + 60), session: hm(s[1] - 60), tod: e.tods ? e.tods[i] : '', on: S.slot === i, go: () => this.setState({ slot: i }), style: card(S.slot === i, 'display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;') })),
+      custom: { ...S.custom, onSession: setCustom('session'), onGreen: setCustom('green'), onHours: setCustom('hours'), onTod: setCustom('tod') },
+      cars: CARS.map((x, i) => ({ name: x.name, on: S.car === i, sub: x.tank + ' L tank · ' + x.fuel + ' L/lap · ' + x.lap, go: () => this.setState({ car: i, fig: null }), style: card(S.car === i) })),
+      drivers: S.drivers.map((d, i) => ({ n: i + 1, name: d.name, zone: d.zone, lap: d.lap, ph: fig.lap, colour: COL[i % 6], onName: setDriver(i, 'name'), onZone: setDriver(i, 'zone'), onLap: setDriver(i, 'lap'), remove: () => this.setState({ drivers: S.drivers.filter((_, j) => j !== i) }) })),
+      addDriver: () => this.setState({ drivers: S.drivers.concat([{ name: '', zone: 'Europe/London', lap: '' }]) }),
+      perTurn: [1, 2, 3].map((n) => ({ n, on: S.perTurn === n, sub: n === 1 ? 'Short turns, more changes' : n === 2 ? 'The usual choice' : 'Long turns, fewer changes', go: () => this.setState({ perTurn: n }), style: card(S.perTurn === n, 'min-width:160px;') })),
+      plan: { rows, count: rows.length, share: Object.values(share) },
+      copyText: S.copied ? 'Copied' : 'Copy link',
+      copy: () => { try { navigator.clipboard.writeText('https://raceplanner.app/races/k3Jx9qP2vT'); } catch (err) {} this.setState({ copied: true }); },
+      canBack: S.step > 0 && key !== 'done', canNext: key !== 'done' && !(key === 'team' && !named.length),
+      nextLabel: key === 'review' ? 'Create Race' : 'Next',
+      back: () => this.setState({ step: S.step - 1 }), next: () => this.setState({ step: S.step + 1 }),
+      summary: [
+        { k: 'Event', v: e.name }, { k: 'Length', v: hours ? hours + 'h' : '–' },
+        { k: 'Green Flag', v: custom ? S.custom.green.replace('T', ' ') + ' UTC' : SL[S.slot][0] + ' ' + hm(SL[S.slot][1]) + ' UTC' },
+        { k: 'Time of Day', v: custom ? S.custom.tod : e.tods[S.slot] },
+        { k: 'Car Class', v: (S.fig ? CARS[S.car].name + ' (edited)' : fig.name) + ' · ' + fig.tank + ' L · ' + fig.lap },
+        { k: 'Drivers', v: named.map((d) => d.name).join(', ') || '–' },
+        { k: 'Per turn', v: S.perTurn + ' Stint' + (S.perTurn > 1 ? 's' : '') },
+        { k: 'Schedule', v: rows.length ? rows.length + ' Stints' : '–' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

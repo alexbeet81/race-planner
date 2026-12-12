@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Availability · Timing board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+.tyre-cb:focus-visible + svg{outline:2px solid #38bdf8;outline-offset:4px;border-radius:50%}
+body{margin:0;background:#0b0b0d}
+a{color:#38bdf8}a:hover{color:#7dd3fc}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offset:1px}
+</style>
+</helmet>
+<div onPointerUp="{{stopPaint}}" onPointerLeave="{{stopPaint}}" onPointerMove="{{dragMove}}" style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 15px">
+  <header style="background: #18181b; border-bottom: 1px solid #26262a; padding: 6px max(3vw,16px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 52px">
+    <a href="#" style="font-size: 14px; color: #a1a1aa; text-decoration: none">← Races</a>
+    <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff">Le Mans 24 · Team Beet</span>
+    <nav aria-label="Race" style="display: flex; flex-wrap: wrap; gap: 2px; font-family: Inter, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 15px">
+      <a href="Main-TimingBoard.dc.html" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Schedule</a>
+      <a href="Timeline-TimingBoard.dc.html" aria-current="page" style="padding: 8px 10px; color: #38bdf8; border-bottom: 2px solid #38bdf8; text-decoration: none">Availability</a>
+      <a href="#" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Drivers</a>
+      <a href="#" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Settings</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <span style="font-size: 14px; color: #d4d4d8">Green Flag in 1d 18:42</span>
+    <span role="status" style="font-size: 13px; color: #86efac">{{saveText}}</span>
+  </header>
+
+  <section style="padding: 14px max(3vw,16px) 0; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center">
+    <div role="group" aria-label="Tool" style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="5">
+        <button onClick="{{t.go}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.swatch}}"></span>{{t.label}}</button>
+      </sc-for>
+    </div>
+    <span style="font-size: 13px; color: #a1a1aa">{{hint}}</span>
+    <button onClick="{{askReset}}" disabled="{{noneAssigned}}" style="{{resetStyle}}">Unassign all Stints</button>
+    <div style="flex: 1"></div>
+    <div role="group" aria-label="Clock" style="display: flex; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 2px; font-size: 14px">
+      <button onClick="{{realTime}}" aria-pressed="{{isReal}}" style="{{realStyle}}">Real Time (UTC)</button>
+      <button onClick="{{localTime}}" aria-pressed="{{isLocal}}" style="{{localStyle}}">My Local Time</button>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 16px max(3vw,16px) 32px">
+    <div style="flex: 999 1 720px; min-width: 0; overflow-x: auto">
+      <div style="min-width: 900px">
+        <div style="display: flex; height: 32px; background: #18181b; border-radius: 6px 6px 0 0; border-bottom: 1px solid #3f3f46">
+          <div style="width: 130px; flex: none; box-sizing: border-box; padding: 7px 0 0 8px; font-size: 14px; font-weight: 600; color: #fff">{{clockLabel}}</div>
+          <div style="position: relative; flex: 1">
+            <sc-for list="{{ticks}}" as="k" hint-placeholder-count="12">
+              <span style="{{k.style}}">{{k.label}}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; height: 32px">
+          <div title="Time of Day at the track, in the game" style="width: 130px; flex: none; box-sizing: border-box; padding: 9px 0 0 8px; font-size: 12px; color: #a5b4fc">In-game time</div>
+          <div style="position: relative; flex: 1">
+            <sc-for list="{{todTicks}}" as="k" hint-placeholder-count="12">
+              <span style="{{k.style}}">{{k.label}}</span>
+            </sc-for>
+          </div>
+        </div>
+        <sc-for list="{{lanes}}" as="l" hint-placeholder-count="5">
+          <div style="display: flex; height: 64px; border-top: 1px solid #26262a">
+            <div style="{{l.labelStyle}}">
+              <span><span style="{{l.tag}}">{{l.name}}</span></span>
+              <span style="font-size: 13px; color: {{l.subColour}}; font-weight: {{l.subWeight}}">{{l.sub}}</span>
+            </div>
+            <div style="{{l.trackStyle}}">
+              <sc-for list="{{l.slots}}" as="a">
+                <button tabIndex="{{a.tab}}" aria-label="{{a.label}}" onPointerDown="{{a.down}}" onPointerEnter="{{a.enter}}" onClick="{{a.click}}" style="{{a.style}}"></button>
+              </sc-for>
+              <sc-for list="{{l.blocks}}" as="b">
+                <button onClick="{{b.pick}}" onPointerDown="{{b.down}}" tabIndex="{{b.tab}}" aria-label="Stint {{b.num}}, {{b.time}}" style="{{b.style}}">{{b.num}}<span aria-hidden="true" style="{{b.chipStyle}}">{{b.chip}}</span></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <aside aria-label="Stint {{sel.num}}" style="flex: 1 1 300px; max-width: 380px; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start">
+      <div>
+        <div style="font-size: 13px; color: #a1a1aa">Stint {{sel.num}} · {{sel.laps}} laps of {{sel.lap}}</div>
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff; line-height: 1.1">{{sel.time}}</div>
+        <div style="font-size: 14px; color: #a1a1aa">Time of Day {{sel.tod}}</div>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px">Driver · Availability for this Stint</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{pickers}}" as="p" hint-placeholder-count="5">
+            <button onClick="{{p.go}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.name}}<span style="display: block; font-size: 12px; color: {{p.availColour}}">{{p.avail}}</span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div role="group" aria-label="Fuel Mode" style="display: flex; gap: 6px">
+        <button onClick="{{setStd}}" aria-pressed="{{isStd}}" style="{{stdStyle}}">Standard</button>
+        <button onClick="{{setSave}}" aria-pressed="{{isSave}}" style="{{saveStyle}}">Fuel-save</button>
+      </div>
+      <label style="{{tyreBox}}"><input class="tyre-cb" type="checkbox" checked="{{sel.tyres}}" onChange="{{toggleTyres}}" aria-label="New tyres at the start of this Stint" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" style="{{tyreIcon}}"><circle cx="12" cy="12" r="9" fill="none" stroke="#2a2a2f" stroke-width="5"></circle><circle cx="12" cy="12" r="11.4" fill="none" stroke="currentColor" stroke-width="1"></circle><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="9 2.9"></circle><circle cx="12" cy="12" r="5.6" fill="#0b0b0d" stroke="#a1a1aa" stroke-width=".9"></circle><path d="M12 9.6V6.6M14.3 11.3l2.8-.9M13.4 14l1.8 2.4M10.6 14l-1.8 2.4M9.7 11.3l-2.8-.9" stroke="#a1a1aa" stroke-width="1" stroke-linecap="round" fill="none"></path><circle cx="12" cy="12" r="1.9" fill="currentColor"></circle></svg><span>{{tyreText}}</span></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Pace Adjustment (s/lap, from this Stint on)
+        <input inputMode="decimal" placeholder="0" value="{{paceValue}}" onChange="{{paceType}}" onBlur="{{paceSave}}" onKeyDown="{{paceKey}}" aria-invalid="{{paceBad}}" style="{{paceStyle}}">
+        <span style="color: #f87171">{{paceError}}</span>
+      </label>
+      <p style="margin: 0; font-size: 14px; color: #facc15">{{sel.warn}}</p>
+      <p role="status" style="margin: 0; font-size: 13px; color: #86efac">{{savedText}}</p>
+    </aside>
+  </div>
+  <p style="margin: 0; padding: 0 max(3vw,16px) 32px; font-size: 13px; color: #a1a1aa">Your lane (Ted) comes first. Pick Open, Tentative, Blocked or Clear, then click or drag along a lane, 30 minutes at a time. Pick "Stints" to drag a Stint onto another Driver's lane, or click it to edit it in the panel (the panel's Driver buttons do the same without a mouse). Prototype only: sample data.</p>
+
+  <sc-if value="{{confirmReset}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px; z-index: 20">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-body" onKeyDown="{{resetKey}}" style="width: 100%; max-width: 440px; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div id="reset-title" style="font-family: Inter, sans-serif; font-weight: 600; font-size: 20px; color: #fff">Unassign all {{assignedCount}} Stints?</div>
+        <p id="reset-body" style="margin: 0; color: #d4d4d8; line-height: 1.4">Every Stint moves to Unassigned, for everyone with the Race Link. Availability, Fuel Mode, tyres and Pace Adjustments stay as they are. You can undo this straight afterwards.</p>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button onClick="{{cancelReset}}" autoFocus="{{ true }}" style="flex: 1; min-height: 48px; border-radius: 8px; background: transparent; color: #e4e4e7; border: 1px solid #52525b; cursor: pointer">Cancel</button>
+          <button onClick="{{doReset}}" style="flex: 1; min-height: 48px; border-radius: 8px; background: #dc2626; color: #fff; border: 0; font-weight: 600; cursor: pointer">Unassign all</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fafafa; color: #0b0b0d; border-radius: 8px; padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; box-shadow: 0 8px 24px #0008; z-index: 20">
+      <span>{{toast}}</span>
+      <button onClick="{{undoReset}}" style="min-height: 40px; background: transparent; border: 0; color: #b45309; font-weight: 600; cursor: pointer; padding: 0 10px">Undo</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const map = { A: 'Alex', T: 'Ted', S: 'Stephen', W: 'Stewart' };
+    const AV = { Alex: [[720, 2160, 'o']], Ted: [[720, 1080, 'o'], [1080, 1200, 'b'], [1200, 1500, 'o'], [1500, 1800, 't'], [1800, 2160, 'o']], Stephen: [[720, 1320, 'o'], [1320, 1680, 't'], [1680, 2160, 'o']], Stewart: [[720, 1500, 'o'], [1500, 1800, 'b'], [1800, 2140, 'o']] };
+    const avail = {};
+    Object.keys(AV).forEach((n) => { avail[n] = Array.from({ length: 48 }, (_, k) => { const m = 720 + k * 30; const r = AV[n].find(([a, b]) => m >= a && m < b); return r ? r[2] : ''; }); });
+    this.state = { stints: 'AATTSSWWAATTSSWWAATTSSWWAA_TSS'.split('').map((k) => ({ d: map[k] || '', fuel: 'std', tyres: false, pace: '' })), sel: 6, saved: '', tool: 'sel', avail, painting: false, local: false, draft: undefined, err: '', drag: null, confirmReset: false, undo: null, toast: '' };
+  }
+  flash(msg) { this.setState({ saved: msg }); clearTimeout(this.tm); this.tm = setTimeout(() => this.setState({ saved: '' }), 2000); }
+  change(patch) { const stints = this.state.stints.slice(); const i = this.state.sel; stints[i] = { ...stints[i], ...patch }; this.setState({ stints }); this.flash('Saved · everyone sees it'); }
+  paint(n, k) { const v = this.state.tool === 'c' ? '' : this.state.tool; if (this.state.avail[n][k] === v) return; const lane = this.state.avail[n].slice(); lane[k] = v; this.setState({ avail: { ...this.state.avail, [n]: lane } }); this.flash('Availability saved'); }
+  endDrag() {
+    const g = this.state.drag; if (!g) return;
+    this.setState({ drag: null });
+    if (!g.moved) return;
+    this.justDragged = true; setTimeout(() => { this.justDragged = false; }, 0);
+    if (g.over === g.from) return;
+    const stints = this.state.stints.slice(); stints[g.i] = { ...stints[g.i], d: g.over };
+    this.setState({ stints, sel: g.i, draft: undefined, err: '' }); this.flash('Stint ' + (g.i + 1) + ' moved to ' + (g.over || 'Unassigned') + ' · saved');
+  }
+  renderVals() {
+    const S = this.state;
+    const DR = { Alex: '#38bdf8', Ted: '#f472b6', Stephen: '#a3e635', Stewart: '#c084fc' };
+    const AVC = { o: 'background:#14532d', t: 'background:#713f12', b: 'background:repeating-linear-gradient(45deg,#7f1d1d 0 5px,#26262a 5px 10px)', '': 'background:transparent' };
+    const NAME = { o: 'open', t: 'tentative', b: 'blocked', '': 'no Availability' };
+    const pct = (m) => (m - 720) / 1440 * 100;
+    const shift = S.local ? 60 : 0;
+    const hm = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+    const lt = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+    const statusAt = (n, a, b) => { if (!S.avail[n]) return ''; const ks = []; for (let k = 0; k < 48; k++) { const m = 720 + k * 30; if (m < b && m + 30 > a) ks.push(S.avail[n][k]); } return ks.includes('b') ? 'b' : ks.includes('t') ? 't' : ks.includes('') ? '' : 'o'; };
+    const plan = []; let t = 720; let pace = 0;
+    S.stints.forEach((s, i) => {
+      if (t >= 2160) return;
+      if (s.pace !== '') pace = Number(s.pace) || 0;
+      const tod = (t + 180) % 1440; const night = tod >= 1290 || tod < 360; const save = s.fuel === 'save';
+      const lap = ((night ? 244.0 : 238.4) + pace) * (save ? 1.006 : 1); let laps = save ? 14 : 13; let dur = (laps * lap + 68 + (s.tyres ? 25 : 0)) / 60;
+      if (t + dur >= 2160) { laps = Math.ceil((2160 - t) * 60 / lap); dur = 2160 - t; }
+      const k = s.d ? statusAt(s.d, t, t + dur) : 'o';
+      const warn = !s.d ? 'No Driver yet' : k === 'o' ? '' : s.d + (k === 'b' ? ' is blocked' : k === 't' ? ' is tentative' : ' has no Availability') + ' for part of this Stint';
+      plan.push({ i, s, a: t, b: t + dur, laps, lap, tod, warn }); t += dur;
+    });
+    const selP = plan.find((p) => p.i === S.sel) || plan[0];
+    const painting = S.tool !== 'sel';
+    const LN = ['Ted', 'Alex', 'Stephen', 'Stewart', ''];
+    const target = (n) => S.drag && S.drag.moved && S.drag.over === n;
+    const dp = S.drag && S.drag.moved ? plan.find((p) => p.i === S.drag.i) : null;
+    const VERD = { o: ['#86efac', 'Open'], t: ['#facc15', 'Tentative for part of this Stint'], b: ['#f87171', 'Blocked for part of this Stint'], '': ['#facc15', 'No Availability filled in'] };
+    const verdict = !dp ? null : S.drag.over ? VERD[statusAt(S.drag.over, dp.a, dp.b)] : ['#f87171', 'No Driver: this Stint will need one'];
+    const vc = verdict ? verdict[0] : '#facc15';
+    const lanes = LN.map((n) => ({
+      name: n ? n + (n === 'Ted' ? ' (you)' : '') : 'Unassigned', sub: target(n) ? (verdict[0] === '#86efac' ? 'Open: drop here' : verdict[1]) : n ? plan.filter((p) => p.s.d === n).length + ' Stints' : plan.filter((p) => !p.s.d).length + ' need a Driver',
+      dot: 'width:10px;height:10px;border-radius:50%;background:' + (DR[n] || '#52525b'),
+      tag: 'display:inline-flex;align-items:center;height:26px;padding:0 8px;box-sizing:border-box;border-radius:6px;border:2px solid ' + (DR[n] || '#52525b') + ';background:#0b0b0d;color:#fff;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap',
+      labelStyle: 'width:130px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;padding-left:8px;border-radius:6px 0 0 6px' + (target(n) ? ';background:' + vc + '26;box-shadow:inset 4px 0 ' + vc : ''),
+      subColour: target(n) ? vc : '#a1a1aa', subWeight: target(n) ? 600 : 400,
+      trackStyle: 'position:relative;flex:1;background:' + (target(n) ? vc + '1f' : '#111113') + ';touch-action:none' + (target(n) ? ';box-shadow:inset 0 0 0 3px ' + vc : ''),
+      slots: n ? S.avail[n].map((v, k) => ({
+        tab: painting ? 0 : -1, label: n + ' ' + hm(720 + k * 30 + shift) + '–' + hm(750 + k * 30 + shift) + ', ' + NAME[v],
+        down: (e) => { if (!painting) return; e.preventDefault(); this.setState({ painting: true }); this.paint(n, k); },
+        enter: () => { if (painting && S.painting) this.paint(n, k); },
+        click: () => { if (painting) this.paint(n, k); },
+        style: 'position:absolute;top:0;bottom:0;border:0;padding:0;border-right:1px solid #0b0b0d55;opacity:.6;left:' + (k * 100 / 48) + '%;width:' + (100 / 48) + '%;' + AVC[v] + ';cursor:' + (painting ? 'crosshair' : 'default') + ';pointer-events:' + (painting ? 'auto' : 'none')
+      })) : [],
+      blocks: plan.filter((p) => p.s.d === n).map((p) => ({
+        num: p.i + 1, time: hm(p.a + shift) + '–' + hm(p.b + shift), tab: painting ? -1 : 0,
+        pick: () => { if (!this.justDragged) this.setState({ sel: p.i, draft: undefined, err: '' }); },
+        down: (e) => { if (painting || e.button !== 0) return; const scale = (e.currentTarget.parentElement.getBoundingClientRect().height / 64) || 1; this.setState({ drag: { i: p.i, from: n, over: n, y0: e.clientY, scale, dy: 0, moved: false } }); },
+        style: 'position:absolute;top:12px;bottom:12px;left:' + pct(p.a) + '%;width:calc(' + (pct(p.b) - pct(p.a)) + '% - 2px);border-radius:6px;touch-action:none;cursor:' + (S.drag && S.drag.moved ? 'grabbing' : 'grab') + ';' + (S.drag && S.drag.moved && S.drag.i === p.i ? 'transform:translateY(' + S.drag.dy + 'px);z-index:5;opacity:.85;box-shadow:0 6px 16px #000a;' : '') + 'font-size:12px;font-weight:600;padding:0;color:#0b0b0d;border:0;background:' + (DR[n] || '#a1a1aa') + (p.s.fuel === 'save' ? ';background-image:repeating-linear-gradient(90deg,transparent 0 6px,#0003 6px 8px)' : '') + (p.i === S.sel ? ';outline:3px solid #facc15;outline-offset:2px;z-index:2' : '') + (p.warn && n ? ';box-shadow:inset 0 -4px #dc2626' : '') + ';pointer-events:' + (painting || (S.drag && S.drag.moved) ? 'none' : 'auto') + (painting ? ';opacity:.45' : '') + (dp && dp.i === p.i ? ';outline:3px solid ' + vc + ';outline-offset:2px;box-shadow:0 6px 16px #000a' : ''),
+        chip: dp && dp.i === p.i ? (S.drag.over ? S.drag.over + ': ' + (verdict[0] === '#86efac' ? 'open' : verdict[1].toLowerCase()) : 'Unassigned: no Driver') : '',
+        chipStyle: dp && dp.i === p.i ? 'position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;padding:4px 8px;border-radius:6px;font-size:13px;font-weight:600;color:#0b0b0d;background:' + vc : 'display:none'
+      }))
+    }));
+    const ticks = []; const todTicks = [];
+    for (let m = 720; m < 2160; m += 120) {
+      const pos = 'position:absolute;left:' + pct(m) + '%' + (m > 720 ? ';transform:translateX(-50%)' : '');
+      // Real Time is the clock people plan by, so it is bright and bold; in-game time is smaller and tinted
+      ticks.push({ label: hm(m + shift), style: pos + ';top:7px;font-size:14px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums' });
+      todTicks.push({ label: hm(m + 180), style: pos + ';top:9px;font-size:12px;color:#a5b4fc;font-variant-numeric:tabular-nums' });
+    }
+    const sp = selP.s; const btn = (on) => 'min-height:44px;border-radius:6px;cursor:pointer;padding:6px 10px;flex:1;' + (on ? 'background:#facc15;color:#0b0b0d;border:1px solid #facc15' : 'background:transparent;color:#d4d4d8;border:1px solid #3f3f46');
+    const seg = (on) => 'min-height:36px;padding:6px 12px;border:0;border-radius:6px;cursor:pointer;' + (on ? 'background:#facc15;color:#0b0b0d;font-weight:600' : 'background:transparent;color:#a1a1aa');
+    const TOOLS = [['sel', 'Stints', 'background:#a1a1aa'], ['o', 'Open', AVC.o], ['t', 'Tentative', AVC.t], ['b', 'Blocked', AVC.b], ['c', 'Clear', 'background:#111113;border:1px solid #52525b']];
+    const savePace = () => { if (S.draft === undefined) return; const v = S.draft.trim(); const num = Number(v); if (v !== '' && (isNaN(num) || Math.abs(num) > 5)) { this.setState({ err: 'Use a number from −5 to 5' }); return; } this.setState({ draft: undefined, err: '' }); if (v !== sp.pace) this.change({ pace: v }); };
+    return {
+      lanes, ticks, todTicks,
+      tools: TOOLS.map(([k, label, sw]) => ({ label, on: S.tool === k, go: () => this.setState({ tool: k }), swatch: 'display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px;' + sw, style: 'min-height:40px;padding:6px 12px;border-radius:6px;cursor:pointer;color:#e4e4e7;background:' + (S.tool === k ? '#26262a' : 'transparent') + ';border:1px solid ' + (S.tool === k ? '#facc15' : '#3f3f46') })),
+      assignedCount: S.stints.filter((s) => s.d).length, noneAssigned: !S.stints.some((s) => s.d), confirmReset: S.confirmReset, toast: S.toast,
+      resetStyle: 'min-height:40px;padding:6px 12px;border-radius:6px;background:transparent;color:' + (S.stints.some((s) => s.d) ? '#fca5a5;cursor:pointer' : '#52525b;cursor:not-allowed') + ';border:1px solid #7f1d1d',
+      askReset: () => this.setState({ confirmReset: true }),
+      cancelReset: () => this.setState({ confirmReset: false }),
+      resetKey: (e) => { if (e.key === 'Escape') this.setState({ confirmReset: false }); },
+      doReset: () => { const n = S.stints.filter((s) => s.d).length; this.setState({ undo: S.stints, stints: S.stints.map((s) => ({ ...s, d: '' })), confirmReset: false, toast: n + ' Stints moved to Unassigned' }); this.flash('Saved · everyone sees it'); clearTimeout(this.ut); this.ut = setTimeout(() => this.setState({ toast: '', undo: null }), 10000); },
+      undoReset: () => { if (!S.undo) return; clearTimeout(this.ut); this.setState({ stints: S.undo, undo: null, toast: '' }); this.flash('Undone · Drivers put back'); },
+      hint: painting ? 'Click or drag along a lane to paint' : 'Drag a Stint to another lane, or click it to edit it',
+      stopPaint: () => { if (S.painting) this.setState({ painting: false }); this.endDrag(); },
+      dragMove: (e) => {
+        const g = S.drag; if (!g) return; const dy = (e.clientY - g.y0) / g.scale; if (!g.moved && Math.abs(dy) < 5) return;
+        // lanes are 64px tall plus a 1px border, so the drop lane follows from how far the pointer has moved
+        const k = Math.max(0, Math.min(LN.length - 1, LN.indexOf(g.from) + Math.round(dy / 65)));
+        this.setState({ drag: { ...g, dy, moved: true, over: LN[k] } });
+      },
+      isReal: !S.local, isLocal: S.local, realStyle: seg(!S.local), localStyle: seg(S.local),
+      realTime: () => this.setState({ local: false }), localTime: () => this.setState({ local: true }),
+      clockLabel: S.local ? 'Your time (London)' : 'Real Time (UTC)',
+      saveText: S.saved ? 'Saved' : 'All changes saved',
+      sel: { num: selP.i + 1, laps: selP.laps, lap: lt(selP.lap), time: hm(selP.a + shift) + ' → ' + hm(selP.b + shift) + (S.local ? ' London' : ' UTC'), tod: hm(selP.tod), tyres: sp.tyres, warn: selP.warn },
+      pickers: ['Ted', 'Alex', 'Stephen', 'Stewart', ''].map((n) => {
+        const k = n ? statusAt(n, selP.a, selP.b) : 'o';
+        return { name: n || 'Unassigned', on: sp.d === n, go: () => this.change({ d: n }), avail: n ? { o: 'Open', t: 'Tentative', b: 'Blocked', '': 'Not filled in' }[k] : ' ', availColour: k === 'o' ? '#86efac' : k === 't' ? '#facc15' : k === 'b' ? '#f87171' : '#a1a1aa', style: 'min-height:52px;text-align:left;border-radius:6px;cursor:pointer;padding:6px 10px;color:#fff;background:' + (sp.d === n ? '#26262a' : 'transparent') + ';border:1px solid ' + (sp.d === n ? '#facc15' : '#3f3f46') };
+      }),
+      isStd: sp.fuel === 'std', isSave: sp.fuel === 'save', stdStyle: btn(sp.fuel === 'std'), saveStyle: btn(sp.fuel === 'save'),
+      setStd: () => this.change({ fuel: 'std' }), setSave: () => this.change({ fuel: 'save' }), toggleTyres: (e) => this.change({ tyres: e.target.checked }),
+      tyreIcon: 'display:block;flex:none;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),color .2s;color:' + (sp.tyres ? '#facc15' : '#71717a') + ';transform:rotate(' + (sp.tyres ? 216 : 0) + 'deg) scale(' + (sp.tyres ? 1.08 : 1) + ')', tyreText: sp.tyres ? 'New tyres at this stop' : 'Keep the same tyres',
+      tyreBox: 'position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 8px;border-radius:8px;cursor:pointer;color:#d4d4d8;transition:background .2s,box-shadow .2s;' + (sp.tyres ? 'background:#facc1526;box-shadow:inset 0 0 0 1px #facc1566;color:#fff' : 'background:transparent;box-shadow:inset 0 0 0 1px #3f3f46'),
+      paceValue: S.draft !== undefined ? S.draft : sp.pace, paceError: S.err, paceBad: !!S.err,
+      paceStyle: 'background:#0b0b0d;color:#fff;border:1px solid ' + (S.err ? '#f87171' : '#3f3f46') + ';border-radius:6px;padding:8px;font-size:16px;min-height:44px',
+      paceType: (e) => this.setState({ draft: e.target.value }), paceSave: savePace,
+      paceKey: (e) => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') this.setState({ draft: undefined, err: '' }); },
+      savedText: S.saved
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -4,16 +4,7 @@ class DriverAvailabilitiesController < ApplicationController
   before_action :set_race
 
   def index
-    @drivers = @race.drivers.order(:name).partition { it == you }.flatten # your lane first
-    @slot_map = DriverAvailability.by_slot(@race.driver_availabilities)
-    @slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
-    @assigned_stints = @race.stints.assigned.count
-    @schedule = Schedule.for(@race)
-    @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
-    @status = params[:status].presence_in(DriverAvailability::SLOT_STATUSES) || "open" # the phone's status to set
-    @tool = params[:tool].presence_in(DriverAvailability::LANE_TOOLS) || "stints" # the desktop's tool
-    @lock_holder = EditLock.fresh.find_by(race: @race)&.holder # the lanes dim unless it's this tab
-    @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
+    @lanes = AvailabilityLanes.new(@race, you:, params:)
   end
 
   # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.

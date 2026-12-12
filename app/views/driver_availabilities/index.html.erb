@@ -5,7 +5,7 @@
 
   <div class="px-6 py-8">
 
-    <% if @drivers.empty? %>
+    <% if @lanes.drivers.empty? %>
       <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">
         <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No drivers yet</p>
         <p class="font-body text-sm text-zinc-600">Add Drivers first, then mark when each can drive.</p>
@@ -14,11 +14,12 @@
       </div>
     <% else %>
 
-      <%= render "driver_availabilities/phone", race: @race, drivers: @drivers, editing: @editing, status: @status, lock_holder: @lock_holder,
-            slots: @slots, slot_map: @slot_map, schedule: @schedule %>
+      <%= render "driver_availabilities/phone", race: @race, drivers: @lanes.drivers, editing: @lanes.editing, status: @lanes.status,
+            lock_holder: @lanes.lock_holder, slots: @lanes.slots, slot_map: @lanes.slot_map, schedule: @lanes.schedule %>
 
-      <%= render "driver_availabilities/lanes", race: @race, drivers: @drivers, tool: @tool, clock: @clock, lock_holder: @lock_holder, assigned_stints: @assigned_stints,
-            slots: @slots, slot_map: @slot_map, schedule: @schedule %>
+      <%= render "driver_availabilities/lanes", race: @race, drivers: @lanes.drivers, tool: @lanes.tool, clock: @lanes.clock,
+            lock_holder: @lanes.lock_holder, assigned_stints: @lanes.assigned_stints, slots: @lanes.slots, slot_map: @lanes.slot_map,
+            schedule: @lanes.schedule %>
 
     <% end %>
   </div>

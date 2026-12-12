@@ -8,6 +8,7 @@ module FuelMode
     enum :fuel_mode, MODES.index_by(&:itself), validate: true
   end
 
-  # "standard" / "fuel-save", as the glossary writes them. Keys written out so i18n-tasks sees them.
-  def self.label(mode) = mode.to_s == "fuel_save" ? I18n.t("fuel_modes.fuel_save") : I18n.t("fuel_modes.standard")
+  # i18n-tasks-use t("fuel_modes.standard")
+  # i18n-tasks-use t("fuel_modes.fuel_save")
+  def self.label(mode) = I18n.t("fuel_modes.#{mode}")
 end

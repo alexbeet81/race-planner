@@ -1,5 +1,5 @@
 <% content_for :title, t(".title", name: @race.display_name) %>
-<% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.id ] } %>
+<% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.token ] } %>
 
 <div class="w-full bg-page min-h-screen text-sm text-zinc-200">
   <%= render "races/header", race: @race, active_tab: "schedule", schedule: @schedule %>

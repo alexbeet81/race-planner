@@ -57,7 +57,7 @@
   <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
   <div id="presence" class="max-sm:order-3 flex items-center max-sm:-space-x-1.5 sm:gap-1" aria-label="<%= t(".who_is_viewing") %>" data-controller="presence"
        data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= page_name %>"
-       data-presence-driver-value="<%= chosen_driver(race)&.id %>"
+       data-presence-driver-value="<%= chosen_driver(race)&.token %>"
        data-action="turbo:before-morph-element->presence#keep"></div>
 
   <div class="sm:hidden order-4 basis-full"></div>
@@ -87,9 +87,9 @@
     <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-line max-sm:px-3 max-sm:py-2">
       <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
       <%= form_with url: race_chosen_driver_path(race), method: :patch, class: "flex items-center gap-1.5" do |f| %>
-        <%= f.label :driver_id, t(".who_are_you"), class: "text-xs text-zinc-400" %>
-        <%= f.select :driver_id, race.drivers.sort_by(&:name).map { [ it.name, it.id ] },
-              { include_blank: t(".just_looking"), selected: chosen_driver(race)&.id }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
+        <%= f.label :driver, t(".who_are_you"), class: "text-xs text-zinc-400" %>
+        <%= f.select :driver, race.drivers.sort_by(&:name).map { [ it.name, it.token ] },
+              { include_blank: t(".just_looking"), selected: chosen_driver(race)&.token }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
         <%= f.submit t(".set"), class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
       <% end %>
       <details id="share_link_panel" class="relative">

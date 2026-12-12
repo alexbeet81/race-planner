@@ -40,8 +40,8 @@
             data: autosave_data do |f| %>
         <span role="cell" class="relative flex items-stretch h-8">
           <%= driver_chip(planned, "min-w-8 px-1 rounded-l-md text-[15px]", unassigned: "bg-zinc-700 text-white") %>
-          <%= f.label :driver_id, t(".driver_for", number: n), class: sr %>
-          <%= f.select :driver_id, drivers, { include_blank: t("shared.unassigned") },
+          <%= f.label :driver, t(".driver_for", number: n), class: sr %>
+          <%= f.select :driver, drivers, { include_blank: t("shared.unassigned"), selected: f.object.driver&.token },
                 class: "min-w-0 flex-1 appearance-none h-8 bg-page text-white border-2 border-l-0 rounded-r-md pl-2.5 pr-8 text-[15px] font-semibold uppercase tracking-[.06em] cursor-pointer",
                 style: "border-color: #{driver_colour(driver)}" %>
           <svg aria-hidden="true" viewBox="0 0 12 12" class="absolute right-3 top-1/2 -mt-1.5 size-3 pointer-events-none text-zinc-400">

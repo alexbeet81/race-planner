@@ -13,7 +13,7 @@ class DriverAvailabilitiesController < ApplicationController
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::SLOT_STATUSES)
     return head :conflict if EditLock.held_by_other?(@race, presence_id)
 
-    driver = @race.drivers.find(params[:driver_id])
+    driver = @race.drivers.find_by!(token: params[:driver].to_s)
     from, to = [ params[:from].presence || params[:to], params[:to] ].map { Time.zone.parse(it) }.minmax
     slots = DriverAvailability.slots(from, to + DriverAvailability::SLOT)
     status = DriverAvailability.statuses[params[:status]] # nil for "clear"

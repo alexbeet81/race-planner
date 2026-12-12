@@ -24,7 +24,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
   test "Team Availability shows every Driver's lane with their Stints, and whose Availability to edit" do
     pick_you "Alex"
 
-    assert_no_selector "#slot_#{@alex.id}_#{Time.utc(2026, 9, 19, 8).to_i}" # desktop grid hidden
+    assert_no_selector "#slot_#{@alex.token}_#{Time.utc(2026, 9, 19, 8).to_i}" # desktop grid hidden
     within "#team_availability" do
       assert_text "Team Availability"
       assert_text "Times in London (UTC+1) · tap a Driver to edit"

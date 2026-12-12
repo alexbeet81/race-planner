@@ -158,7 +158,7 @@ export default class extends EditLockController {
   // The lane lights up in the verdict's colour and says it; a chip above the block names the lane and verdict.
   label(lane) {
     const { block } = this.drag
-    const status = lane && (lane.dataset.driverId ? JSON.parse(block.dataset.verdicts)[lane.dataset.driverId] : "unassigned")
+    const status = lane && (lane.dataset.driver ? JSON.parse(block.dataset.verdicts)[lane.dataset.driver] : "unassigned")
     const colour = VERDICT_COLOURS[status]
     const [ verdict, chip ] = this.verdictsValue[status] || []
     let text = ""
@@ -197,7 +197,7 @@ export default class extends EditLockController {
     drag.saving = true
     this.place(drag.block, track, lane.dataset.colour)
     const body = new FormData()
-    body.set("stint[driver_id]", lane.dataset.driverId)
+    body.set("stint[driver]", lane.dataset.driver)
     body.set("lanes", 1)
     const response = await this.save({ locking: drag.locking, url: drag.block.dataset.url, method: "PATCH", body,
       undo: () => this.place(drag.block, drag.home, drag.colour) })

@@ -10,7 +10,7 @@
 <div class="hidden sm:block space-y-4 group/lanes" data-controller="lanes" data-tool="<%= tool %>" data-clock="<%= clock || "utc" %>"
      data-lanes-colours-value="<%= slot_colours_json %>"
      data-lanes-lock-value="<%= race_edit_lock_path(race) %>" data-lanes-holder-value="<%= lock_holder %>"
-     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
+     data-action="turbo:morph@document->lanes#reselect pointerup@window->lanes#end pointermove@window->lanes#move pointerup@window->lanes#drop pointercancel@window->lanes#drop turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"
@@ -78,8 +78,8 @@
 
       <% [ *drivers, nil ].each do |driver| %>
         <% stints = schedule.stints.select { it.driver == driver } %>
-        <div data-lane="<%= driver&.name || "Unassigned" %>" data-driver-id="<%= driver&.id || "none" %>" class="flex items-stretch"
-             data-action="dragover->lanes#over dragleave->lanes#leave drop->lanes#drop">
+        <div data-lane="<%= driver&.name || "Unassigned" %>" data-driver-id="<%= driver&.id %>" data-colour="<%= driver&.colour || "#a1a1aa" %>"
+             class="flex items-stretch rounded">
           <div class="w-44 shrink-0 pr-3 py-1">
             <p class="font-body text-sm text-white truncate">
               <% if driver %>
@@ -94,7 +94,7 @@
             </p>
             <% if driver %><p data-verdict aria-live="polite" class="font-body text-xs text-sky-300"></p><% end %>
           </div>
-          <div class="relative flex-1 min-w-0 select-none">
+          <div data-track class="relative flex-1 min-w-0 select-none">
             <% if driver %>
               <%= form_with url: paint_race_driver_availabilities_path(race), class: "flex h-12",
                     data: { action: "pointerdown->lanes#start pointerover->lanes#extend click->lanes#key" } do |f| %>
@@ -116,11 +116,11 @@
               <% fuel_save = planned.fuel_mode.to_s.inquiry.fuel_save? %>
               <% warnings = schedule.warnings(planned) %>
               <%# Only the Stints tool can pick Stints up; the paint tools paint through them. %>
-              <%= tag.button "##{planned.number}", type: "button", draggable: "true", aria: { controls: "stint_panel_#{planned.number}" },
+              <%= tag.button "##{planned.number}", type: "button", aria: { controls: "stint_panel_#{planned.number}" },
                     class: "pointer-events-none group-data-[tool=stints]/lanes:pointer-events-auto cursor-grab absolute top-2.5 bottom-2.5 overflow-hidden rounded px-1 text-left font-body font-bold text-xs leading-6 text-zinc-950 ring-1 ring-zinc-950/60 data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{"border-b-4 border-red-500" if warnings.any?}",
                     title: [ "Stint #{planned.number}: #{planned.start_at.strftime("%H:%M")}–#{planned.end_at.strftime("%H:%M")} UTC#{", fuel-save" if fuel_save}", *warnings ].join("\n"),
                     style: "#{lane_position(race, planned)}; background-color: #{driver&.colour || "#a1a1aa"};#{" background-image: repeating-linear-gradient(45deg, rgb(0 0 0 / 0.3) 0 3px, transparent 3px 7px)" if fuel_save}",
-                    data: { action: "click->lanes#select dragstart->lanes#pick dragend->lanes#dropped", stint: planned.number, warning: warnings.any? || nil,
+                    data: { action: "click->lanes#select pointerdown->lanes#grab", stint: planned.number, url: race_stint_path(race, planned.number), warning: warnings.any? || nil,
                             verdicts: drivers.to_h { [ it.id, schedule.availability(it, planned) ] }.to_json } %>
             <% end %>
           </div>

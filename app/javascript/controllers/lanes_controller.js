@@ -7,10 +7,14 @@ import { presenceId } from "controllers/presence_controller"
 // in the side panel.
 // Paint tools: pressing a half-hour colours it, and moving along the lane colours everything back to it, either way
 // round. Letting go saves the run once (`from`, `to`, status) in the background; a failed save puts the colours back.
-// Stints tool: drag a Stint block to another lane. Over a lane it says whether that Driver is open for the Stint;
-// the drop presses that Driver's button in the Stint's side panel (an ordinary Stint update).
+// Stints tool: drag a Stint block to another lane (pointer events, not HTML drag and drop). Over a lane it says whether
+// that Driver is open for the Stint. The drop moves the block at once and saves one Stint update in the background; a
+// failed save moves it back.
 // Edit lock (ADR 0003): pressing takes the Race's lock without waiting, and pings it every 3 s while held; the save
 // releases it. Losing the lock undoes the edit. While another tab holds it the lanes dim and refuse to start an edit.
+const DRAG_PX = 5
+const capitalize = (text) => text[0].toUpperCase() + text.slice(1)
+
 export default class extends Controller {
   static targets = ["unassign"]
   static values = { colours: Object, lock: String, holder: String } // slot classes by status ("clear" is not set); the lock's URL and holder
@@ -136,43 +140,99 @@ export default class extends Controller {
   // A live refresh during an edit would redraw the lanes under the pointer: hold it until the save lands. Replayed as
   // a visit, not the refresh itself, because Turbo debounces refreshes into our own save's, which it ignores.
   hold(event) {
-    if (!this.edit || event.target.getAttribute("action") !== "refresh") return
+    if (!(this.edit || this.drag) || event.target.getAttribute("action") !== "refresh") return
     event.preventDefault()
     this.held = true
   }
 
-  pick(event) {
-    this.dragged = event.currentTarget
-    event.dataTransfer.effectAllowed = "move"
+  // A Stint drag (Stints tool): our own pointer drag, so it works the same in every browser. Under DRAG_PX it's a click.
+  grab(event) {
+    if (event.button !== 0 || this.drag) return
+    const block = event.currentTarget
+    this.drag = { block, x: event.clientX, y: event.clientY, home: block.parentElement, colour: block.style.backgroundColor }
+    block.setPointerCapture(event.pointerId)
   }
 
-  over(event) {
-    if (!this.dragged) return
-    event.preventDefault() // allows the drop
-    const lane = event.currentTarget
-    const verdict = lane.querySelector("[data-verdict]")
-    const status = JSON.parse(this.dragged.dataset.verdicts)[lane.dataset.driverId]
-    if (verdict) verdict.textContent = `${status[0].toUpperCase()}${status.slice(1)} for Stint ${this.dragged.dataset.stint}`
+  move(event) {
+    const drag = this.drag
+    if (!drag || drag.saving) return
+    const [ dx, dy ] = [ event.clientX - drag.x, event.clientY - drag.y ]
+    if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
+    drag.moving = true
+    drag.block.style.transform = `translate(${dx}px, ${dy}px)`
+    drag.block.style.zIndex = 50
+    const lane = this.laneAt(event.clientY)
+    if (lane === drag.lane) return
+    this.unlight(drag.lane)
+    drag.lane = lane
+    this.label(lane, event)
   }
 
-  leave(event) {
-    if (!event.currentTarget.contains(event.relatedTarget)) this.clearVerdicts()
+  laneAt(y) {
+    return [ ...this.element.querySelectorAll("[data-lane]") ].find((lane) => {
+      const { top, bottom } = lane.getBoundingClientRect()
+      return y >= top && y < bottom
+    })
   }
 
-  drop(event) {
-    if (!this.dragged) return
-    event.preventDefault()
-    document.getElementById(`assign_${this.dragged.dataset.stint}_${event.currentTarget.dataset.driverId}`)?.click()
-    this.dropped()
+  // The lane lights up in the Driver's Availability colour for the Stint; a label above the block says it too.
+  label(lane, event) {
+    const { block } = this.drag
+    const stint = block.dataset.stint
+    let text = ""
+    if (lane?.dataset.driverId) {
+      const status = JSON.parse(block.dataset.verdicts)[lane.dataset.driverId]
+      lane.dataset.drop = status
+      lane.classList.add(...this.laneColours(status))
+      lane.querySelector("[data-verdict]").textContent = status === "open" ? "Open: drop here" : `${capitalize(status)} for Stint ${stint}`
+      text = `${lane.dataset.lane}: ${status}`
+    } else if (lane) {
+      text = `Stint ${stint} will need a Driver`
+    }
+    this.dragLabel ||= Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full rounded bg-zinc-950 px-1.5 font-body text-xs text-white pointer-events-none" })
+    this.dragLabel.dataset.dragLabel = ""
+    this.dragLabel.textContent = text
+    this.dragLabel.hidden = !text
+    const { left, top } = block.getBoundingClientRect()
+    Object.assign(this.dragLabel.style, { left: `${left}px`, top: `${top - 4}px` })
+    this.element.append(this.dragLabel)
   }
 
-  dropped() {
-    this.dragged = null
-    this.clearVerdicts()
+  async drop() {
+    const drag = this.drag
+    if (!drag || drag.saving) return
+    this.unlight(drag.lane)
+    this.dragLabel?.remove()
+    Object.assign(drag.block.style, { transform: "", zIndex: "" })
+    const lane = drag.moving && drag.lane
+    if (!lane || lane.querySelector("[data-track]") === drag.home) return this.drag = null
+    drag.saving = true
+    this.place(drag.block, lane.querySelector("[data-track]"), lane.dataset.colour)
+    this.dispatch("saving", { prefix: "lanes" })
+    const body = new FormData()
+    body.set("stint[driver_id]", lane.dataset.driverId)
+    const response = await request(drag.block.dataset.url, { method: "PATCH", body, headers: { Accept: "application/json" } })
+    if (!response.ok) this.place(drag.block, drag.home, drag.colour)
+    this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409 } })
+    this.drag = null
+    if (response.ok || this.held) Turbo.visit(location.href, { action: "replace" }) // counts, warnings and the Undo toast catch up
+    this.held = false
   }
 
-  clearVerdicts() {
-    this.element.querySelectorAll("[data-verdict]").forEach((verdict) => verdict.textContent = "")
+  place(block, track, colour) {
+    track.append(block)
+    block.style.backgroundColor = colour
+  }
+
+  unlight(lane) {
+    if (!lane?.dataset.drop) return
+    lane.classList.remove(...this.laneColours(lane.dataset.drop))
+    lane.removeAttribute("data-drop")
+    lane.querySelector("[data-verdict]").textContent = ""
+  }
+
+  laneColours(status) {
+    return this.coloursValue[status === "not set" ? "clear" : status].split(" ")
   }
 }
 

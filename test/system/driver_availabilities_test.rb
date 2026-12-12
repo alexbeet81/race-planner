@@ -299,23 +299,83 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     assert_selector "[role=status]#undo_toast", text: "Stint 1: Fuel Mode → fuel-save"
   end
 
-  test "dragging a Stint to another lane reassigns it" do
+  test "dragging a Stint to another lane assigns it at once, with one save" do
     visit race_driver_availabilities_url(@race, tool: "stints")
+    hold_saves("stints")
 
     find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
-    within("[data-lane='Ann']") { assert_text "#2" }
+    within("[data-lane='Ann']") { assert_text "#2" } # before the save lands
+    assert_equal 1, page.evaluate_script("window.saves.length")
+    assert_nil @race.stints.find_by(number: 2)&.driver
+
+    page.execute_script("window.saves[0]()")
+    within("#save_status") { assert_text "Saved" }
+    within("[data-lane='Ann']") { assert_text "1 Stint" } # the page catches up
+    assert_selector "[role=status]#undo_toast", text: "Stint 2: Driver → Ann"
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
 
-  test "while a Stint is dragged over a lane, the lane says whether that Driver is open for it" do
+  test "dragging a Stint to Unassigned unassigns it; back onto its own lane changes nothing" do
     visit race_driver_availabilities_url(@race, tool: "stints")
+    stint = find("[data-lane='Alex']").find(:button, "#1", exact_text: true)
 
-    page.execute_script(<<~JS) # Selenium can't pause mid-drag: start it and hover a lane by hand
-      const stint = [ ...document.querySelectorAll("[data-lane='Unassigned'] button") ].find((b) => b.textContent === "#2")
-      const dataTransfer = new DataTransfer()
-      stint.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }))
-      document.querySelector("[data-lane='Ann']").dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer }))
-    JS
+    stint.drag_to find("[data-lane='Alex']")
+    within("[data-lane='Alex']") { assert_text "#1" }
+    assert_equal drivers(:one), stints(:one).reload.driver
+
+    stint.drag_to find("[data-lane='Unassigned']")
+    within("[data-lane='Unassigned']") { assert_text "#1" }
+    within("#save_status") { assert_text "Saved" }
+    assert_nil stints(:one).reload.driver
+  end
+
+  test "a small movement on a Stint is a click, not a drag" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    stint = find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true)
+    page.driver.browser.action.move_to(stint.native).click_and_hold.move_by(2, 1).release.perform
+
+    within("#stint_panel") { assert_text "Stint 2" }
+    within("[data-lane='Unassigned']") { assert_text "#2" }
+  end
+
+  test "while a Stint is dragged, the lane under it shows the verdict and a label names the Driver" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    stint = find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true)
+    mouse = page.driver.browser.action
+    mouse.move_to(stint.native).click_and_hold.move_to(find("[data-lane='Ann'] form").native).perform
+
     within("[data-lane='Ann']") { assert_text "Tentative for Stint 2" }
+    assert_selector "[data-drag-label]", text: "Ann: tentative"
+    assert_selector "[data-lane='Ann'][data-drop='tentative']"
+
+    mouse.move_to(find("[data-lane='Unassigned']").native).perform
+    assert_selector "[data-drag-label]", text: "Stint 2 will need a Driver"
+    assert_no_selector "[data-lane='Ann'][data-drop]"
+
+    mouse.release.perform
+    assert_no_selector "[data-drag-label]"
+  end
+
+  test "a failed drop moves the Stint back and says so" do
+    visit race_driver_availabilities_url(@race, tool: "stints")
+    page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+
+    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
+    within("#save_status") { assert_text "Your change wasn't saved" }
+    within("[data-lane='Unassigned']") { assert_text "#2" }
+    within("[data-lane='Ann']") { assert_no_text "#2" }
+    assert_nil @race.stints.find_by(number: 2)&.driver
+  end
+
+  private
+
+  def hold_saves(path)
+    page.execute_script(<<~JS)
+      window.saves = []
+      const fetch = window.fetch
+      window.fetch = (...args) => String(args[0]).includes("#{path}") && args[1]?.method === "PATCH"
+        ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
+        : fetch(...args)
+    JS
   end
 end

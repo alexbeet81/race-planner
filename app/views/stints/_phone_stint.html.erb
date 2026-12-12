@@ -80,7 +80,7 @@
           <p class="<%= label %>"><%= t(".tyres") %></p>
           <label class="<%= toggle %> gap-2 rounded-lg pl-2 pr-3 bg-page border border-zinc-700 text-zinc-300 transition-colors
                         has-checked:bg-yellow-400/13 has-checked:border-yellow-400/40 has-checked:text-white">
-            <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: t(".new_tyres_hint") } %>
+            <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: t("shared.new_tyres_hint") } %>
             <%= icon "tyre", "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
             <span class="peer-checked:hidden"><%= t(".same_tyres") %></span><span class="hidden peer-checked:inline"><%= t(".new_tyres") %></span>
           </label>

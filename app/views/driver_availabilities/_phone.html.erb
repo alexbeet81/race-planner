@@ -38,7 +38,7 @@
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
             <span class="flex h-4 gap-px overflow-hidden rounded-md">
               <% slots.each do |slot| %>
-                <span class="flex-1 <%= slot_colours(slot_map[[driver.id, slot.to_i]]&.status, DriverAvailabilitiesHelper::SWATCH_COLOURS) %>"></span>
+                <span class="flex-1 <%= swatch.(slot_map[[driver.id, slot.to_i]]&.status) %>"></span>
               <% end %>
             </span>
             <span class="flex h-[3px] gap-px">
@@ -51,7 +51,7 @@
       <% end %>
       <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#a1a1aa]">
         <% [ "open", "tentative", "blocked", nil ].each do |value| %>
-          <span><span class="mr-1 inline-block size-2.5 rounded-sm align-[-1px] <%= slot_colours(value, DriverAvailabilitiesHelper::SWATCH_COLOURS) %>"></span><%= value&.capitalize || "Not set" %></span>
+          <span><span class="mr-1 inline-block size-2.5 rounded-sm align-[-1px] <%= swatch.(value) %>"></span><%= value&.capitalize || "Not set" %></span>
         <% end %>
         <span><span class="mr-1 inline-block h-[3px] w-2.5 align-[2px] bg-[#e4e4e7]"></span>Stint</span>
       </p>

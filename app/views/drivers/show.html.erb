@@ -39,14 +39,14 @@
                 </th>
                 <% FuelMode::MODES.each do |mode| %>
                   <% lap = @driver.lap_time(period, mode) %>
-                  <% name = "lap_times[#{period.id}][#{mode}]" %>
+                  <% name = "lap_times[#{period.token}][#{mode}]" %>
                   <td class="pr-6 py-1.5">
-                    <%= label_tag "lap_time_#{period.id}_#{mode}", "#{period.name} #{FuelMode.label(mode)}", class: "sr-only" %>
+                    <%= label_tag "lap_time_#{period.token}_#{mode}", "#{period.name} #{FuelMode.label(mode)}", class: "sr-only" %>
                     <%= text_field_tag name,
                           (format_lap_time(lap.seconds) if lap && !lap.estimated),
                           placeholder: lap&.estimated ? format_lap_time(lap.seconds) : "m:ss.sss",
                           title: lap&.estimated ? "Estimated" : "m:ss.sss, e.g. 1:58.8",
-                          id: "lap_time_#{period.id}_#{mode}", autocomplete: "off", class: field %>
+                          id: "lap_time_#{period.token}_#{mode}", autocomplete: "off", class: field %>
                     <% if lap&.estimated %><span class="text-xs text-zinc-600 ml-1">est.</span><% end %>
                   </td>
                 <% end %>

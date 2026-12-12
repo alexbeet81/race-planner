@@ -3,6 +3,7 @@ class TimeOfDayPeriod < ApplicationRecord
   include FactorAsPercent
 
   belongs_to :race
+  has_secure_token :token
   # Runs before the Reference Laps go, so it can still see them.
   before_destroy :keep_a_standard_reference_lap_for_drivers_on_stints, unless: :destroyed_by_association
   has_many :reference_laps, dependent: :destroy
@@ -13,6 +14,10 @@ class TimeOfDayPeriod < ApplicationRecord
   validates :name, :start_time_of_day, presence: true
   validates :start_time_of_day, uniqueness: { scope: :race_id, message: "already starts another period" }
   validates :factor, numericality: { greater_than: 0 }
+
+  # Named by token, never the database ID (ADR 0001): paths, forms and dom_id all go through these.
+  def to_param = token
+  def to_key = [ token ]
 
   private
 

@@ -42,7 +42,7 @@ class TimeOfDayPeriodsController < ApplicationController
   end
 
   def set_period
-    @period = @race.time_of_day_periods.find(params[:id])
+    @period = @race.time_of_day_periods.find_by!(token: params[:id])
   end
 
   def period_params

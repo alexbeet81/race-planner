@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Availability (phone) · Timing board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#38bdf8}a:hover{color:#7dd3fc}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.av-noscroll{scrollbar-width:none}.av-noscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 15px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+  <header style="position: relative; z-index: 20; flex: none; background: #18181b; border-bottom: 1px solid #26262a; padding: 4px 12px 8px 4px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="#" aria-label="All Races" style="width: 44px; height: 44px; flex: none; display: grid; place-items: center; color: #a1a1aa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <span style="flex: 1; min-width: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Le Mans 24 · Team Beet</span>
+      <div role="img" aria-label="Ted (you), Alex and Stephen have the Race open" style="display: flex; flex: none">
+        <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #f472b6; box-shadow: 0 0 0 2px #18181b">T</span>
+        <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #38bdf8; box-shadow: 0 0 0 2px #18181b; margin-left: -6px">A</span>
+        <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #a3e635; box-shadow: 0 0 0 2px #18181b; margin-left: -6px">S</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding-left: 12px; margin-top: 2px">
+      <button onClick="{{toggleNav}}" aria-haspopup="true" aria-expanded="{{navOpen}}" aria-label="Page: Availability. Open the Race menu" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 8px; background: #0b0b0d; border: 1px solid #3f3f46; border-bottom: 2px solid #facc15; color: #fff; font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer">Availability<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+      <div style="flex: 1"></div>
+      <div style="text-align: right; font-size: 13px; line-height: 1.35">
+        <div style="color: #d4d4d8; font-variant-numeric: tabular-nums">Green Flag in 1d 18:42</div>
+        <div role="status" style="color: #86efac">{{saveText}}</div>
+      </div>
+    </div>
+    <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="Race" style="position: absolute; left: 12px; right: 12px; top: 100%; margin-top: 6px; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 6px; box-shadow: 0 16px 40px #000c; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+          <a href="{{n.href}}" aria-current="{{n.current}}" onClick="{{n.go}}" style="{{n.style}}"><span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em">{{n.label}}</span><span style="font-size: 13px; color: #a1a1aa">{{n.hint}}</span></a>
+        </sc-for>
+        <a href="#" style="margin-top: 4px; border-top: 1px solid #26262a; padding: 0 12px; min-height: 48px; display: flex; align-items: center; font-size: 14px; color: #a1a1aa; text-decoration: none">← All Races</a>
+      </nav>
+    </sc-if>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow-y: auto">
+    <div style="padding: 12px 16px 4px">
+      <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff; line-height: 1">Team Availability</div>
+      <div style="font-size: 13px; color: #a1a1aa; margin-top: 2px">Times in London (UTC+1) · tap a Driver to edit</div>
+    </div>
+
+    <section aria-label="Everyone's Availability" style="margin: 8px 16px 0; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 10px 12px 12px">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; padding-left: 64px; font-variant-numeric: tabular-nums"><span>Sat 13:00</span><span>Sun 01:00</span><span>13:00</span></div>
+      <sc-for list="{{lanes}}" as="l" hint-placeholder-count="4">
+        <button onClick="{{l.pick}}" aria-pressed="{{l.on}}" aria-label="{{l.label}}" style="{{l.style}}">
+          <span style="width: 58px; flex: none; text-align: left; font-size: 13px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden"><span style="{{l.dot}}"></span>{{l.name}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="display: flex; height: 16px; gap: 1px; border-radius: 6px; overflow: hidden"><sc-for list="{{l.cells}}" as="c"><span style="{{c}}"></span></sc-for></span>
+            <span style="display: flex; height: 3px; gap: 1px"><sc-for list="{{l.stints}}" as="c"><span style="{{c}}"></span></sc-for></span>
+          </span>
+        </button>
+      </sc-for>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #a1a1aa; margin-top: 8px">
+        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #22c55e; vertical-align: -1px; margin-right: 4px"></span>Open</span>
+        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #f59e0b; vertical-align: -1px; margin-right: 4px"></span>Tentative</span>
+        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #ef4444; vertical-align: -1px; margin-right: 4px"></span>Blocked</span>
+        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #71717a; vertical-align: -1px; margin-right: 4px"></span>Not set</span>
+        <span><span style="display: inline-block; width: 10px; height: 3px; background: #e4e4e7; vertical-align: 2px; margin-right: 4px"></span>Stint</span>
+      </div>
+    </section>
+
+    <div role="group" aria-label="Edit Availability for" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 14px 16px 0">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+        <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.name}}<span style="display: block; font-size: 11px; font-weight: 400; color: {{c.subColour}}">{{c.sub}}</span></button>
+      </sc-for>
+    </div>
+
+    <div style="position: sticky; top: 0; z-index: 5; background: #0b0b0d; padding: 10px 16px 8px; border-bottom: 1px solid #26262a; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 14px; color: #fff"><span style="{{selDot}}"></span> {{editing}}</div>
+      <div role="group" aria-label="Paint with" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{brushes}}" as="b" hint-placeholder-count="4">
+          <button onClick="{{b.go}}" aria-pressed="{{b.on}}" style="{{b.style}}"><span style="{{b.swatch}}"></span>{{b.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button onClick="{{toggleRange}}" aria-pressed="{{range}}" style="{{rangeStyle}}"><span style="{{rangeKnob}}"></span>Fill a range</button>
+        <span style="flex: 1; font-size: 13px; color: {{hintColour}}">{{hint}}</span>
+      </div>
+    </div>
+
+    <div role="list" aria-label="{{listLabel}}" style="padding: 4px 16px 20px">
+      <sc-for list="{{slots}}" as="s" hint-placeholder-count="14">
+        <div role="listitem" style="{{s.wrap}}">
+          <span style="width: 64px; flex: none; font-variant-numeric: tabular-nums; font-size: 13px; color: {{s.timeColour}}">{{s.time}}</span>
+          <button onClick="{{s.tap}}" aria-label="{{s.label}}" style="{{s.style}}"><span>{{s.status}}</span><span style="font-size: 12px; color: #e4e4e7">{{s.stint}}</span></button>
+        </div>
+      </sc-for>
+      <p style="margin: 12px 0 0; font-size: 12px; color: #71717a">Pick a colour, then tap half-hours. Fill a range: tap a start and an end. Every tap saves and shows for the whole team.</p>
+    </div>
+  </div>
+  <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{closeNav}}" aria-label="Close the Race menu" style="position: absolute; inset: 0; z-index: 15; background: #0009; border: 0; cursor: default"></button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const AV = { Alex: [[720, 2160, 'o']], Ted: [[720, 1080, 'o'], [1080, 1200, 'b'], [1200, 1500, 'o'], [1500, 1800, 't'], [1800, 2160, 'o']], Stephen: [[720, 1320, 'o'], [1320, 1680, 't'], [1680, 2160, 'o']], Stewart: [[720, 1500, 'o'], [1500, 1800, 'b'], [1800, 2140, 'o']] };
+    const team = {};
+    Object.keys(AV).forEach((n) => { team[n] = Array.from({ length: 48 }, (_, k) => { const m = 720 + k * 30; const r = AV[n].find(([a, b]) => m >= a && m < b); return r ? r[2] : ''; }); });
+    this.state = { avail: team.Ted.slice(), team, saved: '', navOpen: false, sel: 'Ted', brush: 'o', range: false, anchor: null };
+  }
+  componentWillUnmount() { clearTimeout(this.tm); }
+  flash() { this.setState({ saved: 'Saved · your team sees it' }); clearTimeout(this.tm); this.tm = setTimeout(() => this.setState({ saved: '' }), 2200); }
+  navVals() {
+    const cur = 'Availability';
+    const NAV = [['Schedule', 'MobilePlan-TimingBoard.dc.html', 'Every Stint, in order'], ['Availability', 'MobileTimeline-TimingBoard.dc.html', 'When each Driver can race'], ['Drivers', '#', 'Lap times and pace'], ['Settings', '#', 'Race setup']];
+    return {
+      navOpen: !!this.state.navOpen, saveText: this.state.saved || 'All changes saved',
+      toggleNav: () => this.setState({ navOpen: !this.state.navOpen }),
+      closeNav: () => this.setState({ navOpen: false }),
+      navItems: NAV.map(([l, h, d]) => ({ label: l, href: h, hint: d, current: l === cur ? 'page' : 'false', go: () => this.setState({ navOpen: false }),
+        style: 'display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:52px;padding:6px 12px;border-radius:8px;text-decoration:none;color:#fff;' + (l === cur ? 'background:#26262a;box-shadow:inset 0 0 0 1px #38bdf866' : 'background:transparent') }))
+    };
+  }
+  util() {
+    const OFF = 60;
+    const t = (k) => { const m = 720 + k * 30 + OFF; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    const day = (k) => (720 + k * 30 + OFF >= 1440 ? 'Sun' : 'Sat');
+    const night = (k) => { const h = Math.floor((720 + k * 30 + OFF) / 60) % 24; return h >= 22 || h < 6; };
+    const STINTS = [2, 3, 10, 11, 18, 19, 26, 27].map((i) => ({ num: i + 1, a: 720 + i * 53.6, b: 720 + (i + 1) * 53.6 }));
+    const stintAt = (k) => STINTS.find((s) => s.a < 720 + k * 30 + 30 && s.b > 720 + k * 30);
+    const LBL = { o: 'Open', t: 'Tentative', b: 'Blocked', '': 'Not set' };
+    const BG = { o: '#14532d', t: '#713f12', b: '#7f1d1d', '': '#18181b' };
+    const TX = { o: '#86efac', t: '#fde047', b: '#fca5a5', '': '#a1a1aa' };
+    const DOT = { o: '#22c55e', t: '#f59e0b', b: '#ef4444', '': '#52525b' };
+    const sum = (arr) => ['o', 't', 'b', ''].map((s) => { const n = arr.filter((v) => v === s).length; return { label: LBL[s] + ' ' + (n / 2) + ' h', style: 'flex:0 0 auto;font-size:12px;padding:3px 8px;border-radius:8px;color:' + TX[s] + ';background:' + BG[s] + (s === '' ? ';border:1px solid #3f3f46' : '') }; });
+    return { t, day, night, STINTS, stintAt, LBL, BG, TX, DOT, sum };
+  }
+  renderVals() {
+    const S = this.state; const U = this.util();
+    const DR = { Alex: '#38bdf8', Ted: '#f472b6', Stephen: '#a3e635', Stewart: '#c084fc' };
+    const NAMES = ['Alex', 'Ted', 'Stephen', 'Stewart'];
+    const PLAN = 'AATTSSWWAATTSSWWAATTSSWWAATTSS'; const MAP = { A: 'Alex', T: 'Ted', S: 'Stephen', W: 'Stewart' };
+    const stintsOf = (n) => PLAN.split('').map((c, i) => ({ d: MAP[c], num: i + 1, a: 720 + i * 53.6, b: 720 + (i + 1) * 53.6 })).filter((s) => s.d === n && s.a < 2160);
+    const stintAt = (n, k) => stintsOf(n).find((s) => s.a < 720 + k * 30 + 30 && s.b > 720 + k * 30);
+    const sel = S.sel; const lane = S.team[sel];
+    const paint = (from, to) => { const lo = Math.min(from, to), hi = Math.max(from, to); const v = S.brush === 'c' ? '' : S.brush; const arr = lane.slice(); for (let k = lo; k <= hi; k++) arr[k] = v; this.setState({ team: { ...S.team, [sel]: arr }, anchor: null }); this.flash(); };
+    const pick = (n) => () => this.setState({ sel: n, anchor: null });
+    const BR = [['o', 'Open'], ['t', 'Tentative'], ['b', 'Blocked'], ['c', 'Clear']];
+    const brushName = (BR.find((x) => x[0] === S.brush) || BR[0])[1];
+    const counts = Array.from({ length: 48 }, (_, k) => NAMES.filter((n) => S.team[n][k] === 'o').length);
+    const notSet = (n) => S.team[n].filter((v) => v === '').length;
+    const thin = []; counts.forEach((c, k) => { if (c < 2) thin.push(k); });
+    const who = sel === 'Ted' ? 'your' : sel + "'s";
+    return {
+      ...this.navVals(),
+      lanes: NAMES.map((n) => ({ name: n === 'Ted' ? 'Ted (you)' : n, on: sel === n, pick: pick(n), label: 'Edit ' + n + "'s Availability",
+        dot: 'width:8px;height:8px;border-radius:50%;flex:none;background:' + DR[n],
+        style: 'width:100%;display:flex;align-items:center;gap:6px;padding:5px 4px;margin:2px -4px 0;border-radius:6px;cursor:pointer;color:inherit;border:0;background:' + (sel === n ? '#26262a' : 'transparent') + (sel === n ? ';box-shadow:inset 0 0 0 1px #facc15' : ''),
+        cells: S.team[n].map((v) => 'flex:1;background:' + (v ? U.DOT[v] : '#71717a')),
+        stints: S.team[n].map((_, k) => 'flex:1;background:' + (stintAt(n, k) ? '#e4e4e7' : 'transparent')) })),
+      cover: counts.map((c) => 'flex:1;background:' + (c >= 3 ? '#15803d' : c === 2 ? '#b45309' : '#b91c1c')),
+      gapText: thin.length ? 'Fewer than 2 Drivers free for ' + (thin.length / 2) + ' h, from ' + U.day(thin[0]) + ' ' + U.t(thin[0]) : 'At least 2 Drivers free all race',
+      gapColour: thin.length ? '#fca5a5' : '#86efac',
+      chips: NAMES.map((n) => { const ns = notSet(n); return { name: n === 'Ted' ? 'You' : n, on: sel === n, pick: pick(n), sub: ns ? (ns / 2) + ' h not set' : 'All set', subColour: ns ? '#fde047' : '#a1a1aa',
+        style: 'min-height:52px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;padding:4px;color:' + (sel === n ? '#fff' : '#d4d4d8') + ';background:' + (sel === n ? '#26262a' : 'transparent') + ';border:' + (sel === n ? '2px solid ' + DR[n] : '1px solid #3f3f46') }; }),
+      selDot: 'display:inline-block;width:10px;height:10px;border-radius:50%;background:' + DR[sel],
+      editing: sel === 'Ted' ? 'Editing your Availability' : 'Editing ' + sel + "'s Availability · they'll see you changed it",
+      listLabel: (sel === 'Ted' ? 'Your' : sel + "'s") + ' half-hour slots',
+      brushes: BR.map(([k, l]) => ({ label: l, on: S.brush === k, go: () => this.setState({ brush: k }),
+        swatch: 'display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:' + (k === 'c' ? 'transparent;border:1px solid #71717a' : U.DOT[k]),
+        style: 'min-height:44px;border-radius:8px;cursor:pointer;font-size:14px;padding:0 4px;color:#fff;background:' + (S.brush === k ? '#26262a' : 'transparent') + ';border:' + (S.brush === k ? '2px solid #facc15' : '1px solid #3f3f46') })),
+      range: S.range,
+      toggleRange: () => this.setState({ range: !S.range, anchor: null }),
+      rangeStyle: 'display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 4px;border-radius:20px;cursor:pointer;font-size:14px;color:#e4e4e7;background:' + (S.range ? '#facc1522' : 'transparent') + ';border:1px solid ' + (S.range ? '#facc15' : '#3f3f46'),
+      rangeKnob: 'width:28px;height:16px;border-radius:8px;flex:none;background:' + (S.range ? 'radial-gradient(circle at 20px 8px,#0b0b0d 5px,#facc15 6px)' : 'radial-gradient(circle at 8px 8px,#a1a1aa 5px,#3f3f46 6px)'),
+      hint: S.range ? (S.anchor === null ? 'Tap the first half-hour' : 'Now tap the last one to fill with ' + brushName) : 'Tap a half-hour to make it ' + brushName,
+      hintColour: S.range && S.anchor !== null ? '#facc15' : '#a1a1aa',
+      slots: lane.map((v, k) => {
+        const st = stintAt(sel, k); const top = k % 2 === 0; const isAnchor = S.anchor === k;
+        return {
+          time: top ? U.day(k) + ' ' + U.t(k) : U.t(k), timeColour: top ? '#e4e4e7' : '#71717a',
+          status: U.LBL[v], stint: st ? 'Stint ' + st.num : '',
+          label: U.day(k) + ' ' + U.t(k) + ', ' + U.LBL[v] + (st ? ', during ' + who + ' Stint ' + st.num : '') + '. Tap to make it ' + brushName,
+          wrap: 'display:flex;align-items:center;gap:8px;padding:2px 0;' + (top ? 'border-top:1px solid #26262a;' : '') + (U.night(k) ? 'background:#1e1b4b55;margin:0 -16px;padding:2px 16px' : ''),
+          style: 'flex:1;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:6px;cursor:pointer;font-size:14px;text-align:left;color:' + U.TX[v] + ';background:' + U.BG[v] + ';border:' + (isAnchor ? '2px dashed #facc15' : v === '' ? '1px dashed #3f3f46' : '1px solid transparent') + (st ? ';box-shadow:inset 3px 0 ' + DR[sel] : ''),
+          tap: () => { if (!S.range) return paint(k, k); if (S.anchor === null) return this.setState({ anchor: k }); paint(S.anchor, k); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

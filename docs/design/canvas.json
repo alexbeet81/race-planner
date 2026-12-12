@@ -1,0 +1,430 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Delta-Availability.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Delta · Availability (desktop)",
+      "w": 1440,
+      "x": 1520,
+      "y": 10100
+    },
+    "Delta-NewRace.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Delta · New Race (desktop)",
+      "w": 1280,
+      "x": 3040,
+      "y": 10100
+    },
+    "Delta-PhoneAvailability.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Delta · Availability (phone)",
+      "w": 390,
+      "x": 4870,
+      "y": 10100
+    },
+    "Delta-PhoneSchedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Delta · Schedule (phone)",
+      "w": 390,
+      "x": 4400,
+      "y": 10100
+    },
+    "Delta-Schedule.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Delta · Schedule (desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 10100
+    },
+    "Main-TimingBoard.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "title": "A · Schedule, Plan mode · UI: timing board",
+      "w": 1440,
+      "x": -1692,
+      "y": 0
+    },
+    "Main-cfsl.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "A · Schedule, Plan mode (grid)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "MobilePlan-TimingBoard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "H · Schedule (phone) · UI: timing board",
+      "w": 390,
+      "x": 1446,
+      "y": 0
+    },
+    "MobilePlan-e1is.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "H · Schedule, Plan mode (phone, list)",
+      "w": 390,
+      "x": 3084,
+      "y": 68
+    },
+    "MobileTimeline-TimingBoard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "I · Availability (phone) · UI: timing board",
+      "w": 390,
+      "x": 1930,
+      "y": 0
+    },
+    "MobileTimeline-cq1s.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "I · Availability (phone) · team overview + edit a Driver",
+      "w": 390,
+      "x": 3598,
+      "y": 68
+    },
+    "Paddock-Availability.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Paddock · Availability (desktop)",
+      "w": 1440,
+      "x": 1520,
+      "y": 7900
+    },
+    "Paddock-NewRace.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Paddock · New Race (desktop)",
+      "w": 1280,
+      "x": 3040,
+      "y": 7900
+    },
+    "Paddock-PhoneAvailability.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Paddock · Availability (phone)",
+      "w": 390,
+      "x": 4870,
+      "y": 7900
+    },
+    "Paddock-PhoneSchedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Paddock · Schedule (phone)",
+      "w": 390,
+      "x": 4400,
+      "y": 7900
+    },
+    "Paddock-Schedule.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Paddock · Schedule (desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 7900
+    },
+    "Sector-Availability.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Sector · Availability (desktop)",
+      "w": 1440,
+      "x": 1520,
+      "y": 3500
+    },
+    "Sector-NewRace.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Sector · New Race (desktop)",
+      "w": 1280,
+      "x": 3040,
+      "y": 3500
+    },
+    "Sector-PhoneAvailability.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Sector · Availability (phone)",
+      "w": 390,
+      "x": 4870,
+      "y": 3500
+    },
+    "Sector-PhoneSchedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Sector · Schedule (phone)",
+      "w": 390,
+      "x": 4400,
+      "y": 3500
+    },
+    "Sector-Schedule.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Sector · Schedule (desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 3500
+    },
+    "Shift-Availability.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Shift · Availability (desktop)",
+      "w": 1440,
+      "x": 1520,
+      "y": 5700
+    },
+    "Shift-NewRace.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Shift · New Race (desktop)",
+      "w": 1280,
+      "x": 3040,
+      "y": 5700
+    },
+    "Shift-PhoneAvailability.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Shift · Availability (phone)",
+      "w": 390,
+      "x": 4870,
+      "y": 5700
+    },
+    "Shift-PhoneSchedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Shift · Schedule (phone)",
+      "w": 390,
+      "x": 4400,
+      "y": 5700
+    },
+    "Shift-Schedule.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "Shift · Schedule (desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 5700
+    },
+    "Timeline-TimingBoard.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "title": "B · Availability · UI: timing board",
+      "w": 1440,
+      "x": -88,
+      "y": 0
+    },
+    "Timeline-zn11.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "B · Availability (Driver lanes, painted Availability)",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Wizard-4xys.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "page-afddxc",
+      "title": "E · New Race wizard with Presets",
+      "w": 1280,
+      "x": 0,
+      "y": 1929
+    },
+    "Wizard-TimingBoard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "E · New Race wizard · UI: timing board",
+      "w": 1280,
+      "x": -1692,
+      "y": 2052
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-08T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "note-6udjax",
+    "note-ljll0k",
+    "row1",
+    "row2",
+    "brand-sector",
+    "brand-shift",
+    "brand-paddock",
+    "brand-delta"
+  ],
+  "notes": {
+    "ui-v1": {
+      "kind": "title1",
+      "maxW": 4012,
+      "text": "UI updates · Version 1",
+      "color": "blue",
+      "x": -1692,
+      "y": -600
+    },
+    "brand-delta": {
+      "kind": "title1",
+      "maxW": 5260,
+      "page": "page-afddxc",
+      "text": "4 · Delta: race engineer telemetry",
+      "w": 240,
+      "x": 0,
+      "y": 9820
+    },
+    "brand-paddock": {
+      "kind": "title1",
+      "maxW": 5260,
+      "page": "page-afddxc",
+      "text": "3 · Paddock: endurance heritage, printed timing sheets",
+      "w": 240,
+      "x": 0,
+      "y": 7620
+    },
+    "brand-sector": {
+      "kind": "title1",
+      "maxW": 5260,
+      "page": "page-afddxc",
+      "text": "1 · Sector: live timing broadcast",
+      "w": 240,
+      "x": 0,
+      "y": 3220
+    },
+    "brand-shift": {
+      "kind": "title1",
+      "maxW": 5260,
+      "page": "page-afddxc",
+      "text": "2 · Shift: steering-wheel dash",
+      "w": 240,
+      "x": 0,
+      "y": 5420
+    },
+    "note-6udjax": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "page-afddxc",
+      "text": "Planning the Schedule: grid and Availability",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "note-ljll0k": {
+      "kind": "title1",
+      "maxW": 3160,
+      "page": "page-afddxc",
+      "text": "Creating a Race",
+      "w": 240,
+      "x": 0,
+      "y": 1750
+    },
+    "row1": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Planning the Schedule: grid and Availability",
+      "w": 240,
+      "x": -1692,
+      "y": -311
+    },
+    "row2": {
+      "kind": "title1",
+      "maxW": 3160,
+      "text": "Creating a Race",
+      "w": 240,
+      "x": -1692,
+      "y": 1785
+    }
+  },
+  "order": [
+    "Main-cfsl.dc.html",
+    "Timeline-zn11.dc.html",
+    "Wizard-4xys.dc.html",
+    "MobilePlan-e1is.dc.html",
+    "MobileTimeline-cq1s.dc.html",
+    "Sector-Schedule.dc.html",
+    "Sector-Availability.dc.html",
+    "Sector-NewRace.dc.html",
+    "Sector-PhoneSchedule.dc.html",
+    "Sector-PhoneAvailability.dc.html",
+    "Shift-Schedule.dc.html",
+    "Shift-Availability.dc.html",
+    "Shift-NewRace.dc.html",
+    "Shift-PhoneSchedule.dc.html",
+    "Shift-PhoneAvailability.dc.html",
+    "Paddock-Schedule.dc.html",
+    "Paddock-Availability.dc.html",
+    "Paddock-NewRace.dc.html",
+    "Paddock-PhoneSchedule.dc.html",
+    "Paddock-PhoneAvailability.dc.html",
+    "Delta-Schedule.dc.html",
+    "Delta-Availability.dc.html",
+    "Delta-NewRace.dc.html",
+    "Delta-PhoneSchedule.dc.html",
+    "Delta-PhoneAvailability.dc.html",
+    "Main-TimingBoard.dc.html",
+    "Timeline-TimingBoard.dc.html",
+    "Wizard-TimingBoard.dc.html",
+    "MobilePlan-TimingBoard.dc.html",
+    "MobileTimeline-TimingBoard.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-afddxc",
+      "name": "Page 1 copy"
+    }
+  ],
+  "title": "Race Planner UX prototypes (Copy)"
+}

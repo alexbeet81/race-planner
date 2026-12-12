@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schedule, Plan mode (phone) · Timing board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#38bdf8}a:hover{color:#7dd3fc}
+select,button,input{font:inherit}
+select:focus,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.mp-noscroll{scrollbar-width:none}.mp-noscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 15px; position: relative; overflow: hidden">
+  <div style="height: 100%; overflow-y: auto; padding: 0 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+
+    <header style="position: sticky; top: 0; z-index: 20; flex: none; background: #18181b; border-bottom: 1px solid #26262a; padding: 4px 12px 8px 4px">
+      <div style="display: flex; align-items: center; gap: 4px">
+        <a href="#" aria-label="All Races" style="width: 44px; height: 44px; flex: none; display: grid; place-items: center; color: #a1a1aa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+        <span style="flex: 1; min-width: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Le Mans 24 · Team Beet</span>
+        <div role="img" aria-label="Ted (you), Alex and Stephen have the Race open" style="display: flex; flex: none">
+          <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #f472b6; box-shadow: 0 0 0 2px #18181b">T</span>
+          <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #38bdf8; box-shadow: 0 0 0 2px #18181b; margin-left: -6px">A</span>
+          <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #a3e635; box-shadow: 0 0 0 2px #18181b; margin-left: -6px">S</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding-left: 12px; margin-top: 2px">
+        <button onClick="{{toggleNav}}" aria-haspopup="true" aria-expanded="{{navOpen}}" aria-label="Page: Schedule. Open the Race menu" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 8px; background: #0b0b0d; border: 1px solid #3f3f46; border-bottom: 2px solid #facc15; color: #fff; font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer">Schedule<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <div style="flex: 1"></div>
+        <div style="text-align: right; font-size: 13px; line-height: 1.35">
+          <div style="color: #d4d4d8; font-variant-numeric: tabular-nums">{{countdown}}</div>
+          <div role="status" style="color: {{saveColour}}">{{saveText}}</div>
+        </div>
+      </div>
+      <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="Race" style="position: absolute; left: 12px; right: 12px; top: 100%; margin-top: 6px; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 6px; box-shadow: 0 16px 40px #000c; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+            <a href="{{n.href}}" aria-current="{{n.current}}" onClick="{{n.go}}" style="{{n.style}}"><span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em">{{n.label}}</span><span style="font-size: 13px; color: #a1a1aa">{{n.hint}}</span></a>
+          </sc-for>
+          <a href="#" style="margin-top: 4px; border-top: 1px solid #26262a; padding: 0 12px; min-height: 48px; display: flex; align-items: center; font-size: 14px; color: #a1a1aa; text-decoration: none">← All Races</a>
+        </nav>
+      </sc-if>
+    </header>
+
+    <div role="group" aria-label="Preview the page at" class="mp-noscroll" style="display: flex; align-items: center; gap: 4px; padding: 0 16px; font-size: 12px; color: #71717a; overflow-x: auto">
+      <span style="padding-right: 2px; flex: 0 0 auto">Preview:</span>
+      <sc-for list="{{phases}}" as="ph" hint-placeholder-count="3">
+        <button onClick="{{ph.go}}" aria-pressed="{{ph.on}}" style="{{ph.style}}">{{ph.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{soon}}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Race day" style="margin: 0 16px; background: #18181b; border: 1.5px solid {{first.colour}}; border-radius: 8px; padding: 12px 14px">
+        <div style="font-size: 13px; color: #a1a1aa">Race day · Green Flag in</div>
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 33px; color: #fff; line-height: 1; font-variant-numeric: tabular-nums">{{greenIn}}</div>
+        <div style="font-size: 14px; color: #d4d4d8; margin-top: 4px">First Stint: <span style="color: #fff; font-weight: 600">{{first.driver}}</span>, in the car by {{first.local}} {{first.zone}}</div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+      <div style="margin: 0 16px; display: flex; align-items: baseline; gap: 8px">
+        <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 18px; color: #fff">Race day</span>
+        <div style="flex: 1"></div>
+        <span style="font-size: 13px; color: #a1a1aa">Now</span>
+        <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 18px; color: #fff; font-variant-numeric: tabular-nums">{{rnow}} UTC</span>
+      </div>
+      <section aria-label="On track" style="margin: 0 16px; background: #18181b; border: 1.5px solid {{cur.colour}}; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #a1a1aa">
+          <span>On track · Stint {{cur.num}}</span>
+          <span>{{cur.extra}}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 26px; color: #fff; line-height: 1">{{cur.driver}}</span>
+          <span style="font-size: 14px; color: #d4d4d8">Planned End {{cur.end}}</span>
+        </div>
+        <div style="height: 8px; background: #26262a; border-radius: 6px"><div style="{{progress}}"></div></div>
+        <div style="font-size: 13px; color: #a1a1aa">About lap {{lapNow}} of {{cur.laps}} · Ideal In-Lap {{cur.inLap}}</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #26262a; padding-top: 8px">
+          <span id="mp-laps-card" style="font-size: 14px; color: #d4d4d8">Actual Laps</span>
+          <div role="group" aria-labelledby="mp-laps-card" style="display: flex; align-items: center; gap: 4px">
+            <button onClick="{{lapsDown}}" aria-label="One lap fewer" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">−</button>
+            <span aria-live="polite" style="min-width: 40px; text-align: center; font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff">{{rlaps}}</span>
+            <button onClick="{{lapsUp}}" aria-label="One lap more" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">+</button>
+          </div>
+        </div>
+        <button onClick="{{tap}}" style="min-height: 56px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 18px; cursor: pointer">Car rejoined</button>
+        <button onClick="{{other}}" style="align-self: center; min-height: 40px; background: transparent; border: 0; color: #facc15; text-decoration: underline; cursor: pointer; font-size: 14px">Enter a different time</button>
+      </section>
+      <section aria-label="Next" style="margin: 0 16px; background: #111113; border: 1.5px solid {{next.colour}}; border-radius: 8px; padding: 12px 14px">
+        <div style="font-size: 13px; color: #a1a1aa">Next · Stint {{next.num}}</div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap">
+          <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff">{{next.driver}}</span>
+          <span style="font-size: 14px; color: #fff">in the car by {{next.local}} {{next.zone}}</span>
+        </div>
+        <div style="font-size: 13px; color: #a1a1aa">{{next.start}} UTC · {{next.extra}}</div>
+      </section>
+      <section aria-label="Coming up" style="margin: 0 16px; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 4px 14px 6px">
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; color: #a1a1aa; padding: 8px 0 4px">Coming up</div>
+        <sc-for list="{{later}}" as="l" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #26262a; font-size: 14px">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: {{l.colour}}"></span>
+            <span style="color: #a1a1aa; width: 28px">#{{l.num}}</span>
+            <span style="color: #fff; flex: 1">{{l.driver}}</span>
+            <span style="color: #d4d4d8; font-variant-numeric: tabular-nums">{{l.start}}–{{l.end}} UTC</span>
+          </div>
+        </sc-for>
+      </section>
+      <section aria-label="Recorded stops" style="margin: 0 16px; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 4px 14px 6px">
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; color: #a1a1aa; padding: 8px 0 4px">Recorded stops</div>
+        <sc-for list="{{done}}" as="d" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #26262a; font-size: 14px">
+            <span style="color: #a1a1aa; width: 28px">#{{d.num}}</span>
+            <span style="color: #fff; flex: 1">{{d.driver}}</span>
+            <span style="color: #d4d4d8; font-variant-numeric: tabular-nums">{{d.laps}} laps · {{d.end}}</span>
+            <span style="color: {{d.deltaColour}}; width: 64px; text-align: right">{{d.delta}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <button onClick="{{toSchedule}}" style="margin: 0 16px; min-height: 44px; background: transparent; border: 0; color: #facc15; cursor: pointer; font-size: 14px; text-decoration: underline">Jump to the full Schedule ↓</button>
+    </sc-if>
+
+    <section aria-label="Fair Share" class="mp-noscroll" style="display: flex; gap: 6px; padding: 0 16px; overflow-x: auto">
+      <sc-for list="{{share}}" as="s" hint-placeholder-count="4">
+        <div style="flex: 0 0 auto; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 6px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 2px">
+          <span><span style="{{s.tag}}">{{s.name}}</span></span>
+          <span style="color: #d4d4d8; font-variant-numeric: tabular-nums">{{s.stints}} Stints · {{s.laps}} laps</span>
+          <span style="color: {{s.okColour}}; font-size: 12px">{{s.okText}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <div role="list" aria-label="Stints" style="padding: 0 16px">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="8">
+        <div role="listitem" id="{{c.rowId}}">
+          <button onClick="{{c.open}}" style="{{c.rowStyle}}">
+            <span style="width: 56px; flex: none; font-variant-numeric: tabular-nums; line-height: 1.2"><span style="display: block; color: #fff; font-weight: 600">{{c.start}}</span><span style="display: block; color: #a1a1aa; font-size: 13px">{{c.end}}</span></span>
+            <span style="flex: 1; min-width: 0">
+              <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="display: inline-flex; align-items: stretch; height: 26px"><span style="display: inline-grid; place-items: center; min-width: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 6px 0 0 6px; background: {{c.colour}}; color: #0b0b0d; font-weight: 600; font-size: 13px">{{c.num}}</span><span style="display: inline-flex; align-items: center; padding: 0 8px; box-sizing: border-box; border: 2px solid {{c.colour}}; border-left: 0; border-radius: 0 6px 6px 0; background: #0b0b0d; color: #fff; font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap">{{c.driverName}}</span></span><sc-if value="{{c.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="{{c.badgeStyle}}">{{c.badge}}</span></sc-if></span>
+              <span style="display: block; font-size: 12px; color: #a1a1aa">{{c.extra}}</span>
+              <sc-if value="{{c.hasWarn}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 13px; color: #facc15">{{c.warn}}</span></sc-if>
+              <span style="display: block; font-size: 12px; color: {{c.statusColour}}">{{c.status}}</span>
+            </span>
+            <span aria-hidden="true" style="color: #52525b; font-size: 22px">›</span>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+
+    <p style="margin: 0; padding: 0 16px; font-size: 12px; color: #71717a">Tap a Stint to change its Driver, Fuel Mode, tyres or pace. Changes save as you make them. Prototype only: sample data.</p>
+  </div>
+
+  <sc-if value="{{hasEd}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #000a; display: flex; align-items: flex-end; z-index: 10">
+      <div role="dialog" aria-modal="true" aria-label="Stint {{ed.num}}" style="width: 100%; max-height: 88%; overflow-y: auto; box-sizing: border-box; background: #18181b; border-top: 1px solid #3f3f46; border-radius: 18px 18px 0 0; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+          <div>
+            <div style="font-size: 13px; color: #a1a1aa">Stint {{ed.num}} of {{count}}</div>
+            <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums">{{ed.day}} {{ed.start}}–{{ed.end}} UTC</div>
+            <div style="font-size: 13px; color: #a1a1aa">Time of Day {{ed.tod}}</div>
+          </div>
+          <button onClick="{{closeEd}}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-weight: 600; cursor: pointer">Done</button>
+        </div>
+
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Driver
+          <span style="position: relative; display: block">
+          <select value="{{ed.driver}}" onChange="{{ed.onDriver}}" style="{{ed.driverStyle}}">
+            <sc-for list="{{ed.opts}}" as="o"><option value="{{o.v}}">{{o.l}}</option></sc-for>
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" style="position: absolute; right: 14px; top: 50%; margin-top: -6px; pointer-events: none; color: #a1a1aa"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </label>
+
+        <div>
+          <div id="mp-fuel" style="font-size: 13px; color: #a1a1aa; margin-bottom: 4px">Fuel Mode</div>
+          <div role="group" aria-labelledby="mp-fuel" style="display: flex; background: #0b0b0d; border: 1px solid #3f3f46; border-radius: 8px; padding: 2px">
+            <button onClick="{{ed.onStd}}" aria-pressed="{{ed.isStd}}" style="{{ed.stdStyle}}">Standard</button>
+            <button onClick="{{ed.onSave}}" aria-pressed="{{ed.isSave}}" style="{{ed.saveStyle}}">Fuel-save</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: flex-end">
+          <div style="flex: 1">
+            <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 4px">Tyres</div>
+            <button onClick="{{ed.onTyres}}" aria-pressed="{{ed.tyres}}" style="{{ed.tyresStyle}}"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" style="{{ed.tyreIcon}}"><circle cx="12" cy="12" r="9" fill="none" stroke="#2a2a2f" stroke-width="5"></circle><circle cx="12" cy="12" r="11.4" fill="none" stroke="currentColor" stroke-width="1"></circle><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="9 2.9"></circle><circle cx="12" cy="12" r="5.6" fill="#0b0b0d" stroke="#a1a1aa" stroke-width=".9"></circle><path d="M12 9.6V6.6M14.3 11.3l2.8-.9M13.4 14l1.8 2.4M10.6 14l-1.8 2.4M9.7 11.3l-2.8-.9" stroke="#a1a1aa" stroke-width="1" stroke-linecap="round" fill="none"></path><circle cx="12" cy="12" r="1.9" fill="currentColor"></circle></svg><span>{{ed.tyresText}}</span></button>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Pace Adj. (s)
+            <input inputMode="decimal" aria-invalid="{{ed.paceBad}}" value="{{ed.pace}}" placeholder="0" onChange="{{ed.onPaceType}}" onBlur="{{ed.onPaceSave}}" onKeyDown="{{ed.onPaceKey}}" style="{{ed.paceStyle}}">
+          </label>
+        </div>
+        <div style="font-size: 12px; color: #f87171; margin-top: -8px">{{ed.paceError}}</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; border-top: 1px solid #26262a; padding-top: 10px; font-variant-numeric: tabular-nums">
+          <div><div style="font-size: 12px; color: #a1a1aa">Laps</div><div style="font-size: 17px; color: #fff">{{ed.laps}}</div></div>
+          <div><div style="font-size: 12px; color: #a1a1aa">Lap Time</div><div style="font-size: 17px; color: #fff">{{ed.lap}}</div></div>
+          <div><div style="font-size: 12px; color: #a1a1aa">{{ed.localLabel}}</div><div style="font-size: 17px; color: #fff">{{ed.local}}</div></div>
+        </div>
+
+        <sc-if value="{{ed.hasActual}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; border-top: 1px solid #26262a; padding-top: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a1a1aa">Actual End<input value="{{ed.aEnd}}" onChange="{{ed.onAEnd}}" placeholder="–" style="width: 100%; box-sizing: border-box; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; min-height: 40px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a1a1aa">Actual Laps<input inputMode="numeric" value="{{ed.aLaps}}" onChange="{{ed.onALaps}}" placeholder="–" style="width: 100%; box-sizing: border-box; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; min-height: 40px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a1a1aa">In-Lap<input inputMode="numeric" value="{{ed.aIn}}" onChange="{{ed.onAIn}}" placeholder="–" style="width: 100%; box-sizing: border-box; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; min-height: 40px"></label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ed.hasWarn}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #facc1514; border: 1px solid #facc1555; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #fde047">{{ed.warn}}</div>
+        </sc-if>
+        <div style="font-size: 13px; color: {{ed.statusColour}}; min-height: 18px">{{ed.status}}</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #000a; display: flex; align-items: flex-end">
+      <div role="dialog" aria-modal="true" aria-label="Record the stop" style="width: 100%; background: #18181b; border-top: 1px solid #3f3f46; border-radius: 18px 18px 0 0; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 18px; color: #fff">Record Stint {{cur.num}}'s stop?</div>
+        <label style="display: flex; justify-content: space-between; align-items: center; color: #d4d4d8">Actual End (UTC)<input value="{{sheetTime}}" readOnly="{{frozen}}" onChange="{{typeTime}}" inputMode="numeric" aria-describedby="mp-frozen" style="width: 130px; text-align: right; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; font-size: 20px; font-variant-numeric: tabular-nums; min-height: 44px; box-sizing: border-box"></label>
+        <div id="mp-frozen" style="font-size: 13px; color: #a1a1aa; margin-top: -8px">{{frozenNote}}</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; color: #d4d4d8">
+          <span id="mp-laps">Actual Laps</span>
+          <div role="group" aria-labelledby="mp-laps" style="display: flex; align-items: center; gap: 4px">
+            <button onClick="{{lapsDown}}" aria-label="One lap fewer" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">−</button>
+            <span aria-live="polite" style="min-width: 40px; text-align: center; font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff">{{rlaps}}</span>
+            <button onClick="{{lapsUp}}" aria-label="One lap more" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">+</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; color: #d4d4d8"><span>In-Lap</span><span style="color: #fff">{{inLapNow}}</span></div>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button onClick="{{cancel}}" style="flex: 1; min-height: 52px; border-radius: 8px; background: transparent; color: #e4e4e7; border: 1px solid #52525b; cursor: pointer">Cancel</button>
+          <button onClick="{{confirm}}" style="flex: 2; min-height: 52px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-weight: 600; cursor: pointer">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 16px; background: #fafafa; color: #0b0b0d; border-radius: 8px; padding: 8px 8px 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; box-shadow: 0 8px 24px #0008">
+      <span style="flex: 1">{{toast}}</span>
+      <button onClick="{{undo}}" style="min-height: 44px; background: transparent; border: 0; color: #b45309; font-weight: 600; cursor: pointer; padding: 0 8px">Undo</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{closeNav}}" aria-label="Close the Race menu" style="position: absolute; inset: 0; z-index: 15; background: #0009; border: 0; cursor: default"></button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const map = { A: 'Alex', T: 'Ted', S: 'Stephen', W: 'Stewart' };
+    this.state = { stints: 'AATTSSWWAATTSSWWAATTSSWWAATTSS'.split('').map((k) => ({ d: map[k], fuel: 'std', tyres: false, pace: '' })), status: {}, drafts: {}, errors: {}, actuals: {}, toast: '', last: null, ed: null,
+      phase: 'live', now: 1214 * 60, pre: 659 * 60, cur: 8, shift: 25, rlaps: 13, sheet: false, frozen: null, rhist: [], undoKind: 'plan',
+      rec: [{ num: 8, driver: 'Stewart', laps: 13, end: '19:33:48', delta: 25 }, { num: 7, driver: 'Stewart', laps: 13, end: '18:39:12', delta: 23.9 }, { num: 6, driver: 'Stephen', laps: 13, end: '17:44:30', delta: 22.8 }] };
+  }
+  componentDidMount() { this.iv = setInterval(() => this.setState((s) => ({ now: s.now + 1, pre: Math.min(720 * 60, s.pre + 1) })), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.tt); }
+  mark(i, s) { this.setState((st) => ({ status: { ...st.status, [i]: s } })); }
+  change(i, patch, label) {
+    const stints = this.state.stints.slice(); const prev = stints[i]; stints[i] = { ...prev, ...patch };
+    this.setState({ stints, toast: 'Stint ' + (i + 1) + ': ' + label, last: { i, prev }, undoKind: 'plan' }); this.mark(i, 'saving');
+    clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 6000);
+    setTimeout(() => this.mark(i, 'saved'), 600); setTimeout(() => this.mark(i, ''), 2600);
+  }
+  savePace(i) {
+    const raw = this.state.drafts[i]; if (raw === undefined) return;
+    const v = raw.trim(); const n = Number(v);
+    if (v !== '' && (isNaN(n) || Math.abs(n) > 5)) { this.setState({ errors: { ...this.state.errors, [i]: 'Use a number from −5 to 5' } }); return; }
+    const drafts = { ...this.state.drafts }; delete drafts[i]; const errors = { ...this.state.errors }; delete errors[i];
+    this.setState({ drafts, errors });
+    if (v !== this.state.stints[i].pace) this.change(i, { pace: v }, 'Pace Adjustment ' + (v || '0') + ' s');
+  }
+  goTo(i) { const el = document.getElementById('mp-row-' + i); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  navVals(cur) {
+    const NAV = [['Schedule', 'MobilePlan-TimingBoard.dc.html', 'Every Stint, in order'], ['Availability', 'MobileTimeline-TimingBoard.dc.html', 'When each Driver can race'], ['Drivers', '#', 'Lap times and pace'], ['Settings', '#', 'Race setup']];
+    return {
+      navOpen: !!this.state.navOpen,
+      toggleNav: () => this.setState({ navOpen: !this.state.navOpen }),
+      closeNav: () => this.setState({ navOpen: false }),
+      navItems: NAV.map(([l, h, d]) => ({ label: l, href: h, hint: d, current: l === cur ? 'page' : 'false', go: () => this.setState({ navOpen: false }),
+        style: 'display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:52px;padding:6px 12px;border-radius:8px;text-decoration:none;color:#fff;' + (l === cur ? 'background:#26262a;box-shadow:inset 0 0 0 1px #38bdf866' : 'background:transparent') }))
+    };
+  }
+  renderVals() {
+    const S = this.state; const live = S.phase === 'live'; const soon = S.phase === 'soon';
+    const DR = { Alex: ['#38bdf8', 1, 'London'], Ted: ['#f472b6', 1, 'London'], Stephen: ['#a3e635', 2, 'Berlin'], Stewart: ['#c084fc', -4, 'New York'] };
+    const BLOCK = { Ted: [[1080, 1200]], Stewart: [[1500, 1800]] };
+    const fm = (m) => { const x = Math.round(m); const d = x >= 1440 ? 'Sun ' : 'Sat '; const h = Math.floor(x / 60) % 24, mi = x % 60; return d + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); };
+    const hm = (m) => fm(((m % 1440) + 1440) % 1440).slice(4);
+    const lt = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+    const opts = [{ v: '', l: 'Unassigned' }].concat(Object.keys(DR).map((n) => ({ v: n, l: n })));
+    const cards = []; const share = {}; let t = 720; const end = 2160; let raceLaps = 0; let run = 0; let prev = null; let pace = 0;
+    const seg = (on, hi) => 'flex:1;min-height:40px;border:0;border-radius:6px;cursor:pointer;' + (on ? 'background:' + hi + ';color:#0b0b0d;font-weight:600' : 'background:transparent;color:#a1a1aa');
+    S.stints.forEach((s, i) => {
+      if (t >= end) return;
+      if (s.pace !== '') pace = Number(s.pace) || 0;
+      const tod = (t + 180) % 1440; const night = tod >= 1290 || tod < 360; const save = s.fuel === 'save';
+      const lap = ((night ? 244.0 : 238.4) + pace) * (save ? 1.006 : 1); const maxLaps = save ? 14 : 13;
+      let laps = maxLaps; let dur = (laps * lap + 68 + (s.tyres ? 25 : 0)) / 60; let last = false;
+      if (t + dur >= end) { laps = Math.ceil((end - t) * 60 / lap); dur = laps * lap / 60; last = true; }
+      raceLaps += laps; run = s.d && s.d === prev ? run + 1 : 1; prev = s.d;
+      const warns = [];
+      (BLOCK[s.d] || []).forEach(([a, b]) => { if (t < b && t + dur > a) warns.push(s.d + ' is blocked ' + hm(a) + '–' + hm(b)); });
+      if (run > 2) warns.push(s.d + "'s 3rd Stint in a row");
+      if (!s.d) warns.push('No Driver');
+      if (last) warns.push(laps > maxLaps ? 'Fuel runs out on lap ' + maxLaps + ' of ' + laps : 'To the flag: ' + (laps * 3.05).toFixed(1) + ' L');
+      if (s.d) { share[s.d] = share[s.d] || { stints: 0, laps: 0 }; share[s.d].stints++; share[s.d].laps += laps; }
+      const c = s.d ? DR[s.d][0] : '#52525b'; const st = S.status[i] || ''; const mine = s.d === 'Ted';
+      const draft = S.drafts[i]; const err = S.errors[i] || ''; const act = S.actuals[i] || {};
+      const done = live && i < S.cur; const onTrack = live && i === S.cur; const here = i === S.idx;
+      const setAct = (k) => (e) => this.setState({ actuals: { ...S.actuals, [i]: { ...act, [k]: e.target.value } } });
+      const badge = onTrack ? 'On track' : done ? 'Done' : mine ? 'Your Stint' : '';
+      const off = s.d ? DR[s.d][1] * 60 : 0;
+      cards.push({
+        i, num: i + 1, driver: s.d || '', driverName: s.d || 'No Driver yet', opts, tyres: s.tyres, rowId: 'mp-row-' + i, colour: c,
+        open: () => this.setState({ ed: i }),
+        extra: [last ? laps + ' laps to flag' : laps + ' laps', save ? 'Fuel-save' : 'Standard', s.tyres ? 'Tyres' : '', s.pace !== '' ? 'Pace ' + s.pace + ' s' : '', night ? 'Night' : ''].filter(Boolean).join(' · '),
+        rowStyle: 'width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:inherit;font-size:15px;padding:10px 4px;border:0;border-top:1px solid #26262a;min-height:64px;'
+          + (onTrack ? 'background:#facc1514;box-shadow:inset 0 0 0 1.5px #facc15;border-radius:8px' : mine ? 'background:#f472b60f' : 'background:transparent') + (done ? ';opacity:.6' : ''),
+        hasBadge: !!badge, badge,
+        badgeStyle: 'font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;' + (onTrack ? 'background:#facc15;color:#0b0b0d' : done ? 'background:#26262a;color:#a1a1aa' : 'background:#f472b633;color:#f9a8d4'),
+        day: fm(t).slice(0, 3), start: hm(t), end: hm(t + dur), tod: hm(tod) + (night ? ' · night' : ''),
+        driverStyle: 'width:100%;background:#0b0b0d;color:#fff;border:2px solid ' + c + ';border-radius:8px;padding:8px 40px 8px 12px;min-height:44px;font-size:15px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;appearance:none;-webkit-appearance:none;cursor:pointer',
+        onDriver: (e) => this.change(i, { d: e.target.value }, 'Driver → ' + (e.target.value || 'Unassigned')),
+        isStd: !save, isSave: save, stdStyle: seg(!save, '#e4e4e7'), saveStyle: seg(save, '#facc15'),
+        onStd: () => { if (save) this.change(i, { fuel: 'std' }, 'Fuel Mode → Standard'); },
+        onSave: () => { if (!save) this.change(i, { fuel: 'save' }, 'Fuel Mode → Fuel-save'); },
+        tyresText: s.tyres ? 'New tyres' : 'Same tyres',
+        tyreIcon: 'display:block;flex:none;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),color .2s;color:' + (s.tyres ? '#facc15' : '#71717a') + ';transform:rotate(' + (s.tyres ? 216 : 0) + 'deg) scale(' + (s.tyres ? 1.08 : 1) + ')',
+        tyresStyle: 'width:100%;min-height:44px;border-radius:8px;cursor:pointer;text-align:left;padding:0 12px 0 8px;display:flex;align-items:center;gap:8px;font-size:15px;transition:background .2s;' + (s.tyres ? 'background:#facc1522;color:#fff;border:1px solid #facc1566' : 'background:#0b0b0d;color:#d4d4d8;border:1px solid #3f3f46'),
+        onTyres: () => this.change(i, { tyres: !s.tyres }, !s.tyres ? 'change tyres' : 'no tyre change'),
+        pace: draft !== undefined ? draft : s.pace, paceError: err, paceBad: !!err,
+        paceStyle: 'width:96px;box-sizing:border-box;background:#0b0b0d;color:#fff;border:1px solid ' + (err ? '#f87171' : draft !== undefined ? '#facc15' : '#3f3f46') + ';border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px',
+        onPaceType: (e) => this.setState({ drafts: { ...S.drafts, [i]: e.target.value } }),
+        onPaceSave: () => this.savePace(i),
+        onPaceKey: (e) => { if (e.key === 'Enter') { e.target.blur(); } else if (e.key === 'Escape') { const drafts = { ...S.drafts }; delete drafts[i]; const errors = { ...S.errors }; delete errors[i]; this.setState({ drafts, errors }); } },
+        laps: last ? laps + ' to flag' : String(laps), lap: lt(lap),
+        localLabel: s.d ? s.d + "'s time" : 'Local time', local: s.d ? hm(t + off) + '–' + hm(t + dur + off) : '–',
+        hasActual: live && i <= S.cur,
+        aEnd: act.end ?? (done ? hm(t + dur + 0.4) : ''), aLaps: act.laps ?? (done ? String(laps) : ''), aIn: act.inl ?? (done ? String(i * 13 + laps) : ''),
+        onAEnd: setAct('end'), onALaps: setAct('laps'), onAIn: setAct('inl'),
+        hasWarn: warns.length > 0, warn: warns.join(' · '),
+        status: st === 'saving' ? 'Saving…' : st === 'saved' ? 'Saved' : err ? 'Not saved' : '',
+        statusColour: st === 'saved' ? '#86efac' : err ? '#f87171' : '#a1a1aa'
+      });
+      t += dur;
+    });
+    const count = cards.length; const idx = Math.min(S.idx, count - 1);
+    const drivers = Object.keys(share).length || 1; const fair = Math.floor(raceLaps / drivers);
+    const saving = Object.values(S.status).includes('saving'); const anyErr = Object.keys(S.errors).length > 0;
+
+    const RL = 53.6;
+    const hms = (sec) => { const x = ((Math.floor(sec) % 86400) + 86400) % 86400; return [Math.floor(x / 3600), Math.floor(x / 60) % 60, x % 60].map((n) => String(n).padStart(2, '0')).join(':'); };
+    const rs = (i) => { const d = (S.stints[i] || {}).d || ''; const s = 720 + i * RL + S.shift; const o = d ? DR[d][1] : 0; return { num: i + 1, driver: d || 'Unassigned', colour: d ? DR[d][0] : '#52525b', start: hm(s), extra: ((S.stints[i] || {}).tyres ? 'Change tyres' : 'No tyres') + ' · ' + ((S.stints[i] || {}).fuel === 'save' ? 'Fuel-save' : 'Standard'), end: hm(s + RL), s, local: hm(s + o * 60), zone: d ? DR[d][2] : 'UTC', inLap: (i + 1) * 13, laps: 13 }; };
+    const cur = rs(S.cur); const nowMin = S.now / 60;
+    const frac = Math.max(0, Math.min(1, (nowMin - cur.s) / RL)); const left = Math.max(0, 2160 - nowMin);
+    const toFlag = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+    const greenIn = hms(720 * 60 - S.pre);
+    const fd = S.stints[0].d; const first = { driver: fd || 'Unassigned', colour: fd ? DR[fd][0] : '#52525b', local: hm(720 + (fd ? DR[fd][1] : 0) * 60), zone: fd ? DR[fd][2] : 'UTC' };
+    const PH = [['days', '2 days before'], ['soon', '1 hour before'], ['live', 'Race running']];
+    const navStyle = (off) => 'min-height:44px;padding:0 12px;border-radius:8px;background:transparent;border:1px solid #3f3f46;cursor:' + (off ? 'default' : 'pointer') + ';color:' + (off ? '#52525b' : '#e4e4e7');
+
+    return {
+      ...this.navVals('Schedule'),
+      cards, count, toast: S.toast, live, soon, first, greenIn, sheet: S.sheet,
+      countdown: live ? 'Chequered Flag in ' + toFlag : soon ? 'Green Flag in ' + greenIn : 'Green Flag in 1d 18:42',
+      saveText: anyErr ? '1 change not saved' : saving ? 'Saving…' : 'All changes saved', saveColour: anyErr ? '#f87171' : saving ? '#a1a1aa' : '#86efac',
+      phases: PH.map(([k, l]) => ({ label: l, on: S.phase === k, style: 'flex:0 0 auto;min-height:34px;padding:4px 10px;border-radius:6px;cursor:pointer;' + (S.phase === k ? 'background:#26262a;color:#fff;border:1px solid #52525b' : 'background:transparent;color:#a1a1aa;border:1px solid #26262a'),
+        go: () => { this.setState({ phase: k }); if (k === 'live') setTimeout(() => this.goTo(this.state.cur), 60); } })),
+      share: Object.keys(DR).map((n) => { const v = share[n] || { stints: 0, laps: 0 }; const ok = v.laps >= fair * 0.9; return { name: n, stints: v.stints, laps: v.laps, tag: 'display:inline-flex;align-items:center;height:26px;padding:0 8px;box-sizing:border-box;border-radius:6px;border:2px solid ' + DR[n][0] + ';background:#0b0b0d;color:#fff;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap', dot: 'width:8px;height:8px;border-radius:50%;background:' + DR[n][0], okText: ok ? 'Fair Share met' : 'Below Fair Share', okColour: ok ? '#a1a1aa' : '#f87171' }; }),
+      hasEd: S.ed !== null && !!cards.find((x) => x.i === S.ed), ed: cards.find((x) => x.i === S.ed) || cards[0],
+      closeEd: () => { if (S.drafts[S.ed] !== undefined) this.savePace(S.ed); this.setState({ ed: null }); },
+      cur, next: rs(S.cur + 1), rnow: hms(S.now), rlaps: S.rlaps,
+      progress: 'height:8px;border-radius:6px;background:' + cur.colour + ';width:' + Math.round(frac * 100) + '%',
+      lapNow: Math.max(1, Math.ceil(frac * 13)), inLapNow: cur.inLap - 13 + S.rlaps, sheetTime: S.frozen !== null ? hms(S.frozen) : (S.typed || ''), frozen: S.frozen !== null,
+      frozenNote: S.frozen !== null ? 'Frozen when you tapped. Confirming later keeps this time.' : 'Type the time the car rejoined, as hh:mm:ss.',
+      typeTime: (e) => this.setState({ typed: e.target.value }),
+      other: () => this.setState({ sheet: true, frozen: null, typed: hms((cur.s + RL) * 60) }),
+      done: S.rec.slice(0, 3).map((r) => ({ ...r, delta: Math.abs(r.delta) < 0.5 ? 'on plan' : (r.delta > 0 ? '+' : '−') + Math.round(Math.abs(r.delta)) + ' min', deltaColour: r.delta > 0.5 ? '#facc15' : '#86efac' })),
+      later: [2, 3, 4].map((k) => S.cur + k).filter((k) => k < S.stints.length).map(rs),
+      toSchedule: () => { const el = document.getElementById('mp-row-' + S.cur); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+      tap: () => this.setState({ sheet: true, frozen: S.now }),
+      lapsDown: () => this.setState({ rlaps: Math.max(0, S.rlaps - 1) }), lapsUp: () => this.setState({ rlaps: S.rlaps + 1 }),
+      cancel: () => this.setState({ sheet: false, frozen: null }),
+      confirm: () => {
+        const pm = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec((S.typed || '').trim());
+        let endS = S.frozen !== null ? S.frozen : pm ? (+pm[1] * 60 + +pm[2]) * 60 + (+pm[3] || 0) : null; if (endS === null) return;
+        if (endS < 720 * 60) endS += 86400;
+        const behind = endS / 60 - (cur.s + RL);
+        this.setState({ rhist: S.rhist.concat([{ cur: S.cur, shift: S.shift, rlaps: S.rlaps, rec: S.rec }]), rec: [{ num: cur.num, driver: cur.driver, laps: S.rlaps, end: hms(endS), delta: S.shift + behind }].concat(S.rec), cur: S.cur + 1, shift: S.shift + behind, rlaps: 13, sheet: false, frozen: null, undoKind: 'race', toast: 'Stint ' + cur.num + ' recorded at ' + hms(endS) + '. Later Stints moved.' });
+        clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 8000);
+        setTimeout(() => this.goTo(this.state.cur), 60);
+      },
+      undo: () => {
+        if (S.undoKind === 'race') { const h = S.rhist; if (!h.length) return; this.setState({ ...h[h.length - 1], rhist: h.slice(0, -1), toast: '' }); return; }
+        const l = S.last; if (!l) return; const stints = S.stints.slice(); stints[l.i] = l.prev; this.setState({ stints, toast: '', last: null }); this.mark(l.i, 'saving'); setTimeout(() => this.mark(l.i, 'saved'), 600); setTimeout(() => this.mark(l.i, ''), 2600);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

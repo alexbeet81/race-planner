@@ -37,6 +37,8 @@ driver's availability windows.
 
 ## Conventions
 - Never read or commit `.env*` or `config/master.key`.
+- Comments are at most 2 lines and say why, not what; longer reasoning belongs in an ADR, `GLOSSARY.md` or the PR.
+  `bin/check-comments` enforces it (CI, and a Claude Code hook after every edit).
 - Keep the production `Dockerfile` and `.devcontainer/Dockerfile` separate; `.dockerignore` excludes `.devcontainer/`.
 
 ## Agent skills

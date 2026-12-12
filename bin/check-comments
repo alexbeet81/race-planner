@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+# Fails on any comment longer than 2 lines (CLAUDE.md, Conventions). `--hook`: a Claude Code PostToolUse hook.
+require "json"
+
+MAX = 2
+COMMENT = %r{\A\s*(#|//|<%#)}
+SCOPE = %r{\A(app|lib|test)/.*\.(rb|js|erb)\z}
+EXEMPT = %r{\Aapp/views/pwa/} # generated
+
+def long_comments(path)
+  File.readlines(path).each_with_index
+    .chunk { |line, _| line.match?(COMMENT) }
+    .filter_map { |comment, lines| "#{path}:#{lines[0][1] + 1}: #{lines.size}-line comment (max #{MAX})" if comment && lines.size > MAX }
+end
+
+def checked?(path) = path.match?(SCOPE) && !path.match?(EXEMPT) && File.file?(path)
+
+root = File.expand_path("..", __dir__)
+Dir.chdir(root)
+paths =
+  if ARGV.delete("--hook")
+    file = JSON.parse($stdin.read).dig("tool_input", "file_path").to_s
+    [ file.delete_prefix("#{root}/") ]
+  elsif ARGV.any? then ARGV
+  else Dir["{app,lib,test}/**/*"]
+  end
+
+problems = paths.select { checked?(it) }.sort.flat_map { long_comments(it) }
+exit if problems.empty?
+
+warn problems, "Cut each to at most #{MAX} lines that say why; longer reasoning belongs in an ADR, the glossary or the PR."
+exit 2

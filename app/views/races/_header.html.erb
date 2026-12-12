@@ -2,7 +2,7 @@
 <%= turbo_stream_from race.token %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
-<%# ── HEADER: logo, breadcrumb, countdown, save status, plan summary, presence and the Race's controls; then the tabs ── %>
+<%# ── HEADER: logo, breadcrumb, countdown, save status, Schedule summary, presence and the Race's controls; then the tabs ── %>
 <% schedule = local_assigns[:schedule] || Schedule.for(race) %>
 <% pages = [
   [ "schedule",     "Schedule",     race_stints_path(race) ],
@@ -10,6 +10,7 @@
   [ "drivers",      "Drivers",      race_drivers_path(race) ],
   [ "settings",     "Settings",     edit_race_path(race) ]
 ] %>
+<% page_name = pages.assoc(active_tab)&.second %>
 <% control = "min-h-11 sm:min-h-7 text-sm sm:text-[13px] px-2 py-0.5 rounded-md transition-colors cursor-pointer" %>
 <% length_h, length_s = race.race_duration.to_i.divmod(3600) %>
 <% stats = { "Race" => "#{length_h} h#{" #{length_s / 60} min" if length_s >= 60} · #{race.green_flag_at.utc.strftime("%a %H:%M UTC")}",
@@ -23,7 +24,7 @@
     <div class="min-w-0">
       <div class="text-[13px] text-zinc-400 truncate">
         <%= link_to "← Races", races_path, class: "text-zinc-400 hover:text-zinc-200" %> ·
-        <h1 class="inline font-normal"><%= race.display_name %></h1> · <%= pages.assoc(active_tab)&.second %>
+        <h1 class="inline font-normal"><%= race.display_name %></h1> · <%= page_name %>
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <span id="countdown" class="font-semibold text-2xl leading-[1.15] text-white"><%= race_countdown(race) %></span>
@@ -35,7 +36,7 @@
     </div>
   </div>
   <div class="hidden sm:block flex-1"></div>
-  <dl id="plan_summary" aria-label="Plan summary" class="hidden sm:flex flex-wrap gap-x-7 gap-y-1.5 m-0">
+  <dl id="schedule_summary" aria-label="Schedule summary" class="hidden sm:flex flex-wrap gap-x-7 gap-y-1.5 m-0">
     <% stats.each do |label, value| %>
       <div>
         <dt class="text-xs text-zinc-400"><%= label %></dt>
@@ -51,7 +52,7 @@
 
   <%# Phone page menu: the current page, opening the four pages and All Races. %>
   <details id="page_menu" class="sm:hidden relative">
-    <summary class="list-none <%= control %> text-white border border-zinc-700">☰ <%= pages.assoc(active_tab)&.second %></summary>
+    <summary class="list-none <%= control %> text-white border border-zinc-700">☰ <%= page_name %></summary>
     <nav aria-label="Pages" class="absolute left-0 mt-2 w-56 z-50 bg-[#0b0b0d] border border-zinc-700 rounded-lg py-1">
       <% pages.each do |key, label, path| %>
         <%= link_to label, path, aria: { current: ("page" if key == active_tab) },

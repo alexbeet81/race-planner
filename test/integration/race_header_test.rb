@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The slim Race header (#53): breadcrumb, name, countdown, save status, plan summary, four tabs and a phone page menu.
+# The slim Race header (#53): breadcrumb, name, countdown, save status, Schedule summary, four tabs and a phone page menu.
 # Race one: Green Flag 2026-09-19 08:00 UTC, 24 h.
 class RaceHeaderTest < ActionDispatch::IntegrationTest
   setup { @race = races(:one) }
@@ -15,7 +15,7 @@ class RaceHeaderTest < ActionDispatch::IntegrationTest
       assert_select "h1", "Britcar 24h"
       assert_select "#countdown", "Green Flag in 3d 03:30"
       assert_select "#save_status", "All changes saved"
-      assert_select "dl#plan_summary" do
+      assert_select "dl#schedule_summary" do
         assert_equal [ "Race", "Stints", "Planned laps", "Fair Share" ], css_select("dt").map(&:text)
         assert_equal [ "24 h · Sat 08:00 UTC", schedule.stints.size.to_s, schedule.expected_total_laps.to_s,
                        "#{schedule.fair_share.ceil} laps" ], css_select("dd").map(&:text)

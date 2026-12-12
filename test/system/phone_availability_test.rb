@@ -16,6 +16,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     visit race_driver_availabilities_url(@race)
     select name, from: "Who are you?"
     click_on "Set"
+    assert_text "#{name} (you)" # the page has loaded, so a lock taken next isn't rendered into it
   end
 
   test "Team Availability shows every Driver's lane with their Stints, and whose Availability to edit" do
@@ -118,6 +119,24 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     find(:button, "09:00 BST: Not set, Stint 1").click
     within("#save_status") { assert_text "Saved" }
     assert_equal 1, DriverAvailability.where(driver: @alex, window_start_at: "2026-09-19 08:00").count
+  end
+
+  test "while another tab holds the lock, the phone shows Someone else is editing and refuses taps" do
+    pick_you "Alex"
+    assert_no_text "Someone else is editing"
+    EditLock.take(@race, "another tab") # broadcast, as a desktop tab's press would
+
+    assert_text "Someone else is editing"
+    page.execute_script("window.sent = 0; const fetch = window.fetch; window.fetch = (...args) => (window.sent++, fetch(...args))")
+    find(:button, "10:00 BST: Not set").click
+    assert_selector :button, "10:00 BST: Not set"
+    sleep 0.5
+    assert_equal 0, page.evaluate_script("window.sent") # refused before it starts: no lock take, no save
+
+    EditLock.release(@race, "another tab")
+    assert_no_text "Someone else is editing"
+    find(:button, "10:00 BST: Not set").click
+    within("#save_status") { assert_text "Saved" }
   end
 
   private

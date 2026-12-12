@@ -46,9 +46,11 @@
       <p class="font-body text-sm text-amber-400">Editing <%= editing.name %>'s Availability. <%= editing.name %> will see you changed it.</p>
     <% end %>
 
-    <%= form_with url: paint_race_driver_availabilities_path(race), class: "space-y-3",
-          data: { controller: "paint", action: "submit->paint#tap",
-                  paint_colours_value: slot_colours_json, paint_lock_value: race_edit_lock_path(race) } do |f| %>
+    <%= form_with url: paint_race_driver_availabilities_path(race), class: "space-y-3 group/phone",
+          data: { controller: "paint", action: "submit->paint#tap presence:lock@document->paint#lock turbo:morph@document->paint#holderValueChanged",
+                  paint_colours_value: slot_colours_json, paint_lock_value: race_edit_lock_path(race), paint_holder_value: lock_holder } do |f| %>
+      <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
+      <p role="status" class="hidden group-data-locked/phone:block font-body text-sm text-yellow-400">Someone else is editing</p>
       <%= f.hidden_field :driver_id, value: editing.id %>
       <fieldset class="grid grid-cols-4 gap-2">
         <legend class="sr-only">Paint</legend>
@@ -63,7 +65,7 @@
         <span class="text-zinc-500" aria-live="polite" data-paint-target="hint"></span>
       </label>
 
-      <ol class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
+      <ol class="rounded-xl border border-zinc-800 divide-y divide-zinc-800 group-data-locked/phone:opacity-50">
         <% slots.each do |slot| %>
           <% slot_status = slot_map[[editing.id, slot.to_i]]&.status %>
           <% night = schedule.period_at(slot)&.name == "Night" %>

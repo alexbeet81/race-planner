@@ -24,7 +24,7 @@
         <%= button_to driver ? "#{driver.name}: #{status.capitalize}" : "Unassigned", race_stint_path(race, n), method: :patch,
               params: { lanes: 1, stint: { driver_id: driver&.id } }, id: "assign_#{n}_#{driver&.id || "none"}",
               aria: { pressed: (planned.driver == driver).to_s },
-              class: "min-h-9 rounded border px-3 text-sm cursor-pointer #{slot_colours(status == "not set" ? nil : status)} #{"ring-2 ring-sky-400" if planned.driver == driver}" %>
+              class: "min-h-9 rounded border px-3 text-sm cursor-pointer #{slot_colours(status)} #{"ring-2 ring-sky-400" if planned.driver == driver}" %>
       <% end %>
     </div>
   </div>

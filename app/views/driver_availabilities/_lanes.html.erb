@@ -12,14 +12,14 @@
   <div id="lane_tools" class="flex flex-wrap items-center gap-2">
     <% DriverAvailability::LANE_TOOLS.each do |value| %>
       <button type="button" data-action="lanes#choose" data-lanes-tool-param="<%= value %>" aria-pressed="<%= value == tool %>"
-              class="<%= tool_class %> <%= value == "stints" ? "border-zinc-600 text-white mr-2" : slot_colours(value == "clear" ? nil : value) %>"><%= value.capitalize %></button>
+              class="<%= tool_class %> <%= value == "stints" ? "border-zinc-600 text-white mr-2" : slot_colours(value) %>"><%= value.capitalize %></button>
     <% end %>
 
     <button type="button" data-action="lanes#confirmUnassign" <%= "disabled" if assigned_stints.zero? %>
             class="ml-4 min-h-9 px-3 rounded border border-sky-400/40 hover:border-sky-400/70 font-body text-sm text-sky-400 hover:text-sky-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Unassign all Stints</button>
 
     <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
-    <p role="status" class="hidden group-data-locked/lanes:block ml-4 font-body text-sm text-yellow-400">Someone else is editing</p>
+    <p role="status" class="hidden group-data-locked/lanes:block ml-4 font-body text-sm text-yellow-400"><%= EditLock::REFUSAL %></p>
 
     <% if you %>
       <div role="group" aria-label="Clock" class="ml-auto flex gap-1 font-body text-xs">

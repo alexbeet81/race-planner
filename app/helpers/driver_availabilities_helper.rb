@@ -7,10 +7,11 @@ module DriverAvailabilitiesHelper
     "blocked"   => "bg-red-500/25 bg-[image:repeating-linear-gradient(45deg,rgb(239_68_68/0.45)_0_3px,transparent_3px_7px)] border-red-500/50 hover:border-red-400 text-red-200"
   }.freeze
 
-  def slot_colours(status) = SLOT_COLOURS.fetch(status)
+  NOT_SET = [ "clear", "not set" ].freeze # the Clear tool and a Driver's verdict for a Stint
 
-  # SLOT_COLOURS for the lanes/paint Stimulus controllers' colours value ("clear" is not set).
-  def slot_colours_json = SLOT_COLOURS.transform_keys { it || "clear" }.to_json
+  def slot_colours(status) = SLOT_COLOURS.fetch(status.in?(NOT_SET) ? nil : status)
+
+  def slot_colours_json = SLOT_COLOURS.except(nil).merge(NOT_SET.index_with { SLOT_COLOURS[nil] }).to_json
 
   # A Stint block's place on a lane, as % of the lane (all its slots); cut at the flag.
   def lane_position(race, planned)

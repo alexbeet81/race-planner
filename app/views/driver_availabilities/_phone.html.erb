@@ -50,14 +50,14 @@
           data: { controller: "paint", action: "submit->paint#tap presence:lock@document->paint#lock turbo:morph@document->paint#morphed",
                   paint_colours_value: slot_colours_json, paint_lock_value: race_edit_lock_path(race), paint_holder_value: lock_holder } do |f| %>
       <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
-      <p role="status" class="hidden group-data-locked/phone:block font-body text-sm text-yellow-400">Someone else is editing</p>
+      <p role="status" class="hidden group-data-locked/phone:block font-body text-sm text-yellow-400"><%= EditLock::REFUSAL %></p>
       <%= f.hidden_field :driver_id, value: editing.id %>
       <%# Kept out of morphs: a page loaded for an earlier URL would undo a status picked since. %>
       <div id="phone_paint_tools" class="space-y-3" data-turbo-permanent>
         <fieldset class="grid grid-cols-4 gap-2">
           <legend class="sr-only">Paint</legend>
           <% DriverAvailability::PAINT_STATUSES.each do |value| %>
-            <label class="min-h-11 flex items-center justify-center gap-1.5 rounded border font-body text-sm <%= slot_colours(value == "clear" ? nil : value) %>">
+            <label class="min-h-11 flex items-center justify-center gap-1.5 rounded border font-body text-sm <%= slot_colours(value) %>">
               <%= f.radio_button :status, value, checked: value == status, data: { action: "paint#remember" } %> <%= value.capitalize %>
             </label>
           <% end %>

@@ -1,7 +1,7 @@
 class StintsController < ApplicationController
   before_action :set_race
   # The edit lock (ADR 0003) covers Availability Lanes only: Stint updates from there send `lanes`; the Schedule doesn't.
-  before_action :refuse_during_others_edit, only: %i[update unassign_all], if: -> { action_name == "unassign_all" || params[:lanes] }
+  before_action :refuse_during_others_edit, only: %i[update unassign_all], if: :from_lanes?
 
   # Stint columns the Undo toast describes, in display order.
   UNDO_LABELS = {
@@ -60,6 +60,8 @@ class StintsController < ApplicationController
 
   private
 
+  def from_lanes? = action_name == "unassign_all" || params[:lanes].present? # unassign_all is only on the lanes
+
   # The Undo toast: what changed, and the previous values to send back as an ordinary update.
   # Only this browser sees it (flash); teammates just get the live refresh.
   def undo_for(stint, before)
@@ -90,7 +92,7 @@ class StintsController < ApplicationController
 
   # Plain text, so autosave shows it next to the field and Turbo renders nothing over the page.
   def refuse_during_others_edit
-    render plain: "Someone else is editing", status: :conflict if EditLock.held_by_other?(@race, presence_id)
+    render plain: EditLock::REFUSAL, status: :conflict if EditLock.held_by_other?(@race, presence_id)
   end
 
   def set_race

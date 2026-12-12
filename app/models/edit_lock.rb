@@ -2,11 +2,12 @@
 # first tab wins. A lock idle for STALE_AFTER is cleared by the next take.
 class EditLock < ApplicationRecord
   STALE_AFTER = 10.seconds
+  REFUSAL = "Someone else is editing"
 
   belongs_to :race
 
   scope :stale, -> { where(active_at: ..STALE_AFTER.ago) }
-  scope :fresh, -> { where.not(active_at: ..STALE_AFTER.ago) }
+  scope :fresh, -> { where.not(id: stale) }
 
   # True when `holder` now holds the lock (newly or again).
   def self.take(race, holder)

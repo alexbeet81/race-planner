@@ -1,15 +1,12 @@
-import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { presenceId } from "controllers/presence_controller"
+import { EditLockController, request, statusName } from "controllers/edit_lock"
 
 // Availability Lanes on desktop: Set Availability by dragging along a lane, Assign by dragging a Stint to a lane.
 // Each edit draws at once, takes the edit lock (ADR 0003) and saves on let go; a failed save is undone.
 const DRAG_PX = 5
-const capitalize = (text) => text[0].toUpperCase() + text.slice(1)
 
-export default class extends Controller {
+export default class extends EditLockController {
   static targets = ["unassign"]
-  static values = { colours: Object, lock: String, holder: String } // slot classes by status ("clear" is not set); the lock's URL and holder
 
   choose({ params: { tool } }) {
     this.tool = tool
@@ -17,7 +14,7 @@ export default class extends Controller {
     this.press("tool", tool)
     this.element.querySelectorAll("button[name=to]").forEach((slot) => slot.disabled = tool === "stints")
     if (tool !== "stints") this.element.querySelectorAll("input[name=status]").forEach((input) => input.value = tool)
-    this.remember("tool", tool)
+    this.keepInUrl("tool", tool)
   }
 
   clock({ params: { clock } }) {
@@ -26,18 +23,12 @@ export default class extends Controller {
     this.press("clock", clock)
     const local = clock === "local" ? clock : ""
     this.element.querySelectorAll("input[name=clock]").forEach((input) => input.value = local)
-    this.remember("clock", local)
+    this.keepInUrl("clock", local)
   }
 
   press(kind, value) {
     this.element.querySelectorAll(`[data-lanes-${kind}-param]`).forEach((button) =>
       button.setAttribute("aria-pressed", button.getAttribute(`data-lanes-${kind}-param`) === value))
-  }
-
-  remember(key, value) {
-    const url = new URL(location.href)
-    value ? url.searchParams.set(key, value) : url.searchParams.delete(key)
-    history.replaceState(history.state, "", url) // keeps Turbo's restoration state
   }
 
   confirmUnassign() {
@@ -67,19 +58,6 @@ export default class extends Controller {
     this.element.querySelector("[data-stint-panel-empty]").hidden = Boolean(this.selected)
   }
 
-  lock({ detail: { locked, unlocked } }) {
-    if (locked) this.holderValue = locked
-    else if (unlocked === this.holderValue) this.holderValue = ""
-  }
-
-  holderValueChanged() {
-    this.element.toggleAttribute("data-locked", this.lockedOut)
-  }
-
-  get lockedOut() {
-    return Boolean(this.holderValue) && this.holderValue !== presenceId
-  }
-
   // Set Availability: colour from the pressed half-hour to the one under the pointer, then one save on release.
   start(event) {
     const slot = event.target.closest("button[name=to]")
@@ -91,8 +69,8 @@ export default class extends Controller {
   }
 
   takeLock() {
-    this.keepAlive = setInterval(() => request(this.lockValue, { method: "PATCH" }), 3000)
-    return request(this.lockValue, { method: "POST" })
+    this.keepAlive = setInterval(() => request(this.lockValue, { method: "PATCH" }), 3000) // while the pointer is held
+    return super.takeLock()
   }
 
   extend(event) {
@@ -114,15 +92,6 @@ export default class extends Controller {
     slots.forEach((slot, i) => this.colour(slot, i >= from && i <= to ? status : was[i]))
   }
 
-  colour(slot, status) {
-    slot.classList.remove(...Object.values(this.coloursValue).flatMap((classes) => classes.split(" ")))
-    slot.classList.add(...this.coloursValue[status].split(" "))
-    slot.dataset.status = status
-    const label = slot.getAttribute("aria-label").replace(/[^:]*$/, ` ${status === "clear" ? "Not set" : status[0].toUpperCase() + status.slice(1)}`)
-    slot.setAttribute("aria-label", label)
-    slot.title = label
-  }
-
   async end() {
     const edit = this.edit
     if (!edit || edit.saving) return
@@ -132,11 +101,8 @@ export default class extends Controller {
     body.set("from", edit.first.value)
     body.set("to", edit.last.value)
     body.set("status", edit.status)
-    this.dispatch("saving", { prefix: "lanes" })
-    let response = await edit.locking
-    if (response.ok) response = await request(edit.form.action, { method: "POST", body, headers: { Accept: "application/json" } })
-    if (!response.ok) edit.slots.forEach((slot, i) => this.colour(slot, edit.was[i]))
-    this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409 } })
+    await this.save({ locking: edit.locking, url: edit.form.action, method: "POST", body,
+      undo: () => edit.slots.forEach((slot, i) => this.colour(slot, edit.was[i])) })
     this.edit = null
     if (this.held) Turbo.visit(location.href, { action: "replace" }) // a refresh, morphed like the live one
     this.held = false
@@ -189,8 +155,8 @@ export default class extends Controller {
     if (lane?.dataset.driverId) {
       const status = JSON.parse(block.dataset.verdicts)[lane.dataset.driverId]
       lane.dataset.drop = status
-      lane.classList.add(...this.laneColours(status))
-      lane.querySelector("[data-verdict]").textContent = status === "open" ? "Open: drop here" : `${capitalize(status)} for Stint ${stint}`
+      lane.classList.add(...this.classes(status))
+      lane.querySelector("[data-verdict]").textContent = status === "open" ? "Open: drop here" : `${statusName(status)} for Stint ${stint}`
       text = `${lane.dataset.lane}: ${status}`
     } else if (lane) {
       text = `Stint ${stint} will need a Driver`
@@ -222,14 +188,11 @@ export default class extends Controller {
     }
     drag.saving = true
     this.place(drag.block, track, lane.dataset.colour)
-    this.dispatch("saving", { prefix: "lanes" })
     const body = new FormData()
     body.set("stint[driver_id]", lane.dataset.driverId)
     body.set("lanes", 1)
-    let response = await drag.locking
-    if (response.ok) response = await request(drag.block.dataset.url, { method: "PATCH", body, headers: { Accept: "application/json" } })
-    if (!response.ok) this.place(drag.block, drag.home, drag.colour)
-    this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409 } })
+    const response = await this.save({ locking: drag.locking, url: drag.block.dataset.url, method: "PATCH", body,
+      undo: () => this.place(drag.block, drag.home, drag.colour) })
     this.drag = null
     if (response.ok || this.held) Turbo.visit(location.href, { action: "replace" }) // counts, warnings and the Undo toast catch up
     this.held = false
@@ -242,23 +205,9 @@ export default class extends Controller {
 
   unlight(lane) {
     if (!lane?.dataset.drop) return
-    lane.classList.remove(...this.laneColours(lane.dataset.drop))
+    lane.classList.remove(...this.classes(lane.dataset.drop))
     lane.removeAttribute("data-drop")
     lane.querySelector("[data-verdict]").textContent = ""
   }
-
-  laneColours(status) {
-    return this.coloursValue[status === "not set" ? "clear" : status].split(" ")
-  }
 }
 
-// Never throws: a network failure is a failed response (status 0), never mistaken for a lock conflict (409). Turbo's
-// fetch tags the request so this tab ignores the live refresh its own save causes; X-Presence-Id names the tab.
-export async function request(url, { headers, ...options }) {
-  const csrf = document.querySelector("meta[name=csrf-token]")?.content
-  try {
-    return await Turbo.fetch(url, { ...options, headers: { ...headers, "X-Presence-Id": presenceId, "X-CSRF-Token": csrf } })
-  } catch {
-    return { ok: false, status: 0 }
-  }
-}

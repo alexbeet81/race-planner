@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { REFUSAL } from "controllers/edit_lock"
 
 const SAVED_MS = 3000
 
@@ -21,10 +22,10 @@ export default class extends Controller {
   end({ target, detail }) {
     this.pending = Math.max(0, this.pending - 1)
     const change = this.changes.get(target)
-    const conflict = detail.fetchResponse?.statusCode === 409 // the edit lock: said as Someone else is editing instead
+    const conflict = detail.fetchResponse?.statusCode === 409 // the edit lock: said as REFUSAL instead
     if (detail.success === false && !conflict) this.failed.add(change)
     if (detail.success) this.failed.delete(change)
-    if (detail.success !== undefined) this.lanesFailed = conflict && "Someone else is editing"
+    if (detail.success !== undefined) this.refusal = conflict && REFUSAL
     this.render()
   }
 
@@ -35,7 +36,7 @@ export default class extends Controller {
 
   saved({ detail: { ok, conflict } }) {
     this.pending = Math.max(0, this.pending - 1)
-    this.lanesFailed = !ok && (conflict ? "Someone else is editing" : "Your change wasn't saved")
+    this.refusal = !ok && (conflict ? REFUSAL : "Your change wasn't saved")
     this.justSaved = ok
     clearTimeout(this.timer)
     if (ok) this.timer = setTimeout(() => { this.justSaved = false; this.render() }, SAVED_MS)
@@ -45,8 +46,8 @@ export default class extends Controller {
   render() {
     const failed = this.failed.size
     let text, colour
-    if (this.lanesFailed && !this.pending) {
-      [ text, colour ] = [ this.lanesFailed, "text-red-400" ]
+    if (this.refusal && !this.pending) {
+      [ text, colour ] = [ this.refusal, "text-red-400" ]
     } else if (failed) {
       [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
     } else if (this.pending) {

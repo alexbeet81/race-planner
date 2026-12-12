@@ -15,22 +15,22 @@
   <% end %>
 
   <div class="mb-8">
-    <%= f.label :name, "Race name", class: label_class %>
-    <%= f.text_field :name, placeholder: "Untitled Race",
+    <%= f.label :name, t(".race_name"), class: label_class %>
+    <%= f.text_field :name, placeholder: t(".untitled_race"),
           class: "w-full bg-transparent border-b-2 border-zinc-700 focus:border-sky-400 focus:outline-none text-white font-display font-black uppercase leading-none tracking-tight text-4xl lg:text-5xl placeholder-zinc-700 pb-1 transition-colors" %>
   </div>
 
-  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3">Timing</h3>
+  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3"><%= t(".timing") %></h3>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-    <% { session_start: [ "Session Start", "When the race session opens" ],
-         green_flag: [ "Green Flag", "When racing starts" ] }.each do |prefix, (title, hint)| %>
+    <% { session_start: [ t(".session_start"), t(".session_start_hint") ],
+         green_flag: [ t(".green_flag"), t(".green_flag_hint") ] }.each do |prefix, (title, hint)| %>
       <fieldset class="<%= tile_class %>">
         <legend class="sr-only float-left"><%= title %></legend>
-        <p class="<%= label_class %>" aria-hidden="true"><%= title %> (UTC)</p>
+        <p class="<%= label_class %>" aria-hidden="true"><%= t(".utc", title:) %></p>
         <div class="flex gap-3">
-          <%= f.label :"#{prefix}_date", "#{title} date", class: "sr-only" %>
+          <%= f.label :"#{prefix}_date", t(".date", title:), class: "sr-only" %>
           <%= f.date_field :"#{prefix}_date", class: "#{input_class} flex-1 min-w-0" %>
-          <%= f.label :"#{prefix}_time", "#{title} time", class: "sr-only" %>
+          <%= f.label :"#{prefix}_time", t(".time", title:), class: "sr-only" %>
           <%= hh_mm_field f, :"#{prefix}_time", value: race.public_send(:"#{prefix}_time"), class: "#{input_class} w-16" %>
         </div>
         <p class="<%= hint_class %>"><%= hint %></p>
@@ -38,50 +38,50 @@
     <% end %>
 
     <fieldset class="<%= tile_class %>">
-      <legend class="<%= label_class %> float-left w-full">Duration</legend>
+      <legend class="<%= label_class %> float-left w-full"><%= t(".duration") %></legend>
       <div class="flex items-baseline gap-2 clear-both">
-        <%= f.label :race_duration_hours, "Duration hours", class: "sr-only" %>
+        <%= f.label :race_duration_hours, t(".duration_hours"), class: "sr-only" %>
         <%= f.number_field :race_duration_hours, min: 0, step: 1, placeholder: "24", class: "#{input_class} w-14" %>
-        <span class="<%= unit_class %>">h</span>
-        <%= f.label :race_duration_minutes, "Duration minutes", class: "sr-only" %>
+        <span class="<%= unit_class %>"><%= t(".hours_unit") %></span>
+        <%= f.label :race_duration_minutes, t(".duration_minutes"), class: "sr-only" %>
         <%= f.number_field :race_duration_minutes, min: 0, max: 59, step: 1, placeholder: "0", class: "#{input_class} w-12" %>
-        <span class="<%= unit_class %>">min</span>
+        <span class="<%= unit_class %>"><%= t(".minutes_unit") %></span>
       </div>
     </fieldset>
 
     <div class="<%= tile_class %>">
-      <%= f.label :green_flag_time_of_day, "Time of Day at Green Flag", class: label_class %>
+      <%= f.label :green_flag_time_of_day, t(".green_flag_time_of_day"), class: label_class %>
       <%= hh_mm_field f, :green_flag_time_of_day, value: race.green_flag_time_of_day, class: "#{input_class} w-full" %>
-      <p class="<%= hint_class %>">In-sim clock; iRacing shows it when the race session starts</p>
+      <p class="<%= hint_class %>"><%= t(".green_flag_time_of_day_hint") %></p>
     </div>
   </div>
 
-  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3">Fuel &amp; pits</h3>
+  <h3 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-3"><%= t(".fuel_and_pits") %></h3>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
     <div class="<%= tile_class %>">
-      <%= f.label :fuel_tank, "Tank size (L)", class: label_class %>
+      <%= f.label :fuel_tank, t(".fuel_tank"), class: label_class %>
       <%= f.number_field :fuel_tank, step: "any", min: 0, placeholder: "108.9", class: "#{input_class} w-full" %>
     </div>
     <div class="<%= tile_class %>">
-      <%= f.label :fuel_per_lap, "Fuel per lap, standard (L)", class: label_class %>
+      <%= f.label :fuel_per_lap, t(".fuel_per_lap"), class: label_class %>
       <%= f.number_field :fuel_per_lap, step: "any", min: 0, placeholder: "3.71", class: "#{input_class} w-full" %>
     </div>
     <div class="<%= tile_class %>">
-      <%= f.label :fuel_save_fuel_per_lap, "Fuel per lap, fuel-save (L)", class: label_class %>
+      <%= f.label :fuel_save_fuel_per_lap, t(".fuel_save_fuel_per_lap"), class: label_class %>
       <%= f.number_field :fuel_save_fuel_per_lap, step: "any", min: 0, placeholder: "3.61", class: "#{input_class} w-full" %>
-      <p class="<%= hint_class %>">Optional</p>
+      <p class="<%= hint_class %>"><%= t(".optional") %></p>
     </div>
-    <% { pit_stop_time: [ "Pit stop time", "1", "14", nil ],
-         tyre_change_time: [ "Tyre change time", "0", "0", "Extra time when a Stint changes tyres. Optional" ] }.each do |attribute, (title, min_hint, sec_hint, hint)| %>
+    <% { pit_stop_time: [ t(".pit_stop_time"), "1", "14", nil ],
+         tyre_change_time: [ t(".tyre_change_time"), "0", "0", t(".tyre_change_time_hint") ] }.each do |attribute, (title, min_hint, sec_hint, hint)| %>
       <fieldset class="<%= tile_class %>">
         <legend class="<%= label_class %> float-left w-full"><%= title %></legend>
         <div class="flex items-baseline gap-2 clear-both">
-          <%= f.label :"#{attribute}_minutes", "#{title} minutes", class: "sr-only" %>
+          <%= f.label :"#{attribute}_minutes", t(".minutes", title:), class: "sr-only" %>
           <%= f.number_field :"#{attribute}_minutes", min: 0, step: 1, placeholder: min_hint, class: "#{input_class} w-12" %>
-          <span class="<%= unit_class %>">min</span>
-          <%= f.label :"#{attribute}_seconds", "#{title} seconds", class: "sr-only" %>
+          <span class="<%= unit_class %>"><%= t(".minutes_unit") %></span>
+          <%= f.label :"#{attribute}_seconds", t(".seconds", title:), class: "sr-only" %>
           <%= f.number_field :"#{attribute}_seconds", min: 0, max: 59.999, step: "any", placeholder: sec_hint, class: "#{input_class} w-16" %>
-          <span class="<%= unit_class %>">s</span>
+          <span class="<%= unit_class %>"><%= t(".seconds_unit") %></span>
         </div>
         <% if hint %><p class="<%= hint_class %>"><%= hint %></p><% end %>
       </fieldset>
@@ -89,12 +89,12 @@
   </div>
 
   <details class="mb-8 group">
-    <summary class="font-body text-sm text-zinc-500 hover:text-zinc-300 cursor-pointer">Advanced</summary>
+    <summary class="font-body text-sm text-zinc-500 hover:text-zinc-300 cursor-pointer"><%= t(".advanced") %></summary>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
       <div class="<%= tile_class %>">
-        <%= f.label :fuel_save_percent_slower, "Fuel-save laps are slower by (%)", class: label_class %>
+        <%= f.label :fuel_save_percent_slower, t(".fuel_save_percent_slower"), class: label_class %>
         <%= f.number_field :fuel_save_percent_slower, step: "any", class: "#{input_class} w-full" %>
-        <p class="<%= hint_class %>">Used for Drivers who haven't entered a fuel-save lap time. Leave it unless your team has measured its own.</p>
+        <p class="<%= hint_class %>"><%= t(".fuel_save_percent_slower_hint") %></p>
       </div>
     </div>
   </details>

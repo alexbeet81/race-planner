@@ -31,6 +31,7 @@ import { promisify } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import { z } from "zod";
+import { notIntegrationBranch } from "./branch.mts";
 import { type Session, untilLimitResets } from "./limit.mts";
 
 // The planner emits its plan as JSON inside <plan> tags; Output.object extracts
@@ -121,6 +122,13 @@ const copyToWorktree = ["node_modules"];
 // ---------------------------------------------------------------------------
 // Main loop
 // ---------------------------------------------------------------------------
+
+const { stdout: currentBranch } = await promisify(execFile)("git", ["branch", "--show-current"]);
+const refusal = notIntegrationBranch(currentBranch.trim());
+if (refusal) {
+  console.error(refusal);
+  process.exit(1);
+}
 
 for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   console.log(`\n=== Iteration ${iteration}/${MAX_ITERATIONS} ===\n`);

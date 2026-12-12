@@ -72,7 +72,7 @@
           </div>
         </div>
         <div class="flex h-8 text-xs text-[#a5b4fc]">
-          <span title="Time of Day at the track, in the game" class="w-[130px] shrink-0 pt-[9px] pl-2">In-game time</span>
+          <span title="Time of Day at the track, in the game" class="w-[130px] shrink-0 pt-[9px] pl-2">Time of Day</span>
           <div class="relative flex-1 min-w-0">
             <% slots.each_slice(4).with_index do |two_hours, i| %>
               <span class="absolute top-[9px] whitespace-nowrap" style="<%= tick.(i * 4) %>"><%= race.time_of_day(two_hours.first).strftime("%H:%M") %></span>

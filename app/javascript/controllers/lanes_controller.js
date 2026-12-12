@@ -159,7 +159,9 @@ export default class extends EditLockController {
     const { block } = this.drag
     const status = lane && (lane.dataset.driverId ? JSON.parse(block.dataset.verdicts)[lane.dataset.driverId] : "unassigned")
     const [ colour, verdict ] = VERDICTS[status] || []
+    let text = ""
     if (lane) {
+      text = lane.dataset.driverId ? `${lane.dataset.lane}: ${status}` : "Unassigned: no Driver"
       lane.dataset.drop = status
       lane.style.setProperty("--verdict", colour)
       lane.querySelector("[data-verdict]").textContent = verdict
@@ -169,7 +171,7 @@ export default class extends EditLockController {
       this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-semibold text-[#0b0b0d] pointer-events-none" })
       this.dragLabel.dataset.dragLabel = ""
     }
-    this.dragLabel.textContent = !lane ? "" : lane.dataset.driverId ? `${lane.dataset.lane}: ${status}` : "Unassigned: no Driver"
+    this.dragLabel.textContent = text
     this.dragLabel.hidden = !lane
     const { left, top } = block.getBoundingClientRect()
     Object.assign(this.dragLabel.style, { left: `${left}px`, top: `${top - 8}px`, backgroundColor: colour })

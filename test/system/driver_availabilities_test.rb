@@ -29,7 +29,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
 
     page.execute_script("window.notReloaded = true")
     within("#time_rows") do
-      assert_text "In-game time"
+      assert_text "Time of Day"
       assert_equal %w[08:00 10:00 12:00], all("[data-real-time]").first(3).map(&:text)
     end
     click_on "My Local Time"

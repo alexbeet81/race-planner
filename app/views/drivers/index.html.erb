@@ -19,7 +19,7 @@
       <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @drivers.each do |driver| %>
           <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id driver %>">
-            <%= form_with model: [ @race, driver ], namespace: dom_id(driver), class: "flex flex-wrap items-center gap-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+            <%= form_with model: [ @race, driver ], namespace: dom_id(driver), class: "flex flex-wrap items-center gap-3", data: autosave_data do |f| %>
               <%= render "fields", f:, field:, swatch:, zones: %>
               <span id="<%= dom_id driver, :status %>" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></span>
             <% end %>

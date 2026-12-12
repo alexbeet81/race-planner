@@ -7,10 +7,11 @@ const SETTLE_MS = 10000 // give up waiting on a save's refresh after this
 
 export default class extends Controller {
   static targets = [ "status" ]
+  static values = { texts: Object } // its wording, from en.yml (autosave_data)
 
   save({ target }) {
     if (!target.name) return
-    this.show("Saving…", "saving")
+    this.show(this.textsValue.saving, "saving")
     queue = queue.then(() => this.submit(target))
   }
 
@@ -37,12 +38,12 @@ export default class extends Controller {
         setTimeout(resolve, SETTLE_MS)
         form.addEventListener("turbo:submit-end", async ({ detail }) => {
           if (detail.success) {
-            this.show("Saved", "saved")
+            this.show(this.textsValue.saved, "saved")
             field.removeAttribute("aria-invalid")
             document.addEventListener("turbo:load", resolve, { once: true }) // after the save's own refresh
           } else {
             const reason = await detail.fetchResponse?.responseText
-            this.refused(field, reason || "Couldn't reach the server")
+            this.refused(field, reason || this.textsValue.unreachable)
             resolve()
           }
         }, { once: true })
@@ -55,7 +56,7 @@ export default class extends Controller {
 
   refused(field, reason) {
     field.setAttribute("aria-invalid", "true")
-    this.show(`Not saved: ${reason}`, "refused")
+    this.show(this.textsValue.notSaved.replace("%{reason}", () => reason), "refused")
   }
 
   show(text, state) {

@@ -4,15 +4,7 @@ class StintsController < ApplicationController
   before_action :refuse_during_others_edit, only: %i[update unassign_all], if: :from_lanes?
 
   # Stint columns the Undo toast describes, in display order.
-  UNDO_LABELS = {
-    "driver_id" => "Driver",
-    "fuel_mode" => "Fuel Mode",
-    "change_tyres" => "Change tyres",
-    "pace_adjustment" => "Pace Adjustment",
-    "actual_end_at" => "Actual End",
-    "actual_laps" => "Actual Laps",
-    "actual_in_lap" => "Actual In-Lap"
-  }.freeze
+  UNDO_COLUMNS = %w[driver_id fuel_mode change_tyres pace_adjustment actual_end_at actual_laps actual_in_lap].freeze
 
   def index
     @schedule = Schedule.for(@race)
@@ -43,7 +35,7 @@ class StintsController < ApplicationController
     assigned.update_all(driver_id: nil)
     EditLock.release(@race, presence_id)
     @race.refresh_open_pages
-    undo = { "description" => "#{helpers.pluralize(drivers.size, "Stint")} unassigned.", "drivers" => drivers }
+    undo = { "description" => t("flash.undo.stints_unassigned", count: drivers.size), "drivers" => drivers }
     redirect_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other
   end
 
@@ -65,14 +57,15 @@ class StintsController < ApplicationController
   # The Undo toast: what changed, and the previous values to send back as an ordinary update.
   # Only this browser sees it (flash); teammates just get the live refresh.
   def undo_for(stint, before)
-    columns = UNDO_LABELS.keys & stint.saved_changes.keys
+    columns = UNDO_COLUMNS & stint.saved_changes.keys
     return if columns.empty?
 
     values = before.select { |param, _| columns.include?(column_for(param)) }.transform_values(&:to_s)
     description = if before.key?("actual_end_at") && stint.actual_end_at # race day's "Car rejoined"
-      "Stint #{stint.number} recorded at #{stint.actual_end_at.strftime("%H:%M:%S")}. Later Stints moved for everyone."
+      t("flash.undo.stint_recorded", number: stint.number, time: stint.actual_end_at.strftime("%H:%M:%S"))
     else
-      "Stint #{stint.number}: #{columns.map { "#{UNDO_LABELS[it]} → #{undo_value(stint, it)}" }.join(", ")}"
+      changes = columns.map { t("flash.undo.change", column: undo_label(it), value: undo_value(stint, it)) }.join(", ")
+      t("flash.undo.stint_changed", number: stint.number, changes:)
     end
     { "stint" => stint.number, "description" => description, "values" => values }
   end
@@ -80,13 +73,20 @@ class StintsController < ApplicationController
   # actual_end_date / actual_end_time are typed parts of actual_end_at.
   def column_for(param) = param.to_s.sub(/\Aactual_end_(date|time)\z/, "actual_end_at")
 
+  def undo_label(column)
+    { "driver_id" => t("flash.undo.columns.driver_id"), "fuel_mode" => t("flash.undo.columns.fuel_mode"),
+      "change_tyres" => t("flash.undo.columns.change_tyres"), "pace_adjustment" => t("flash.undo.columns.pace_adjustment"),
+      "actual_end_at" => t("flash.undo.columns.actual_end_at"), "actual_laps" => t("flash.undo.columns.actual_laps"),
+      "actual_in_lap" => t("flash.undo.columns.actual_in_lap") }[column]
+  end
+
   def undo_value(stint, column)
     case column
-    when "driver_id" then stint.driver&.name || "Unassigned"
+    when "driver_id" then stint.driver&.name || t("shared.unassigned")
     when "fuel_mode" then FuelMode.label(stint.fuel_mode)
-    when "change_tyres" then stint.change_tyres ? "yes" : "no"
-    when "actual_end_at" then stint.actual_end_at&.strftime("%H:%M") || "none"
-    else stint[column].presence || "none"
+    when "change_tyres" then stint.change_tyres ? t("flash.undo.yes") : t("flash.undo.no")
+    when "actual_end_at" then stint.actual_end_at&.strftime("%H:%M") || t("flash.undo.none")
+    else stint[column].presence || t("flash.undo.none")
     end
   end
 

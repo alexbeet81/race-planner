@@ -9,7 +9,7 @@ module StintsHelper
   # One moment on the race's two clocks: Real Time and Time of Day.
   def stint_clocks(race, at)
     real = tag.time(at.strftime("%H:%M"), datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))
-    safe_join([ real, "Time of Day #{race.time_of_day(at).strftime("%H:%M")}" ], " · ")
+    safe_join([ real, t("shared.time_of_day", time: race.time_of_day(at).strftime("%H:%M")) ], " · ")
   end
 
   # A Stint's start and end (Actual End, else Planned End) in every Driver's Local Time, one line per time zone.
@@ -29,6 +29,6 @@ module StintsHelper
   # A recorded stop's Actual End against its Planned End: "+25 min", "−3 min" or "on plan".
   def off_plan(planned)
     minutes = ((planned.actual_end_at - planned.planned_end_at) / 60).round
-    minutes.zero? ? "on plan" : format("%+d min", minutes).sub("-", "−")
+    minutes.zero? ? t("stints.on_plan") : t("stints.off_plan", minutes: format("%+d", minutes).sub("-", "−"))
   end
 end

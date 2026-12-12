@@ -10,7 +10,7 @@ class DriversController < ApplicationController
   end
 
   def create
-    save_and_return @race.drivers.build(driver_params), "Driver added."
+    save_and_return @race.drivers.build(driver_params), t("flash.driver_added")
   end
 
   def update
@@ -24,7 +24,7 @@ class DriversController < ApplicationController
 
   def destroy
     @driver.destroy!
-    redirect_to race_drivers_path(@race), notice: "#{@driver.name} removed.", status: :see_other
+    redirect_to race_drivers_path(@race), notice: t("flash.driver_removed", name: @driver.name), status: :see_other
   end
 
   private

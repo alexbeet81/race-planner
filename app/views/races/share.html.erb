@@ -15,7 +15,7 @@
   <h2 id="step_heading" class="mb-1 font-display font-semibold text-[23px] text-white">Your Race is ready</h2>
   <p class="mb-4 text-zinc-400">Send the Share Link to your team. Anyone with it can open the Race and plan with you. This browser remembers the Race too.</p>
 
-  <div class="flex flex-wrap gap-2" data-controller="copy">
+  <div class="flex flex-wrap gap-2" data-controller="copy" data-copy-copied-value="<%= t("shared.copied") %>">
     <%= label_tag :share_link, "Share Link", class: "sr-only" %>
     <%= text_field_tag :share_link, race_stints_url(@race), readonly: true, data: { copy_target: "source" },
           class: "flex-1 min-w-60 bg-zinc-900 text-white border border-zinc-700 rounded-md p-2.5 text-base" %>

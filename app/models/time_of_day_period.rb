@@ -12,7 +12,7 @@ class TimeOfDayPeriod < ApplicationRecord
   factor_as_percent :factor, as: :percent_slower
 
   validates :name, :start_time_of_day, presence: true
-  validates :start_time_of_day, uniqueness: { scope: :race_id, message: "already starts another period" }
+  validates :start_time_of_day, uniqueness: { scope: :race_id }
   validates :factor, numericality: { greater_than: 0 }
 
   # Named by token, never the database ID (ADR 0001): paths, forms and dom_id all go through these.
@@ -28,7 +28,7 @@ class TimeOfDayPeriod < ApplicationRecord
     end
     return if stranded.empty?
 
-    errors.add(:base, "#{stranded.map(&:name).to_sentence} #{stranded.one? ? "is" : "are"} on a Stint and would have no standard Reference Lap left")
+    errors.add(:base, :stranded_drivers, names: stranded.map(&:name).to_sentence, count: stranded.size)
     throw :abort
   end
 end

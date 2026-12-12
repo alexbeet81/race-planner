@@ -2,7 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { presenceId } from "controllers/presence_controller"
 
-export const REFUSAL = "Someone else is editing"
 export const statusName = (status) => status === "clear" ? "Not set" : status[0].toUpperCase() + status.slice(1)
 
 // Never throws: a network failure is status 0, never mistaken for a lock conflict (409). Turbo's fetch tags the

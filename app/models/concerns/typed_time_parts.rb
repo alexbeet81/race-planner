@@ -4,7 +4,7 @@ module TypedTimeParts
   extend ActiveSupport::Concern
 
   included do
-    validate { @mistyped_times&.each { |attribute| errors.add(attribute, "time must be typed as HH:MM, e.g. 08:00") } }
+    validate { @mistyped_times&.each { |attribute| errors.add(attribute, :mistyped_time) } }
   end
 
   UNIT_SECONDS = { hours: 3600, minutes: 60, seconds: 1 }.freeze
@@ -50,7 +50,7 @@ module TypedTimeParts
           raw = read_attribute_before_type_cast(attribute)
           # Seconds allowed only because Postgres hands stored times back as "08:00:00".
           next if !raw.is_a?(String) || raw.blank? || raw.strip.match?(HH_MM_SS)
-          errors.add(attribute, "must be typed as HH:MM, e.g. 08:00")
+          errors.add(attribute, :mistyped_time_of_day)
         end
       end
     end

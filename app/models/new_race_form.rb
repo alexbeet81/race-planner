@@ -3,9 +3,9 @@
 class NewRaceForm
   include ActiveModel::Validations
 
-  validate { errors.add(:base, "Add at least one Driver") if @drivers.empty? }
-  validate { errors.add(:base, "Pick 1, 2 or 3 Stints per turn") unless @stints_per_turn.in?(1..3) }
-  validate { errors.add(:base, "Pick a Car Class") unless @car_class }
+  validate { errors.add(:base, :no_drivers) if @drivers.empty? }
+  validate { errors.add(:base, :stints_per_turn) unless @stints_per_turn.in?(1..3) }
+  validate { errors.add(:base, :no_car_class) unless @car_class }
 
   # drivers: [{ name:, time_zone:, typical_lap: "m:ss.s" }]. Without a preset: session_start, green_flag_at
   # ("2027-02-06 12:30", UTC), hours, time_of_day ("HH:MM"). `figures` replace the Car Class's.
@@ -50,7 +50,7 @@ class NewRaceForm
 
   def describe(record)
     who = record.try(:name).presence || record.try(:driver)&.name || record.model_name.human # a Reference Lap names its Driver
-    "#{who}: #{record.errors.full_messages.to_sentence}"
+    I18n.t("activemodel.errors.models.new_race_form.invalid_record", name: who, errors: record.errors.full_messages.to_sentence)
   end
 
   def build_race

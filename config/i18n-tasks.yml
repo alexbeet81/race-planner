@@ -1,0 +1,14 @@
+# The guard for config/locales (I18nTest): every key the app asks for exists, and every key is asked for.
+base_locale: en
+locales: [en]
+data:
+  read:
+    - config/locales/%{locale}.yml
+search:
+  paths:
+    - app/
+# Rails reads these itself (labels, validation messages), so nothing in app/ names them.
+ignore_unused:
+  - "activerecord.*"
+  - "activemodel.*"
+  - "errors.*"

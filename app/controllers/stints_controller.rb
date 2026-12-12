@@ -55,7 +55,7 @@ class StintsController < ApplicationController
       @race.stints.where(number:).update_all(driver_id:)
     end
     @race.refresh_open_pages
-    redirect_to race_driver_availabilities_path(@race), notice: "Drivers put back.", status: :see_other
+    redirect_to race_driver_availabilities_path(@race), notice: t("flash.drivers_put_back"), status: :see_other
   end
 
   private
@@ -92,7 +92,7 @@ class StintsController < ApplicationController
 
   # Plain text, so autosave shows it next to the field and Turbo renders nothing over the page.
   def refuse_during_others_edit
-    render plain: EditLock::REFUSAL, status: :conflict if EditLock.held_by_other?(@race, presence_id)
+    render plain: t("edit_lock.refusal"), status: :conflict if EditLock.held_by_other?(@race, presence_id)
   end
 
   def set_race

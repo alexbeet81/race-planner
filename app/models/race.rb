@@ -84,7 +84,7 @@ class Race < ApplicationRecord
     end
     new_race
   rescue ActiveRecord::RecordInvalid => invalid # a Driver, Reference Lap or Stint that won't copy: nothing is kept
-    new_race.errors.add(:base, "#{invalid.record.model_name.human} #{invalid.record.errors.full_messages.to_sentence}")
+    new_race.errors.add(:base, :record_not_copied, record: invalid.record.model_name.human, errors: invalid.record.errors.full_messages.to_sentence)
     new_race
   end
 
@@ -106,12 +106,12 @@ class Race < ApplicationRecord
   end
 
   def sensible_settings
-    errors.add(:green_flag_at, "can't be before Session Start") if green_flag_at && session_start && green_flag_at < session_start
-    errors.add(:race_duration, "must be longer than zero") if race_duration && race_duration <= 0
-    errors.add(:pit_stop_time, "must be longer than zero") if pit_stop_time && pit_stop_time <= 0
-    errors.add(:tyre_change_time, "can't be negative") if tyre_change_time&.negative?
+    errors.add(:green_flag_at, :before_session_start) if green_flag_at && session_start && green_flag_at < session_start
+    errors.add(:race_duration, :not_positive) if race_duration && race_duration <= 0
+    errors.add(:pit_stop_time, :not_positive) if pit_stop_time && pit_stop_time <= 0
+    errors.add(:tyre_change_time, :negative) if tyre_change_time&.negative?
     { fuel_per_lap:, fuel_save_fuel_per_lap: }.each do |attribute, value|
-      errors.add(attribute, "can't be more than the tank") if value && fuel_tank && value > fuel_tank
+      errors.add(attribute, :more_than_tank) if value && fuel_tank && value > fuel_tank
     end
   end
 end

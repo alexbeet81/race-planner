@@ -25,7 +25,7 @@ class StintsTest < ApplicationSystemTestCase
       assert_selector "[data-column=planned_end]", text: "08:59" # 29 × 120.707 + 74 s
       assert_selector "[data-column=laps]", text: "29"
       assert_selector "[data-column=lap_time]", text: "2:00.707"
-      assert_text "Alex 09:00–09:59 BST" # Alex's Local Time
+      assert_text "09:00–09:59" # Alex's Local Time
       assert_no_text "In-Lap" # the actual columns wait for the race
     end
     within "#stint_2" do # unassigned, still in every Driver's Local Time
@@ -142,8 +142,8 @@ class StintsTest < ApplicationSystemTestCase
     assert_operator total, :>, 29 * 4 # Alex alone is short of ¼ of the race
     within("#fair_share") do
       assert_text "ALE"
-      assert_text "Alex 1 Stint · 29 laps"
-      assert_text "Below (#{(total / 4.0).ceil - 29})"
+      assert_text(/ALE\s+1 Stint · 29 laps/)
+      assert_text "Below (#{(total / 4.0).ceil})"
       assert_no_text "Jo"
     end
 
@@ -155,6 +155,6 @@ class StintsTest < ApplicationSystemTestCase
 
     assert_text "Stint 1: Actual Laps → 20"
     assert_selector "#expected_total_laps", text: (total - 9).to_s
-    within("#fair_share") { assert_text "Alex 1 Stint · 20 laps" }
+    within("#fair_share") { assert_text(/ALE\s+1 Stint · 20 laps/) }
   end
 end

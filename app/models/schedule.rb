@@ -54,6 +54,14 @@ class Schedule
     Rational(expected_total_laps, 4 * driver_laps.size) if driver_laps.any?
   end
 
+  # Fair Share in whole laps: a Driver can't drive part of one.
+  def fair_share_laps = fair_share&.ceil
+
+  def below_fair_share?(driver) = driver_laps.fetch(driver) < fair_share_laps
+
+  # A Driver's laps as a share of Fair Share, capped at 100.
+  def fair_share_percent(driver) = [ driver_laps.fetch(driver) * 100 / fair_share, 100 ].min.to_f.round
+
   # Each Driver on a Stint and their laps (actual + expected).
   def driver_laps
     @driver_laps ||= stints.select(&:driver).group_by(&:driver).transform_values { it.sum { stint_laps(it) } }

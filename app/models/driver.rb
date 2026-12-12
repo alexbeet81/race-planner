@@ -1,6 +1,6 @@
 class Driver < ApplicationRecord
   # Distinct on the dark UI; new Drivers take the first one their Race isn't using.
-  PALETTE = %w[#f59e0b #38bdf8 #f472b6 #4ade80 #a78bfa #fb7185 #2dd4bf #facc15 #60a5fa #fb923c].freeze
+  PALETTE = %w[#f472b6 #38bdf8 #a3e635 #c084fc #fb923c #2dd4bf #facc15 #60a5fa #fb7185 #4ade80].freeze
 
   belongs_to :race
 

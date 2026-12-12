@@ -1,43 +1,62 @@
 <%# A Stint in the side panel (Availability, Stints tool), hidden until its block is selected. Driver buttons assign
     without dragging; the other fields autosave like the grid. Edits redirect back here, and the morph keeps it shown. %>
-<% field = "w-full min-h-9 bg-zinc-950 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-2 font-body text-sm text-white" %>
-<% label = "block font-body text-xs text-zinc-500 uppercase tracking-wider mb-1" %>
+<% label = "text-[13px] text-zinc-400" %>
+<% toggle = "relative flex items-center min-h-11 text-zinc-300 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-sky-400" %>
 <% n = planned.number %>
-<section id="stint_panel_<%= n %>" hidden aria-labelledby="stint_panel_<%= n %>_title" data-stint-panel="<%= n %>" class="space-y-4">
-  <h3 id="stint_panel_<%= n %>_title" class="font-bold text-lg">Stint <%= n %></h3>
-  <p class="text-sm text-zinc-300 tabular-nums">
-    <span class="group-data-[clock=local]/lanes:hidden"><%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC</span>
-    <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline">
-      <%= planned.start_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M %Z") %></span><% end %> ·
-    <%= planned.laps %> laps<%= " → flag" if planned.last %> ·
-    Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %> <%= schedule.period_at(planned.start_at)&.name %>
-  </p>
-  <% schedule.warnings(planned).each do |warning| %>
-    <p class="text-sm text-amber-400">⚠ <%= warning %></p>
-  <% end %>
+<section id="stint_panel_<%= n %>" hidden aria-labelledby="stint_panel_<%= n %>_title" data-stint-panel="<%= n %>" class="flex flex-col gap-3.5">
+  <div>
+    <h3 id="stint_panel_<%= n %>_title" class="<%= label %>">
+      Stint <%= n %> · <%= pluralize(planned.laps, "lap") %> of <%= format_lap_time(planned.lap_time) %><%= " → flag" if planned.last %>
+    </h3>
+    <p class="text-[23px] font-semibold leading-[1.1] text-white">
+      <span class="group-data-[clock=local]/lanes:hidden"><%= planned.start_at.strftime("%H:%M") %> → <%= planned.end_at.strftime("%H:%M") %> UTC</span>
+      <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline">
+        <%= planned.start_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M") %> → <%= planned.end_at.in_time_zone(chosen_driver.time_zone).strftime("%H:%M %Z") %></span><% end %>
+    </p>
+    <p class="text-sm text-zinc-400">Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %></p>
+  </div>
 
-  <div role="group" aria-labelledby="stint_panel_<%= n %>_drivers" class="space-y-1">
-    <p id="stint_panel_<%= n %>_drivers" class="<%= label %>">Driver</p>
-    <div class="flex flex-wrap gap-2">
+  <div role="group" aria-labelledby="stint_panel_<%= n %>_drivers">
+    <p id="stint_panel_<%= n %>_drivers" class="<%= label %> mb-1.5">Driver · Availability for this Stint</p>
+    <div class="grid grid-cols-2 gap-1.5">
       <% [ *drivers, nil ].each do |driver| %>
-        <% status = schedule.availability(driver, planned) if driver %>
-        <%= button_to driver ? "#{driver.name}: #{status.capitalize}" : "Unassigned", race_stint_path(race, n), method: :patch,
-              params: { lanes: 1, stint: { driver_id: driver&.id } }, id: "assign_#{n}_#{driver&.id || "none"}",
-              aria: { pressed: (planned.driver == driver).to_s },
-              class: "min-h-9 rounded border px-3 text-sm cursor-pointer #{slot_colours(status)} #{"ring-2 ring-sky-400" if planned.driver == driver}" %>
+        <%= button_to race_stint_path(race, n), method: :patch, params: { lanes: 1, stint: { driver_id: driver&.id } },
+              id: "assign_#{n}_#{driver&.id || "none"}", aria: { pressed: (planned.driver == driver).to_s }, form_class: "contents",
+              class: "min-h-[52px] rounded-md border border-zinc-700 px-2.5 py-1.5 text-left text-white cursor-pointer aria-pressed:bg-line aria-pressed:border-yellow-400" do %>
+          <% if driver %>
+            <% text, colour = DriverAvailabilitiesHelper::VERDICT_LABELS[schedule.availability(driver, planned)] %>
+            <%= driver.name %> <span class="block text-xs <%= colour %>"><%= text %></span>
+          <% else %>
+            Unassigned
+          <% end %>
+        <% end %>
       <% end %>
     </div>
   </div>
 
-  <%= form_with model: planned.stint, url: race_stint_path(race, n), method: :patch, namespace: "panel_#{n}", class: "space-y-3",
+  <%= form_with model: planned.stint, url: race_stint_path(race, n), method: :patch, namespace: "panel_#{n}", class: "flex flex-col gap-3.5",
         data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
     <%= hidden_field_tag :lanes, 1, id: nil %><%# the edit lock covers it (StintsController) %>
-    <div><%= f.label :fuel_mode, "Fuel Mode", class: label %>
-      <%= f.select :fuel_mode, FuelMode::MODES.map { [ FuelMode.label(it), it ] }, {}, class: field %></div>
-    <div class="flex items-center gap-2 min-h-9"><%= f.check_box :change_tyres, class: "size-4" %>
-      <%= f.label :change_tyres, "Change tyres", class: "text-sm text-zinc-300" %></div>
-    <div><%= f.label :pace_adjustment, "Pace Adjustment (s/lap, from this Stint on)", class: label %>
-      <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", class: field %></div>
-    <p id="stint_panel_<%= n %>_status" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></p>
+    <fieldset class="flex gap-1.5">
+      <legend class="sr-only">Fuel Mode</legend>
+      <% FuelMode::MODES.each do |mode| %>
+        <label class="<%= toggle %> flex-1 justify-center rounded-md border border-zinc-700 px-2.5 has-checked:bg-yellow-400 has-checked:border-yellow-400 has-checked:text-page">
+          <%= f.radio_button :fuel_mode, mode, class: "absolute inset-0 opacity-0 cursor-pointer" %><%= FuelMode.label(mode).capitalize %>
+        </label>
+      <% end %>
+    </fieldset>
+    <label class="<%= toggle %> gap-2.5 rounded-lg pl-2 pr-3 py-1 shadow-[inset_0_0_0_1px_var(--color-zinc-700)] transition-[background-color,box-shadow] has-checked:bg-yellow-400/15 has-checked:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-yellow-400)_40%,transparent)] has-checked:text-white">
+      <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: "New tyres at the start of this Stint" } %>
+      <%= icon "tyre", "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
+      <span class="peer-checked:hidden">Keep the same tyres</span><span class="hidden peer-checked:inline">New tyres at this stop</span>
+    </label>
+    <div class="flex flex-col gap-1"><%= f.label :pace_adjustment, "Pace Adjustment (s/lap, from this Stint on)", class: label %>
+      <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0",
+            class: "min-h-11 rounded-md border border-zinc-700 aria-invalid:border-red-400 bg-page p-2 text-base text-white" %></div>
+    <% schedule.warnings(planned).each do |warning| %>
+      <p class="text-sm text-yellow-400"><%= warning %></p>
+    <% end %>
+    <p id="stint_panel_<%= n %>_status" role="status" data-turbo-permanent data-autosave-target="status"
+       class="text-[13px] text-zinc-400 data-[state=saved]:text-green-300 data-[state=refused]:text-red-400"></p>
   <% end %>
 </section>

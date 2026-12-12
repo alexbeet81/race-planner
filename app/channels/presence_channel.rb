@@ -1,5 +1,5 @@
 # Stateless presence: a page announces itself, open pages answer "here", leaving says "left".
-# Only the Race Link names the stream (ADR 0001); the You Driver is a choice, not authentication.
+# Only the Share Link names the stream (ADR 0001); the You Driver is a choice, not authentication.
 class PresenceChannel < ActionCable::Channel::Base
   def subscribed
     @race = Race.find_by(token: params[:race])

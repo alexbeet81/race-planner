@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
-  # Slows anyone scripting guesses at Race Links (ADR 0001); counted per IP, per controller, in the cache.
+  # Slows anyone scripting guesses at Share Links (ADR 0001); counted per IP, per controller, in the cache.
   rate_limit to: 300, within: 1.minute
 
   # Remembered Races: this browser's list of Race tokens, most recent first.

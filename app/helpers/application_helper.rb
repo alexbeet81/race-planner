@@ -1,4 +1,10 @@
 module ApplicationHelper
+  # An icon from app/assets/images/icons, inlined so it takes the text colour (currentColor).
+  def icon(name, css)
+    svg = Rails.root.join("app/assets/images/icons/#{name}.svg").read
+    svg.sub("<svg ", %(<svg aria-hidden="true" class="#{ERB::Util.h(css)}" )).html_safe
+  end
+
   def format_interval(interval)
     return "—" unless interval
     total = interval.to_i

@@ -14,9 +14,11 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
 
   def pick_you(name)
     visit race_driver_availabilities_url(@race)
+    find("[popovertarget=page_menu]").click # the page menu holds Who are you?
     select name, from: "Who are you?"
     click_on "Set"
     assert_text "#{name} (you)" # the page has loaded, so a lock taken next isn't rendered into it
+    find("[popovertarget=page_menu]").click # the refresh keeps the menu open: close it
   end
 
   test "Team Availability shows every Driver's lane with their Stints, and whose Availability to edit" do
@@ -25,18 +27,19 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     assert_no_selector "#slot_#{@alex.id}_#{Time.utc(2026, 9, 19, 8).to_i}" # desktop grid hidden
     within "#team_availability" do
       assert_text "Team Availability"
-      assert_text "Your Local Time (BST)"
+      assert_text "Times in London (UTC+1) · tap a Driver to edit"
       assert_selector "[aria-label='Alex (you): 24 h not set, 1 Stint']"
       assert_selector "[aria-label='Jo: 24 h not set, 0 Stints']"
     end
 
-    assert_selector "a[aria-current=true]", text: /\AAlex \(you\)\s+24 h not set\z/
-    assert_no_text "will see you changed it"
+    assert_selector "nav a[aria-current=true]", text: /\AYou\s+24 h not set\z/
+    assert_text "Editing your Availability"
+    assert_no_text "see you changed it"
     assert_selector :button, "09:00 BST: Not set, Stint 1"
     assert_selector :button, "22:00 BST: Not set, Night" # 21:00 UTC is 21:00 Time of Day
 
     click_link "Jo"
-    assert_text "Editing Jo's Availability. Jo will see you changed it."
+    assert_text "Editing Jo's Availability · they'll see you changed it"
   end
 
   test "tapping a slot sets it; Fill a range sets every half-hour between two taps" do
@@ -49,12 +52,13 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
 
     choose "Open"
     check "Fill a range"
+    assert_text "Tap the first half-hour"
     find(:button, "11:00 BST: Not set").click
-    assert_text "Now tap the last half-hour"
+    assert_text "Now tap the last one to fill with Open"
     find(:button, "09:30 BST: Not set, Stint 1").click
 
     assert_selector :button, "10:30 BST: Open"
-    assert_selector "a", text: /Alex \(you\)\s+21.5 h not set/
+    assert_selector "nav a", text: /You\s+21.5 h not set/
     assert_equal %w[tentative open open open open],
                  @race.driver_availabilities.where(driver: @alex).order(:window_start_at).last(5).map(&:status)
 

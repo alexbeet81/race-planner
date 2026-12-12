@@ -1,4 +1,11 @@
 module StintsHelper
+  # A Stint's number on its Driver's colour, as the race day, grid and phone list draw it.
+  def driver_chip(planned, css, unassigned: "bg-no-driver text-page")
+    driver = planned.driver
+    tag.span(planned.number, class: [ "inline-grid place-items-center shrink-0 font-semibold", css, (driver ? "text-page" : unassigned) ],
+             style: ("background-color: #{driver.colour}" if driver))
+  end
+
   # One moment on the race's two clocks: Real Time and Time of Day.
   def stint_clocks(race, at)
     real = tag.time(at.strftime("%H:%M"), datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))

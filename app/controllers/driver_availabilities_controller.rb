@@ -1,5 +1,5 @@
 # Availability lanes: one 30-minute Real Time slot per cell, from the Green Flag to the flag, per Driver.
-# Anyone with the Race Link can set any Driver's slots.
+# Anyone with the Share Link can set any Driver's slots.
 class DriverAvailabilitiesController < ApplicationController
   before_action :set_race
 

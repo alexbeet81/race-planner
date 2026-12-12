@@ -103,7 +103,7 @@ class RaceTest < ActiveSupport::TestCase
                  copy.time_of_day_periods.map { [ it.name, it.start_time_of_day.strftime("%H:%M"), it.factor.to_f ] }
 
     driver = copy.drivers.sole
-    assert_equal [ "Alex", "Europe/London", "#f59e0b", 2 ], [ driver.name, driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
+    assert_equal [ "Alex", "Europe/London", "#f472b6", 2 ], [ driver.name, driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
     assert_equal [ [ "Night", "standard", 119.5 ] ], driver.reference_laps.map { [ it.time_of_day_period.name, it.fuel_mode, it.lap_time.to_f ] }
     assert_equal copy, driver.reference_laps.sole.time_of_day_period.race
 

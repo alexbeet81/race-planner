@@ -2,6 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { REFUSAL } from "controllers/edit_lock"
 
 const SAVED_MS = 3000
+// Desktop shows a coloured pill; a phone shows coloured text.
+const RED = "sm:bg-red-600 text-red-400"
+const GREY = "sm:bg-zinc-700 text-zinc-400"
+const GREEN = "sm:bg-green-600 text-green-300"
 
 // A refused form change stays "not saved" until that same change saves. A refused lanes edit (lanes:saved) shows
 // until the next save; a 409 says "Someone else is editing" instead.
@@ -47,18 +51,18 @@ export default class extends Controller {
     const failed = this.failed.size
     let text, colour
     if (this.refusal && !this.pending) {
-      [ text, colour ] = [ this.refusal, "text-red-400" ]
+      [ text, colour ] = [ this.refusal, RED ]
     } else if (failed) {
-      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
+      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, RED ]
     } else if (this.pending) {
-      [ text, colour ] = [ "Saving…", "text-zinc-400" ]
+      [ text, colour ] = [ "Saving…", GREY ]
     } else if (this.justSaved) {
-      [ text, colour ] = [ "Saved", "text-green-400" ]
+      [ text, colour ] = [ "Saved", GREEN ]
     } else {
-      [ text, colour ] = [ "All changes saved", "text-green-400" ]
+      [ text, colour ] = [ "All changes saved", GREEN ]
     }
     this.element.textContent = text
-    this.element.classList.remove("text-red-400", "text-zinc-400", "text-green-400")
-    this.element.classList.add(colour)
+    this.element.classList.remove(...`${RED} ${GREY} ${GREEN}`.split(" "))
+    this.element.classList.add(...colour.split(" "))
   }
 }

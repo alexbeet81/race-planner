@@ -24,8 +24,8 @@ class RaceDayTest < ApplicationSystemTestCase
 
     within "#race_day" do
       assert_text(/Green Flag in\s+00:(30:00|29:\d\d)/i)
-      assert_text "Stint 1 Alex"
-      assert_text "In the car by 08:00 BST"
+      assert_text(/First Stint\s+1\s*Alex/)
+      assert_text "in the car by 08:00 BST · 07:00 UTC"
     end
     assert_no_field "Actual End"
   end
@@ -35,15 +35,16 @@ class RaceDayTest < ApplicationSystemTestCase
     visit race_stints_url(@race)
 
     within "#on_track" do
-      assert_text "Stint 1 Alex"
-      assert_text "Started 08:00"
-      assert_text "Planned End 08:59"
-      assert_text "29 laps"
-      assert_text "In-Lap 29"
-      assert_text "standard"
+      assert_text "On track · Stint 1 of"
+      assert_text "Alex"
+      assert_text(/Started\s+08:00/)
+      assert_text(/Planned End\s+08:59/)
+      assert_text(/Expected laps\s+29/)
+      assert_text(/Ideal In-Lap\s+29/)
+      assert_text "No tyres · Standard"
     end
     within("#race_day") { assert_field "Actual Laps", with: "29" }
-    within("#next_stint") { assert_text "Stint 2 Unassigned" }
+    within("#next_stint") { assert_text "Next · Stint 2 · 08:59 UTC"; assert_text "Unassigned" }
     within "#stint_1" do
       assert_text "On track"
       assert_field "Actual End"
@@ -68,7 +69,7 @@ class RaceDayTest < ApplicationSystemTestCase
     assert_text "Stint 1 recorded at #{frozen}. Later Stints moved for everyone."
     stint = stints(:one).reload
     assert_equal [ frozen, 28, 28 ], [ stint.actual_end_at.strftime("%H:%M:%S"), stint.actual_laps, stint.actual_in_lap ]
-    within("#recorded_stops") { assert_text "Stint 1" }
+    within("#recorded_stops") { assert_text "#1" }
 
     click_on "Undo"
     assert_no_selector "#recorded_stops"
@@ -98,7 +99,7 @@ class RaceDayTest < ApplicationSystemTestCase
     click_on "Confirm"
 
     within("#recorded_stops") do
-      assert_text "Stint 1"
+      assert_text "#1"
       assert_text "29 laps"
       assert_text "09:24:34"
       assert_text "+25 min"

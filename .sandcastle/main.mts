@@ -22,11 +22,14 @@
 // Or add to package.json:
 //   "scripts": { "sandcastle": "npx tsx .sandcastle/main.mts" }
 
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
+import { setTimeout as sleep } from "node:timers/promises";
+import { promisify } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import { z } from "zod";
+import { retryAt } from "./limit.mts";
 
 // The planner emits its plan as JSON inside <plan> tags; Output.object extracts
 // and validates it against this schema. We use Zod here, but any Standard
@@ -55,6 +58,37 @@ const isAheadOfHead = async (branch: string): Promise<boolean> => {
   await closed;
   return git.exitCode === 0 && Number(count.trim()) > 0;
 };
+
+// Runs an agent call; when the subscription limit is hit, waits for the reset and
+// runs it again. Repeating a phase is safe: branches keep their commits.
+const untilLimitResets = async <T,>(run: () => Promise<T>): Promise<T> => {
+  for (;;) {
+    try {
+      return await run();
+    } catch (error) {
+      const at = retryAt(String(error), new Date());
+      if (!at) throw error;
+      console.log(`Usage limit hit. Waiting until ${at.toISOString()} to retry.`);
+      await sleep(at.getTime() - Date.now());
+    }
+  }
+};
+
+// GitHub progress is best effort: a failed gh call is logged, not fatal.
+const gh = async (...args: string[]): Promise<void> => {
+  await promisify(execFile)("gh", args).catch((error: unknown) => {
+    console.error(`  gh ${args.join(" ")} failed: ${error}`);
+  });
+};
+
+// The planner lists only ready-for-agent issues, so in-progress hides an issue
+// from any other Sandcastle run.
+const claim = (id: string) =>
+  gh("issue", "edit", id, "--remove-label", "ready-for-agent", "--add-label", "in-progress");
+const release = (id: string) =>
+  gh("issue", "edit", id, "--remove-label", "in-progress", "--add-label", "ready-for-agent");
+const comment = (id: string, body: string) =>
+  gh("issue", "comment", id, "--body", body);
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -102,7 +136,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   //
   // It outputs a <plan> JSON block — Output.object parses and validates it.
   // -------------------------------------------------------------------------
-  const plan = await sandcastle.run({
+  const plan = await untilLimitResets(() => sandcastle.run({
     sandbox: noSandbox(),
     name: "planner",
     // One iteration is enough: the planner just needs to read and reason,
@@ -115,7 +149,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     // StructuredOutputError if the tag is missing, the JSON is malformed, or
     // validation fails — which aborts the loop.
     output: sandcastle.Output.object({ tag: "plan", schema: planSchema }),
-  });
+  }));
 
   const issues = plan.output.issues;
 
@@ -131,6 +165,13 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   for (const issue of issues) {
     console.log(`  ${issue.id}: ${issue.title} → ${issue.branch}`);
   }
+
+  await Promise.all(
+    issues.map(async (issue) => {
+      await claim(issue.id);
+      await comment(issue.id, `Sandcastle started work on branch \`${issue.branch}\`.`);
+    }),
+  );
 
   // -------------------------------------------------------------------------
   // Phase 2: Execute + Review
@@ -154,7 +195,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
 
       try {
         // Run the implementer
-        const implement = await sandbox.run({
+        const implement = await untilLimitResets(() => sandbox.run({
           name: "implementer",
           maxIterations: 100,
           agent: agent(),
@@ -164,14 +205,14 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
             ISSUE_TITLE: issue.title,
             BRANCH: issue.branch,
           },
-        });
+        }));
 
         // Review whenever the branch has work the current branch lacks, not
         // only when this run committed. An earlier cycle may have committed
         // and then failed before or during its review; the merge phase picks
         // that branch up (see isAheadOfHead), so it must be reviewed here first.
         if (await isAheadOfHead(issue.branch)) {
-          const review = await sandbox.run({
+          const review = await untilLimitResets(() => sandbox.run({
             name: "reviewer",
             maxIterations: 1,
             agent: agent(),
@@ -179,7 +220,11 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
             promptArgs: {
               BRANCH: issue.branch,
             },
-          });
+          }));
+          await comment(
+            issue.id,
+            `Sandcastle implemented and reviewed this on \`${issue.branch}\`. Waiting to merge.`,
+          );
 
           // Merge commits from both runs so the merge phase sees all of them.
           // Each sandbox.run() only returns commits from its own run.
@@ -207,6 +252,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
       console.error(
         `  ✗ ${issue.id} (${issue.branch}) failed: ${outcome.reason}`,
       );
+      await comment(issue.id, `Sandcastle stopped without finishing: ${outcome.reason}`);
     } else if (outcome?.status === "fulfilled") {
       finishedIssues.push(issue);
     }
@@ -215,6 +261,11 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     finishedIssues.map(async (issue) => isAheadOfHead(issue.branch)),
   );
   const completedIssues = finishedIssues.filter((_, i) => ahead[i] === true);
+
+  // Anything not going on to the merge is handed back for a later cycle.
+  await Promise.all(
+    issues.filter((i) => !completedIssues.includes(i)).map((i) => release(i.id)),
+  );
 
   const completedBranches = completedIssues.map((i) => i.branch);
 
@@ -240,7 +291,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
   // uses to know which branches to merge and which issues to close.
   // -------------------------------------------------------------------------
-  await sandcastle.run({
+  await untilLimitResets(() => sandcastle.run({
     sandbox: noSandbox(),
     name: "merger",
     maxIterations: 1,
@@ -252,7 +303,19 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
       // A markdown list of issue IDs and titles, one per line.
       ISSUES: completedIssues.map((i) => `- ${i.id}: ${i.title}`).join("\n"),
     },
-  });
+  }));
+
+  // A branch still ahead of HEAD wasn't merged (e.g. a conflict): free its issue.
+  await Promise.all(
+    completedIssues.map(async (issue) => {
+      if (await isAheadOfHead(issue.branch)) {
+        await comment(issue.id, `Sandcastle could not merge \`${issue.branch}\`. It will try again.`);
+        await release(issue.id);
+      } else {
+        await gh("issue", "edit", issue.id, "--remove-label", "in-progress");
+      }
+    }),
+  );
 
   console.log("\nBranches merged.");
 }

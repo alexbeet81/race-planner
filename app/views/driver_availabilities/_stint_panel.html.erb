@@ -47,7 +47,7 @@
     </fieldset>
     <label class="<%= toggle %> gap-2.5 rounded-lg pl-2 pr-3 py-1 shadow-[inset_0_0_0_1px_var(--color-zinc-700)] transition-[background-color,box-shadow] has-checked:bg-yellow-400/15 has-checked:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-yellow-400)_40%,transparent)] has-checked:text-white">
       <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: "New tyres at the start of this Stint" } %>
-      <%= render "stints/tyre_icon", css: "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
+      <%= icon "tyre", "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
       <span class="peer-checked:hidden">Keep the same tyres</span><span class="hidden peer-checked:inline">New tyres at this stop</span>
     </label>
     <div class="flex flex-col gap-1"><%= f.label :pace_adjustment, "Pace Adjustment (s/lap, from this Stint on)", class: label %>

@@ -62,7 +62,7 @@
                      has-[:checked]:bg-yellow-400/15 has-[:checked]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-yellow-400)_40%,transparent)]">
           <%= f.label :change_tyres, "Change tyres for Stint #{n}", class: sr %>
           <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full appearance-none cursor-pointer" %>
-          <%= render "stints/tyre_icon", css: "size-[30px] pointer-events-none rounded-full text-zinc-500 transition-[transform,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]
+          <%= icon "tyre", "size-[30px] pointer-events-none rounded-full text-zinc-500 transition-[transform,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]
                                               peer-checked:text-yellow-400 peer-checked:rotate-[216deg] peer-checked:scale-[1.08]
                                               peer-focus-visible:outline-2 peer-focus-visible:outline-sky-400 peer-focus-visible:outline-offset-4" %>
         </span>

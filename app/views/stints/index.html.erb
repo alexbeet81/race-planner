@@ -23,7 +23,7 @@
       <p class="sm:hidden mt-3 text-xs text-zinc-500">Tap a Stint to change its Driver, Fuel Mode, tyres or Pace Adjustment. Changes save as you make them.</p>
       <%= render "grid", race: @race, schedule: @schedule, drivers:, on_track: %>
       <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-zinc-400">
-        <span class="inline-flex items-center gap-1.5"><%= render "tyre_icon", css: "size-[18px] text-yellow-400" %> New tyres at this stop</span>
+        <span class="inline-flex items-center gap-1.5"><%= icon "tyre", "size-[18px] text-yellow-400" %> New tyres at this stop</span>
         <span class="inline-flex items-center gap-1.5"><span class="rounded-full border border-green-500 px-2 text-green-400">Saved</span> Change saved</span>
         <% if (you = chosen_driver) %>
           <span class="inline-flex items-center gap-1.5"><span class="w-1 h-3.5" style="background-color: <%= you.colour %>"></span> Your Stints (<%= you.name %>)</span>

@@ -5,6 +5,7 @@ import { EditLockController } from "controllers/edit_lock"
 // waits for the second, then the range saves once.
 export default class extends EditLockController {
   static targets = [ "range", "hint" ]
+  static values = { hints: Object } // tap and tapLast fill in %{status}
 
   connect() {
     this.showHint()
@@ -53,12 +54,12 @@ export default class extends EditLockController {
   }
 
   showHint() {
-    const status = this.element.querySelector("input[name=status]:checked").value
-    const name = status[0].toUpperCase() + status.slice(1)
+    const name = this.element.querySelector("input[name=status]:checked").closest("label").textContent.trim()
+    const { tap, tapLast, tapFirst } = this.hintsValue
     this.hintTarget.toggleAttribute("data-waiting", Boolean(this.first))
-    if (!this.rangeTarget.checked) this.hintTarget.textContent = `Tap a half-hour to make it ${name}`
-    else if (this.first) this.hintTarget.textContent = `Now tap the last one to fill with ${name}`
-    else this.hintTarget.textContent = "Tap the first half-hour"
+    if (!this.rangeTarget.checked) this.hintTarget.textContent = tap.replace("%{status}", name)
+    else if (this.first) this.hintTarget.textContent = tapLast.replace("%{status}", name)
+    else this.hintTarget.textContent = tapFirst
   }
 
   reset() {

@@ -109,12 +109,23 @@ en:
 
   shared:
     copied: "Copied"
+    stint: "Stint"
     unassigned: "Unassigned"
     on_track: "On track"
     your_stint: "Your Stint"
     actual_laps: "Actual Laps"
     in_lap: "In-Lap"
     new_tyres_at_this_stop: "New tyres at this stop"
+    new_tyres_hint: "New tyres at the start of this Stint"
+    keep_the_same_tyres: "Keep the same tyres"
+    you: "%{name} (you)"
+    # Availability by status, as a half-hour or a Driver over a Stint says it; "clear" is a half-hour with none.
+    statuses:
+      open: "Open"
+      tentative: "Tentative"
+      blocked: "Blocked"
+      not_set: "Not set"
+      clear: "Clear"
     time_of_day: "Time of Day %{time}"
     # autosave_controller fills in %{reason}.
     autosave:
@@ -360,7 +371,6 @@ en:
       fuel_save_for: "Fuel-save for Stint %{number}"
       standard: "STD"
       fuel_save: "SAVE"
-      keep_tyres: "Keep the same tyres"
       change_tyres_for: "Change tyres for Stint %{number}"
       pace_adjustment_for: "Pace Adjustment for Stint %{number}"
       laps_to_flag: "%{laps} → flag"
@@ -381,7 +391,6 @@ en:
       done: "Done"
       driver: "Driver"
       fuel_mode: "Fuel Mode"
-      new_tyres_hint: "New tyres at the start of this Stint"
       same_tyres: "Same tyres"
       new_tyres: "New tyres"
       pace_adjustment: "Pace Adj. (s)"
@@ -442,3 +451,89 @@ en:
       below: "Below (%{laps})"
     undo_toast:
       undo: "Undo"
+
+  driver_availabilities:
+    index:
+      title: "Availability – %{name}"
+      no_drivers: "No drivers yet"
+      no_drivers_hint: "Add Drivers first, then mark when each can drive."
+      add_drivers: "Add Drivers"
+    lanes:
+      tool: "Tool"
+      stints: "Stints"
+      stints_hint: "Drag a Stint to another lane, or click it to edit it"
+      availability_hint: "Click or drag along a lane to set Availability"
+      unassign_all_stints: "Unassign all Stints"
+      clock: "Clock"
+      real_time: "Real Time (UTC)"
+      my_local_time: "My Local Time"
+      unassign_all_title:
+        one: "Unassign all 1 Stint?"
+        other: "Unassign all %{count} Stints?"
+      unassign_all_text: "Every Stint moves to Unassigned, for everyone with the Share Link. Availability, Fuel Mode, tyres and Pace Adjustments stay as they are. You can undo this straight afterwards."
+      cancel: "Cancel"
+      unassign_all: "Unassign all"
+      your_time: "Your time (%{zone})"
+      time_of_day: "Time of Day"
+      time_of_day_hint: "Time of Day at the track, in the game"
+      stint_count:
+        one: "1 Stint"
+        other: "%{count} Stints"
+      need_a_driver: "%{count} need a Driver"
+      slot_label: "%{name} %{time} UTC (%{local}): %{status}"
+      stint_title: "Stint %{number}: %{from}–%{to} UTC"
+      stint_title_fuel_save: "Stint %{number}: %{from}–%{to} UTC, fuel-save"
+      click_a_stint: "Click a Stint to edit it."
+      your_lane_first: "Your lane comes first."
+      help: "Pick Open, Tentative, Blocked or Clear, then click or drag along a lane, 30 minutes at a time. Pick \"Stints\" to drag a Stint onto another Driver's lane, or click it to edit it in the panel (the panel's Driver buttons do the same without a mouse). A red bottom edge marks a Stint with a warning, such as its Driver not being open."
+      # What a lane says while a Stint is dragged over it, and the chip above the block (lanes_controller fills in %{lane}).
+      verdicts:
+        open: "Open: drop here"
+        tentative: "Tentative for part of this Stint"
+        blocked: "Blocked for part of this Stint"
+        not_set: "No Availability filled in"
+        unassigned: "No Driver: this Stint will need one"
+      drag_labels:
+        open: "%{lane}: open"
+        tentative: "%{lane}: tentative"
+        blocked: "%{lane}: blocked"
+        not_set: "%{lane}: not set"
+        unassigned: "Unassigned: no Driver"
+    phone:
+      all_set: "All set"
+      hours_not_set: "%{hours} h not set"
+      team_availability: "Team Availability"
+      times_in: "Times in %{zone} (UTC%{offset}) · tap a Driver to edit"
+      everyones_availability: "Everyone's Availability"
+      driver_summary: "%{name}: %{hours}, %{stints}"
+      stint_count:
+        one: "1 Stint"
+        other: "%{count} Stints"
+      edit_availability_for: "Edit Availability for"
+      you: "You"
+      editing_yours: "Editing your Availability"
+      editing_theirs: "Editing %{name}'s Availability · they'll see you changed it"
+      status_to_set: "Status to set"
+      fill_a_range: "Fill a range"
+      slot_label: "%{time}: %{status}"
+      slot_label_night: ", Night"
+      slot_label_stint: ", Stint %{number}"
+      stint_number: "Stint %{number}"
+      help: "Pick a colour, then tap half-hours. Fill a range: tap a start and an end. Every tap saves and shows for the whole team."
+      # phone_lanes_controller fills in %{status}.
+      hints:
+        tap: "Tap a half-hour to make it %{status}"
+        tap_last: "Now tap the last one to fill with %{status}"
+        tap_first: "Tap the first half-hour"
+    stint_panel:
+      heading:
+        one: "Stint %{number} · 1 lap of %{lap_time}"
+        other: "Stint %{number} · %{count} laps of %{lap_time}"
+      heading_to_flag:
+        one: "Stint %{number} · 1 lap of %{lap_time} → flag"
+        other: "Stint %{number} · %{count} laps of %{lap_time} → flag"
+      utc_times: "%{from} → %{to} UTC"
+      driver_availability: "Driver · Availability for this Stint"
+      not_filled_in: "Not filled in"
+      fuel_mode: "Fuel Mode"
+      pace_adjustment: "Pace Adjustment (s/lap, from this Stint on)"

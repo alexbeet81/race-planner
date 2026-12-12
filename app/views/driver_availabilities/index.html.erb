@@ -1,4 +1,4 @@
-<% content_for :title, "Availability – #{@race.name.presence || 'Untitled Race'}" %>
+<% content_for :title, t(".title", name: @race.display_name) %>
 
 <div class="w-full bg-page min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "availability" %>
@@ -7,9 +7,9 @@
 
     <% if @lanes.drivers.empty? %>
       <div class="m-4 sm:m-0 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">
-        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No drivers yet</p>
-        <p class="font-body text-sm text-zinc-600">Add Drivers first, then mark when each can drive.</p>
-        <%= link_to "Add Drivers", race_drivers_path(@race),
+        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg"><%= t(".no_drivers") %></p>
+        <p class="font-body text-sm text-zinc-600"><%= t(".no_drivers_hint") %></p>
+        <%= link_to t(".add_drivers"), race_drivers_path(@race),
               class: "font-body text-sm text-sky-400 hover:text-sky-300 border border-sky-400/40 hover:border-sky-400/70 px-4 py-2 rounded transition-colors mt-2" %>
       </div>
     <% else %>

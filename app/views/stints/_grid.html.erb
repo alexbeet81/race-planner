@@ -58,7 +58,7 @@
           </span>
         </span>
 
-        <span role="cell" title="<%= stint.change_tyres ? t("shared.new_tyres_at_this_stop") : t(".keep_tyres") %>"
+        <span role="cell" title="<%= stint.change_tyres ? t("shared.new_tyres_at_this_stop") : t("shared.keep_the_same_tyres") %>"
               class="relative grid place-items-center size-10 rounded-[10px] transition-[background-color,box-shadow] duration-200
                      has-[:checked]:bg-yellow-400/15 has-[:checked]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-yellow-400)_40%,transparent)]">
           <%= f.label :change_tyres, t(".change_tyres_for", number: n), class: sr %>

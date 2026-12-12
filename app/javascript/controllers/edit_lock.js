@@ -2,8 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { presenceId } from "controllers/presence_controller"
 
-export const statusName = (status) => status === "clear" ? "Not set" : status[0].toUpperCase() + status.slice(1)
-
 // Never throws: a network failure is status 0, never mistaken for a lock conflict (409). Turbo's fetch tags the
 // request so this tab ignores the live refresh its own save causes.
 export async function request(url, { headers, ...options }) {
@@ -17,7 +15,8 @@ export async function request(url, { headers, ...options }) {
 
 // Shared by the desktop (lanes) and phone (phone-lanes) controllers: the edit lock (ADR 0003), saving and slot colours.
 export class EditLockController extends Controller {
-  static values = { colours: Object, lock: String, holder: String } // slot classes by status; the lock's URL and holder
+  // Slot classes and names by status; the lock's URL and holder
+  static values = { colours: Object, statuses: Object, lock: String, holder: String }
 
   lock({ detail: { locked, unlocked } }) {
     if (locked) this.holderValue = locked
@@ -52,7 +51,7 @@ export class EditLockController extends Controller {
 
   // Colours `badge` (the slot itself on desktop) and puts the status in the slot's label, after its first ": ".
   colour(slot, status, badge = slot) {
-    const name = statusName(status)
+    const name = this.statusesValue[status]
     badge.classList.remove(...Object.keys(this.coloursValue).flatMap((key) => this.classes(key)))
     badge.classList.add(...this.classes(status))
     slot.dataset.status = status

@@ -6,9 +6,9 @@
 <% stint_at = ->(at) { schedule.stints.find { it.start_at <= at && at < it.end_at } } %>
 <% not_set = ->(driver) do
      hours = slots.count { !slot_map[[driver.id, it.to_i]] } / 2.0
-     hours.zero? ? "All set" : "#{format("%g", hours)} h not set"
+     hours.zero? ? t(".all_set") : t(".hours_not_set", hours: format("%g", hours))
    end %>
-<% name = ->(driver) { "#{driver.name}#{" (you)" if driver == chosen_driver}" } %>
+<% name = ->(driver) { driver == chosen_driver ? t("shared.you", name: driver.name) : driver.name } %>
 <% edit_path = ->(driver) { race_driver_availabilities_path(race, driver_id: driver.token, status:) } %>
 <% axis = [ slots.first, slots[slots.size / 2], slots.last + DriverAvailability::SLOT ].map { it.in_time_zone(zone) } %>
 <% swatch = ->(value) { value == "clear" ? "border border-zinc-500" : slot_colours(value, DriverAvailabilitiesHelper::SWATCH_COLOURS) } %>
@@ -16,13 +16,13 @@
 <div class="sm:hidden text-[15px] text-zinc-200">
   <div id="team_availability">
     <div class="px-4 pt-3 pb-1">
-      <h2 class="text-[21px] font-semibold leading-none text-white">Team Availability</h2>
+      <h2 class="text-[21px] font-semibold leading-none text-white"><%= t(".team_availability") %></h2>
       <p class="mt-0.5 text-[13px] text-zinc-400">
-        Times in <%= zone.split("/").last.tr("_", " ") %> (UTC<%= format("%+g", start.utc_offset / 3600.0) %>) · tap a Driver to edit
+        <%= t(".times_in", zone: zone.split("/").last.tr("_", " "), offset: format("%+g", start.utc_offset / 3600.0)) %>
       </p>
     </div>
 
-    <section aria-label="Everyone's Availability" class="mx-4 mt-2 rounded-lg border border-line bg-zinc-900 px-3 pt-2.5 pb-3">
+    <section aria-label="<%= t(".everyones_availability") %>" class="mx-4 mt-2 rounded-lg border border-line bg-zinc-900 px-3 pt-2.5 pb-3">
       <p class="flex justify-between pl-16 text-[11px] text-zinc-400">
         <% axis.each_with_index do |at, i| %>
           <span><%= at.strftime(i.zero? || at.to_date != axis[i - 1].to_date ? "%a %H:%M" : "%H:%M") %></span>
@@ -30,7 +30,7 @@
       </p>
       <% drivers.each do |driver| %>
         <% stints = schedule.stints.count { it.driver == driver } %>
-        <%= link_to edit_path.(driver), aria: { label: "#{name.(driver)}: #{not_set.(driver)}, #{pluralize(stints, "Stint")}", current: (driver == editing).to_s },
+        <%= link_to edit_path.(driver), aria: { label: t(".driver_summary", name: name.(driver), hours: not_set.(driver), stints: t(".stint_count", count: stints)), current: (driver == editing).to_s },
               class: "-mx-1 mt-0.5 flex items-center gap-1.5 rounded-md px-1 py-[5px] aria-[current=true]:bg-line aria-[current=true]:shadow-[inset_0_0_0_1px_var(--color-yellow-400)]" do %>
           <span class="w-[58px] shrink-0 flex items-center gap-[5px] overflow-hidden whitespace-nowrap text-[13px] font-semibold text-white">
             <span class="size-2 shrink-0 rounded-full" style="background: <%= driver.colour %>"></span><%= name.(driver) %>
@@ -51,51 +51,52 @@
       <% end %>
       <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400">
         <% [ "open", "tentative", "blocked", nil ].each do |value| %>
-          <span><span class="mr-1 inline-block size-2.5 rounded-sm align-[-1px] <%= swatch.(value) %>"></span><%= value&.capitalize || "Not set" %></span>
+          <span><span class="mr-1 inline-block size-2.5 rounded-sm align-[-1px] <%= swatch.(value) %>"></span><%= status_names[value || "clear"] %></span>
         <% end %>
-        <span><span class="mr-1 inline-block h-[3px] w-2.5 align-[2px] bg-zinc-200"></span>Stint</span>
+        <span><span class="mr-1 inline-block h-[3px] w-2.5 align-[2px] bg-zinc-200"></span><%= t("shared.stint") %></span>
       </p>
     </section>
   </div>
 
-  <nav aria-label="Edit Availability for" class="grid grid-cols-4 gap-1.5 px-4 pt-3.5">
+  <nav aria-label="<%= t(".edit_availability_for") %>" class="grid grid-cols-4 gap-1.5 px-4 pt-3.5">
     <% drivers.each do |driver| %>
       <% hours = not_set.(driver) %>
       <%= link_to edit_path.(driver), aria: { current: (driver == editing).to_s },
             style: ("border-color: #{driver.colour}" if driver == editing),
             class: "min-h-[52px] flex flex-col items-center justify-center rounded-lg p-1 text-center text-sm font-semibold #{driver == editing ? "border-2 bg-line text-white" : "border border-zinc-700 text-zinc-300"}" do %>
-        <span><%= driver == chosen_driver ? "You" : driver.name.split.first %></span>
-        <span class="text-[11px] font-normal <%= hours == "All set" ? "text-zinc-400" : "text-yellow-300" %>"><%= hours %></span>
+        <span><%= driver == chosen_driver ? t(".you") : driver.name.split.first %></span>
+        <span class="text-[11px] font-normal <%= hours == t(".all_set") ? "text-zinc-400" : "text-yellow-300" %>"><%= hours %></span>
       <% end %>
     <% end %>
   </nav>
 
   <%= form_with url: race_driver_availabilities_path(race), class: "mt-2.5 group/phone",
         data: { controller: "phone-lanes", action: "submit->phone-lanes#tap presence:lock@document->phone-lanes#lock turbo:morph@document->phone-lanes#morphed",
-                phone_lanes_colours_value: slot_colours_json, phone_lanes_lock_value: race_edit_lock_path(race), phone_lanes_holder_value: lock_holder } do |f| %>
+                phone_lanes_colours_value: slot_colours_json, phone_lanes_lock_value: race_edit_lock_path(race), phone_lanes_holder_value: lock_holder,
+                phone_lanes_statuses_value: status_names, phone_lanes_hints_value: { tap: t(".hints.tap"), tapLast: t(".hints.tap_last"), tapFirst: t(".hints.tap_first") } } do |f| %>
     <%= f.hidden_field :driver_id, value: editing.id %>
     <div class="sticky top-0 z-[5] flex flex-col gap-2 border-b border-line bg-page px-4 pt-2.5 pb-2">
       <p class="text-sm text-white">
         <span class="inline-block size-2.5 rounded-full" style="background: <%= editing.colour %>"></span>
-        <%= editing == chosen_driver ? "Editing your Availability" : "Editing #{editing.name}'s Availability · they'll see you changed it" %>
+        <%= editing == chosen_driver ? t(".editing_yours") : t(".editing_theirs", name: editing.name) %>
       </p>
       <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
       <p role="status" class="hidden group-data-locked/phone:block text-sm font-semibold text-sky-300"><%= t("edit_lock.refusal") %></p>
       <%# Kept out of morphs: a page loaded for an earlier URL would undo a status picked since. %>
       <div id="phone_status_tools" class="flex flex-col gap-2" data-turbo-permanent>
         <fieldset class="grid grid-cols-4 gap-1.5">
-          <legend class="sr-only">Status to set</legend>
+          <legend class="sr-only"><%= t(".status_to_set") %></legend>
           <% DriverAvailability::SLOT_STATUSES.each do |value| %>
             <label class="min-h-11 flex items-center justify-center rounded-lg border border-zinc-700 px-1 text-sm text-white cursor-pointer has-checked:border-2 has-checked:border-yellow-400 has-checked:bg-line">
               <%= f.radio_button :status, value, checked: value == status, data: { action: "phone-lanes#remember" },
-                    class: "appearance-none mr-1.5 size-3 shrink-0 rounded-[3px] cursor-pointer #{swatch.(value)}" %><%= value.capitalize %>
+                    class: "appearance-none mr-1.5 size-3 shrink-0 rounded-[3px] cursor-pointer #{swatch.(value)}" %><%= tool_names[value] %>
             </label>
           <% end %>
         </fieldset>
         <div class="flex items-center gap-2.5">
           <label class="min-h-10 inline-flex shrink-0 items-center gap-2 rounded-[20px] border border-zinc-700 pl-1 pr-2.5 text-sm text-zinc-200 cursor-pointer has-checked:border-yellow-400 has-checked:bg-yellow-400/13">
             <input type="checkbox" data-phone-lanes-target="range" data-action="phone-lanes#reset"
-                   class="appearance-none h-4 w-7 shrink-0 rounded-lg cursor-pointer bg-[radial-gradient(circle_at_8px_8px,var(--color-zinc-400)_5px,var(--color-zinc-700)_6px)] checked:bg-[radial-gradient(circle_at_20px_8px,var(--color-page)_5px,var(--color-yellow-400)_6px)]">Fill a range
+                   class="appearance-none h-4 w-7 shrink-0 rounded-lg cursor-pointer bg-[radial-gradient(circle_at_8px_8px,var(--color-zinc-400)_5px,var(--color-zinc-700)_6px)] checked:bg-[radial-gradient(circle_at_20px_8px,var(--color-page)_5px,var(--color-yellow-400)_6px)]"><%= t(".fill_a_range") %>
           </label>
           <span class="flex-1 text-[13px] text-zinc-400 data-waiting:text-yellow-400" aria-live="polite" data-phone-lanes-target="hint"></span>
         </div>
@@ -110,19 +111,20 @@
           <% stint = stint_at.(slot) %>
           <% own_stint = stint if stint&.driver == editing %>
           <% hour = slot.in_time_zone(zone).min.zero? %>
-          <% label = [ "#{local.(slot)} #{start.strftime("%Z")}", ": #{slot_status&.capitalize || "Not set"}", (", Night" if night), (", Stint #{stint.number}" if stint) ].join %>
+          <% label = [ t(".slot_label", time: "#{local.(slot)} #{start.strftime("%Z")}", status: status_names[slot_status || "clear"]),
+                       (t(".slot_label_night") if night), (t(".slot_label_stint", number: stint.number) if stint) ].join %>
           <li class="flex items-center gap-2 py-0.5 <%= "border-t border-line" if hour %> <%= "-mx-4 px-4 bg-indigo-950/33" if night %>">
             <span class="w-16 shrink-0 text-[13px] <%= hour ? "text-zinc-200" : "text-zinc-500" %>"><%= slot.in_time_zone(zone).strftime(hour ? "%a %H:%M" : "%H:%M") %></span>
             <button type="submit" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" title="<%= label %>" aria-label="<%= label %>"
                     style="<%= "box-shadow: inset 3px 0 #{editing.colour}" if own_stint %>"
                     class="flex-1 min-h-10 flex items-center justify-between rounded-md border px-3 text-left text-sm cursor-pointer <%= slot_colours(slot_status) %>">
-              <span data-badge><%= slot_status&.capitalize || "Not set" %></span>
-              <% if own_stint %><span class="text-xs text-zinc-200">Stint <%= own_stint.number %></span><% end %>
+              <span data-badge><%= status_names[slot_status || "clear"] %></span>
+              <% if own_stint %><span class="text-xs text-zinc-200"><%= t(".stint_number", number: own_stint.number) %></span><% end %>
             </button>
           </li>
         <% end %>
       </ol>
-      <p class="mt-3 text-xs text-zinc-500">Pick a colour, then tap half-hours. Fill a range: tap a start and an end. Every tap saves and shows for the whole team.</p>
+      <p class="mt-3 text-xs text-zinc-500"><%= t(".help") %></p>
     </div>
   <% end %>
 </div>

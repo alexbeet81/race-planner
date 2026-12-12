@@ -15,11 +15,12 @@
       <% on_track = @schedule.on_track if @race.running? %>
       <%= render "race_day", race: @race, schedule: @schedule %>
       <%= render "summary", schedule: @schedule %>
-      <ul id="phone_stints" class="sm:hidden rounded-xl border border-zinc-800 divide-y divide-zinc-800">
+      <ul id="phone_stints" aria-label="Stints" class="sm:hidden">
         <% @schedule.stints.each do |planned| %>
           <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == chosen_driver %>
         <% end %>
       </ul>
+      <p class="sm:hidden mt-3 text-xs text-zinc-500">Tap a Stint to change its Driver, Fuel Mode, tyres or Pace Adjustment. Changes save as you make them.</p>
       <%= render "grid", race: @race, schedule: @schedule, drivers:, on_track: %>
       <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-zinc-400">
         <span class="inline-flex items-center gap-1.5"><%= render "tyre_icon", css: "size-[18px] text-yellow-400" %> New tyres at this stop</span>

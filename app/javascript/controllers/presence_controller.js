@@ -77,7 +77,7 @@ export default class extends Controller {
       avatar.setAttribute("role", "img")
       avatar.setAttribute("aria-label", label)
       const colour = person.colour || "#52525b"
-      avatar.className = "inline-grid place-items-center size-7 rounded-full font-semibold text-[13px] text-[#0b0b0d]"
+      avatar.className = "inline-grid place-items-center size-[26px] sm:size-7 rounded-full font-semibold text-xs sm:text-[13px] text-[#0b0b0d] max-sm:ring-2 max-sm:ring-[#18181b]"
       avatar.style.backgroundColor = colour
       if (person.id === presenceId) avatar.style.boxShadow = `0 0 0 2px #141416, 0 0 0 4px ${colour}`
       avatar.textContent = person.driver_id ? person.name.slice(0, 1) : "?"

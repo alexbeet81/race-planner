@@ -1,19 +1,22 @@
 <%# Fair Share: a card per Driver on a Stint (chips you swipe on a phone), with their laps against iRacing's minimum.
     The race's totals are in the header's Schedule summary. %>
 <% fair_share = schedule.fair_share %>
-<div id="fair_share" class="mb-2">
-  <ul class="flex gap-2 overflow-x-auto sm:overflow-visible sm:grid sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] text-[13px] tabular-nums">
+<div id="fair_share" class="mb-3 sm:mb-2">
+  <ul aria-label="Fair Share" class="flex gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible sm:grid sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] text-[13px] tabular-nums">
     <% schedule.driver_laps.each do |driver, laps| %>
       <% below = laps < fair_share.ceil %>
       <% stints = schedule.stints.count { it.driver == driver } %>
-      <li class="shrink-0 flex items-center gap-2.5 min-w-0 whitespace-nowrap rounded-lg bg-[#141416] border border-[#26262a] px-3 py-2">
-        <span title="<%= driver.name %>" class="inline-grid place-items-center min-w-11 h-6 rounded-md border-2 bg-white text-[#0b0b0d] font-semibold tracking-[.04em]"
+      <li class="shrink-0 flex max-sm:flex-col max-sm:items-start gap-0.5 sm:gap-2.5 min-w-0 whitespace-nowrap rounded-lg bg-[#18181b] sm:bg-[#141416] border border-[#26262a] px-2.5 py-1.5 sm:px-3 sm:py-2">
+        <span class="sm:hidden inline-flex items-center h-[26px] px-2 rounded-md border-2 bg-[#0b0b0d] font-semibold text-xs tracking-[.05em] uppercase text-white"
+              style="border-color: <%= driver.colour %>"><%= driver.name %></span>
+        <span title="<%= driver.name %>" class="hidden sm:inline-grid place-items-center min-w-11 h-6 rounded-md border-2 bg-white text-[#0b0b0d] font-semibold tracking-[.04em]"
               style="border-color: <%= driver.colour %>"><%= driver.name.first(3).upcase %></span>
-        <span class="font-medium text-white"><%= pluralize(stints, "Stint") %> · <%= laps %> laps</span>
+        <span class="text-zinc-300 sm:font-medium sm:text-white"><%= pluralize(stints, "Stint") %> · <%= laps %> laps</span>
         <span class="hidden sm:block flex-1 min-w-10 h-1 rounded-sm bg-[#26262a]" aria-hidden="true">
           <span class="block h-full rounded-sm" style="width: <%= [ laps * 100 / fair_share, 100 ].min.to_f.round %>%; background-color: <%= below ? "#f87171" : driver.colour %>"></span>
         </span>
-        <span class="rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? "Below (#{fair_share.ceil})" : "Fair Share met" %></span>
+        <span class="sm:hidden text-xs <%= below ? "text-[#f87171]" : "text-zinc-400" %>"><%= below ? "Below Fair Share" : "Fair Share met" %></span>
+        <span class="hidden sm:inline rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? "Below (#{fair_share.ceil})" : "Fair Share met" %></span>
       </li>
     <% end %>
   </ul>

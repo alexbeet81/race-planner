@@ -239,7 +239,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
 
   test "clicking a Stint selects it and shows it in the side panel, whose Driver buttons show Availability and assign it" do
     visit race_driver_availabilities_url(@race) # the Stints tool is the default
-    assert_no_selector "[popover]", visible: :all
+    assert_no_selector "[popover]:not(#page_menu)", visible: :all
     within("[data-lane='Alex']") { assert_selector "button[data-warning]", text: "1" } # Alex isn't open for it: red bottom edge
     within("#stint_panel") { assert_text "Click a Stint to edit it" }
 

@@ -23,8 +23,10 @@ class RaceHeaderTest < ActionDispatch::IntegrationTest
     end
     assert_equal %w[Schedule Availability Drivers Settings], css_select("nav[aria-label='Race pages'] a").map(&:text)
     assert_select "nav[aria-label='Race pages'] a[aria-current=page]", "Schedule"
-    assert_select "details#page_menu summary", /Schedule/
-    assert_select "details#page_menu a", text: "All Races"
+    assert_select "button[popovertarget=page_menu]", /Schedule/
+    assert_select "#page_menu nav[aria-label=Race] a[aria-current=page]", /Schedule\s+Every Stint, in order/
+    assert_select "#page_menu a", text: "← All Races"
+    assert_select "#page_menu", text: /Who are you\?/
     assert_no_match "Time of Day at Green Flag", response.body
   end
 

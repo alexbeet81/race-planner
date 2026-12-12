@@ -77,48 +77,48 @@
       <% end %>
     </nav>
 
-  <% field = "bg-[#0b0b0d] border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-2 py-1 text-sm text-white" %>
-  <% panel = "sm:absolute right-0 mt-2 sm:w-80 z-50 bg-[#141416] border rounded-lg p-4 space-y-3" %>
-  <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-[#26262a] max-sm:px-3 max-sm:py-2">
-    <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
-    <%= form_with url: race_chosen_driver_path(race), method: :patch, class: "flex items-center gap-1.5" do |f| %>
-      <%= f.label :driver_id, "Who are you?", class: "text-xs text-zinc-400" %>
-      <%= f.select :driver_id, race.drivers.sort_by(&:name).map { [ it.name, it.id ] },
-            { include_blank: "Just looking", selected: chosen_driver(race)&.id }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
-      <%= f.submit "Set", class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
-    <% end %>
-    <details id="share_link_panel" class="relative">
-      <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Share Link</summary>
-      <div class="<%= panel %> border-zinc-700" data-controller="copy">
-        <p class="text-sm text-zinc-300">Anyone with it can see and edit the Race.</p>
-        <%= label_tag :header_share_link, "Share Link", class: "block text-sm text-zinc-300" %>
-        <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
-        <button type="button" data-copy-target="button" data-action="copy#copy"
-                class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]">Copy</button>
-      </div>
-    </details>
-    <details class="relative">
-      <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Copy</summary>
-      <%= form_with url: copy_race_path(race), class: "#{panel} border-zinc-700" do |f| %>
-        <p class="text-sm text-zinc-300">A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied.</p>
-        <%= f.label :name, "New race name", class: "block text-sm text-zinc-300" %>
-        <%= f.text_field :name, placeholder: race.display_name, class: "w-full #{field}" %>
-        <%= f.label :start_date, "New start date", class: "block text-sm text-zinc-300" %>
-        <%= f.date_field :start_date, required: true, class: "w-full #{field} [color-scheme:dark]" %>
-        <%= f.submit "Copy race", class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]" %>
+    <% field = "bg-[#0b0b0d] border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-2 py-1 text-sm text-white" %>
+    <% panel = "sm:absolute right-0 mt-2 sm:w-80 z-50 bg-[#141416] border rounded-lg p-4 space-y-3" %>
+    <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-[#26262a] max-sm:px-3 max-sm:py-2">
+      <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
+      <%= form_with url: race_chosen_driver_path(race), method: :patch, class: "flex items-center gap-1.5" do |f| %>
+        <%= f.label :driver_id, "Who are you?", class: "text-xs text-zinc-400" %>
+        <%= f.select :driver_id, race.drivers.sort_by(&:name).map { [ it.name, it.id ] },
+              { include_blank: "Just looking", selected: chosen_driver(race)&.id }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
+        <%= f.submit "Set", class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
       <% end %>
-    </details>
-    <details class="relative">
-      <summary class="list-none <%= control %> text-red-400 hover:text-red-300 border border-red-400/35 hover:border-red-400/70">Delete</summary>
-      <%= form_with url: race_path(race), method: :delete, class: "#{panel} border-red-400/50" do |f| %>
-        <%= f.label :confirm_name, class: "block text-sm text-zinc-300" do %>
-          This deletes the race for everyone with the link. Type <strong class="font-semibold text-white"><%= race.display_name %></strong> to confirm.
+      <details id="share_link_panel" class="relative">
+        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Share Link</summary>
+        <div class="<%= panel %> border-zinc-700" data-controller="copy">
+          <p class="text-sm text-zinc-300">Anyone with it can see and edit the Race.</p>
+          <%= label_tag :header_share_link, "Share Link", class: "block text-sm text-zinc-300" %>
+          <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
+          <button type="button" data-copy-target="button" data-action="copy#copy"
+                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]">Copy</button>
+        </div>
+      </details>
+      <details class="relative">
+        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Copy</summary>
+        <%= form_with url: copy_race_path(race), class: "#{panel} border-zinc-700" do |f| %>
+          <p class="text-sm text-zinc-300">A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied.</p>
+          <%= f.label :name, "New race name", class: "block text-sm text-zinc-300" %>
+          <%= f.text_field :name, placeholder: race.display_name, class: "w-full #{field}" %>
+          <%= f.label :start_date, "New start date", class: "block text-sm text-zinc-300" %>
+          <%= f.date_field :start_date, required: true, class: "w-full #{field} [color-scheme:dark]" %>
+          <%= f.submit "Copy race", class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]" %>
         <% end %>
-        <%= f.text_field :confirm_name, autocomplete: "off", required: true, class: "w-full #{field}" %>
-        <%= f.submit "Delete race", class: "w-full #{control} font-semibold bg-red-600 hover:bg-red-500 text-white" %>
-      <% end %>
-    </details>
-  </div>
+      </details>
+      <details class="relative">
+        <summary class="list-none <%= control %> text-red-400 hover:text-red-300 border border-red-400/35 hover:border-red-400/70">Delete</summary>
+        <%= form_with url: race_path(race), method: :delete, class: "#{panel} border-red-400/50" do |f| %>
+          <%= f.label :confirm_name, class: "block text-sm text-zinc-300" do %>
+            This deletes the race for everyone with the link. Type <strong class="font-semibold text-white"><%= race.display_name %></strong> to confirm.
+          <% end %>
+          <%= f.text_field :confirm_name, autocomplete: "off", required: true, class: "w-full #{field}" %>
+          <%= f.submit "Delete race", class: "w-full #{control} font-semibold bg-red-600 hover:bg-red-500 text-white" %>
+        <% end %>
+      </details>
+    </div>
     <%= link_to "← All Races", races_path, class: "sm:hidden mt-1 flex items-center min-h-12 px-3 border-t border-[#26262a] text-sm text-zinc-400" %>
   </div>
 

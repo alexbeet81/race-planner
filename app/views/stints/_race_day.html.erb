@@ -15,18 +15,25 @@
            data-controller="race-day" data-race-day-now-value="<%= now.iso8601(3) %>"
            data-race-day-start-value="<%= on_track&.start_at&.iso8601(3) %>"
            data-race-day-in-lap-base-value="<%= on_track && on_track.ideal_in_lap - (on_track.actual_laps || on_track.laps) %>">
+    <div class="sm:hidden w-full flex items-baseline gap-2">
+      <h2 class="font-semibold text-lg text-white">Race day</h2>
+      <span class="flex-1"></span>
+      <span class="text-[13px] text-zinc-400">Now</span>
+      <span class="font-semibold text-lg tabular-nums text-white"><span data-race-day-target="clock"><%= now.strftime("%H:%M:%S") %></span> UTC</span>
+    </div>
     <% if on_track %>
-      <section id="on_track" aria-label="On track" class="flex-[3_1_560px] min-w-0 flex flex-col gap-3 rounded-lg bg-[#141416] border-[1.5px] px-5 py-4"
+      <section id="on_track" aria-label="On track" class="flex-[3_1_560px] min-w-0 flex flex-col gap-2 sm:gap-3 rounded-lg bg-[#18181b] sm:bg-[#141416] border-[1.5px] px-3.5 py-3 sm:px-5 sm:py-4"
                style="border-color: <%= colour.(on_track) %>">
         <div class="flex flex-wrap justify-between items-baseline gap-2 text-[13px] text-zinc-400">
-          <span>On track · Stint <%= on_track.number %> of <%= schedule.stints.size %> · Now <span data-race-day-target="clock"><%= now.strftime("%H:%M:%S") %></span> UTC</span>
+          <span>On track · Stint <%= on_track.number %><span class="hidden sm:inline"> of <%= schedule.stints.size %> · Now <span data-race-day-target="clock"><%= now.strftime("%H:%M:%S") %></span> UTC</span></span>
           <span><%= on_track.change_tyres ? "Change tyres" : "No tyres" %> · <%= FuelMode.label(on_track.fuel_mode).upcase_first %></span>
         </div>
-        <div class="flex items-center gap-3">
-          <%= chip.(on_track, "min-w-[38px] h-9 px-1.5 rounded-lg text-lg") %>
-          <span class="font-semibold text-[34px] leading-[1.1] tracking-[-.01em] text-white"><%= on_track.driver&.name || "Unassigned" %></span>
+        <div class="flex items-baseline sm:items-center gap-2 sm:gap-3">
+          <span class="max-sm:hidden"><%= chip.(on_track, "min-w-[38px] h-9 px-1.5 rounded-lg text-lg") %></span>
+          <span class="flex-1 sm:flex-none font-semibold text-[26px] sm:text-[34px] leading-none sm:leading-[1.1] sm:tracking-[-.01em] text-white"><%= on_track.driver&.name || "Unassigned" %></span>
+          <span class="sm:hidden text-sm text-zinc-300">Planned End <%= on_track.planned_end_at.strftime("%H:%M") %></span>
         </div>
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
+        <dl class="max-sm:hidden grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
           <% [ [ "Started", on_track.start_at.strftime("%H:%M") ], [ "Planned End", on_track.planned_end_at.strftime("%H:%M") ],
                [ "Expected laps", on_track.laps ], [ "Ideal In-Lap", on_track.ideal_in_lap ] ].each do |name, value| %>
             <div><dt class="<%= label %>"><%= name %></dt><dd class="m-0 text-xl <%= name == "Planned End" ? "text-yellow-400" : "text-white" %>"><%= value %></dd></div>
@@ -36,26 +43,26 @@
         <% length = on_track.planned_end_at - on_track.start_at %>
         <div>
           <div role="progressbar" aria-label="Stint progress" aria-valuemin="0" aria-valuemax="<%= length.to_i %>" aria-valuenow="<%= elapsed.clamp(0, length).to_i %>"
-               class="h-1.5 rounded-md bg-[#26262a]">
+               class="h-2 sm:h-1.5 rounded-md bg-[#26262a]">
             <div class="h-full rounded-md" style="width: <%= (elapsed.clamp(0, length) * 100 / length).round %>%; background-color: <%= colour.(on_track) %>"></div>
           </div>
-          <p class="mt-1 text-xs text-zinc-400">About lap <%= (elapsed / on_track.lap_time).floor.clamp(0, on_track.laps - 1) + 1 %> of <%= on_track.laps %></p>
+          <p class="mt-2 sm:mt-1 text-[13px] sm:text-xs text-zinc-400">About lap <%= (elapsed / on_track.lap_time).floor.clamp(0, on_track.laps - 1) + 1 %> of <%= on_track.laps %><span class="sm:hidden"> · Ideal In-Lap <%= on_track.ideal_in_lap %></span></p>
         </div>
 
         <%= form_with url: race_stint_path(race, on_track.number), method: :patch, scope: :stint, namespace: "race_day",
-              class: "flex flex-wrap items-center gap-3.5 border-t border-[#26262a] pt-3" do |f| %>
+              class: "flex flex-wrap items-center gap-2 sm:gap-3.5 border-t border-[#26262a] pt-2 sm:pt-3" do |f| %>
           <%= f.hidden_field :actual_end_at, value: nil, data: { race_day_target: "actualEnd" } %>
           <%= f.hidden_field :actual_in_lap, value: nil, data: { race_day_target: "inLap" } %>
           <%= f.label :actual_laps, "Actual Laps", class: "text-sm text-zinc-300" %>
           <div class="flex items-center gap-1">
             <button type="button" title="One lap fewer" data-action="race-day#fewer" class="<%= stepper %>">−</button>
             <%= f.number_field :actual_laps, value: on_track.actual_laps || on_track.laps, min: 0, data: { race_day_target: "laps" },
-                  class: "w-14 min-h-11 bg-transparent border-0 rounded-md text-center font-semibold text-[26px] text-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" %>
+                  class: "w-14 min-h-11 bg-transparent border-0 rounded-md text-center font-semibold text-[21px] sm:text-[26px] text-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" %>
             <button type="button" title="One lap more" data-action="race-day#more" class="<%= stepper %>">+</button>
           </div>
           <div class="flex-1"></div>
-          <details>
-            <summary class="list-none flex items-center min-h-11 text-sky-400 underline cursor-pointer">Enter a different time</summary>
+          <details class="max-sm:order-last max-sm:w-full max-sm:text-center">
+            <summary class="list-none flex items-center max-sm:justify-center min-h-11 text-sm sm:text-base text-[#facc15] sm:text-sky-400 underline cursor-pointer">Enter a different time</summary>
             <%= label_tag "race_day_rejoined_at", "Actual End (UTC, hh:mm:ss)", class: "block #{label}" %>
             <%# No name: only the Stimulus controller reads it. %>
             <%= tag.input type: "text", id: "race_day_rejoined_at", placeholder: "19:33:48", inputmode: "numeric", autocomplete: "off",
@@ -63,7 +70,7 @@
                   class: "w-28 min-h-11 bg-[#0b0b0d] border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-2 text-white" %>
           </details>
           <button type="button" data-action="race-day#freeze"
-                  class="w-full sm:w-auto min-h-14 sm:min-w-60 rounded-lg bg-yellow-400 hover:bg-yellow-300 font-semibold text-[22px] uppercase text-[#0b0b0d] cursor-pointer">Car rejoined</button>
+                  class="w-full sm:w-auto min-h-14 sm:min-w-60 rounded-lg bg-yellow-400 hover:bg-yellow-300 font-semibold text-lg sm:text-[22px] sm:uppercase text-[#0b0b0d] cursor-pointer">Car rejoined</button>
 
           <dialog id="confirm_stop" aria-labelledby="confirm_stop_title" data-race-day-target="confirm"
                   data-action="turbo:before-morph-attribute->race-day#keepOpen"
@@ -91,10 +98,10 @@
 
     <div class="flex-[2_1_380px] min-w-0 flex flex-col gap-3">
       <% if after %>
-        <section id="next_stint" aria-label="Next" class="rounded-lg bg-[#141416] border-[1.5px] px-4 py-3" style="border-color: <%= colour.(after) %>">
+        <section id="next_stint" aria-label="Next" class="rounded-lg bg-[#111113] sm:bg-[#141416] border-[1.5px] px-3.5 py-3 sm:px-4" style="border-color: <%= colour.(after) %>">
           <p class="<%= label %>">Next · Stint <%= after.number %> · <%= after.start_at.strftime("%H:%M") %> UTC</p>
           <div class="flex flex-wrap justify-between items-baseline gap-2">
-            <span class="inline-flex items-center gap-2.5"><%= chip.(after) %><span class="font-semibold text-[22px] text-white"><%= after.driver&.name || "Unassigned" %></span></span>
+            <span class="inline-flex items-center gap-2.5"><span class="max-sm:hidden"><%= chip.(after) %></span><span class="font-semibold text-[21px] sm:text-[22px] text-white"><%= after.driver&.name || "Unassigned" %></span></span>
             <span class="text-sm text-white">in the car by <%= in_the_car_by(after.driver, after.start_at) %></span>
           </div>
         </section>
@@ -102,51 +109,59 @@
 
       <% coming_up = after ? schedule.stints[after.number, 3] : [] %>
       <% if coming_up.any? %>
-        <div id="coming_up" class="sm:hidden rounded-lg bg-[#141416] border border-[#26262a] px-4 py-3">
-          <p class="<%= label %>">Coming up</p>
-          <ul class="text-sm text-zinc-300">
+        <section id="coming_up" aria-label="Coming up" class="sm:hidden rounded-lg bg-[#18181b] border border-[#26262a] px-3.5 pt-1 pb-1.5">
+          <h3 class="pt-2 pb-1 font-semibold text-[15px] uppercase text-zinc-400">Coming up</h3>
+          <ul class="text-sm">
             <% coming_up.each do |planned| %>
-              <li>Stint <%= planned.number %> <%= planned.driver&.name || "Unassigned" %> · in the car by <%= in_the_car_by(planned.driver, planned.start_at) %></li>
+              <li class="flex items-center gap-2 py-2 border-t border-[#26262a]">
+                <span class="size-2 rounded-full" style="background-color: <%= colour.(planned) %>"></span>
+                <span class="w-7 text-zinc-400">#<%= planned.number %></span>
+                <span class="flex-1 text-white"><%= planned.driver&.name || "Unassigned" %></span>
+                <span class="tabular-nums text-zinc-300"><%= planned.start_at.strftime("%H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC</span>
+              </li>
             <% end %>
           </ul>
-        </div>
+        </section>
       <% end %>
 
       <% if stops.any? %>
-        <section id="recorded_stops" aria-label="Recorded stops" class="rounded-lg bg-[#141416] border border-[#26262a] px-4 pt-1 pb-2">
-          <h3 class="py-2 font-semibold text-sm uppercase text-zinc-400">Recorded stops</h3>
-          <ul class="text-[13px]">
+        <section id="recorded_stops" aria-label="Recorded stops" class="rounded-lg bg-[#18181b] sm:bg-[#141416] border border-[#26262a] px-3.5 sm:px-4 pt-1 pb-1.5 sm:pb-2">
+          <h3 class="pt-2 pb-1 sm:py-2 font-semibold text-[15px] sm:text-sm uppercase text-zinc-400">Recorded stops</h3>
+          <ul class="text-sm sm:text-[13px]">
             <% stops.each do |stop| %>
               <% delta = off_plan(stop) %>
-              <li class="flex items-center gap-2.5 py-1.5 border-t border-[#26262a]">
+              <li class="flex items-center gap-2 sm:gap-2.5 py-2 sm:py-1.5 border-t border-[#26262a]">
                 <span class="w-[30px] text-zinc-400">#<%= stop.number %></span>
                 <span class="flex-1 text-white"><%= stop.driver&.name || "Unassigned" %></span>
                 <span class="text-zinc-300"><%= stop.actual_laps || stop.laps %> laps · <%= stop.actual_end_at.strftime("%H:%M:%S") %></span>
-                <span class="w-20 text-right <%= delta.start_with?("+") ? "text-yellow-400" : "text-green-400" %>"><%= delta %></span>
+                <span class="w-20 text-right <%= delta.start_with?("+") ? "text-yellow-400" : "text-[#86efac] sm:text-green-400" %>"><%= delta %></span>
               </li>
             <% end %>
           </ul>
         </section>
       <% end %>
     </div>
-    <a href="#phone_stints" class="sm:hidden min-h-11 flex items-center text-sm text-sky-400">Jump to the full Schedule</a>
+    <a href="#phone_stints" class="sm:hidden w-full min-h-11 flex items-center justify-center text-sm text-[#facc15] underline">Jump to the full Schedule ↓</a>
   </section>
 <% elsif now >= race.green_flag_at - 1.hour && !race.started?(now) %>
   <% first = schedule.stints.first %>
-  <section id="race_day" aria-label="Race day" class="mb-3 flex flex-wrap items-center gap-x-10 gap-y-3 rounded-lg bg-[#141416] border-[1.5px] px-5 py-3.5"
+  <section id="race_day" aria-label="Race day" class="mb-3 flex flex-wrap items-center gap-x-10 sm:gap-y-3 rounded-lg bg-[#18181b] sm:bg-[#141416] border-[1.5px] px-3.5 py-3 sm:px-5 sm:py-3.5"
            style="border-color: <%= colour.(first) %>"
            data-controller="race-day" data-race-day-now-value="<%= now.iso8601(3) %>"
            data-race-day-green-flag-value="<%= race.green_flag_at.iso8601(3) %>">
     <div>
-      <p class="<%= label %>">Green Flag in</p>
-      <p class="font-medium text-4xl leading-[1.1] tracking-[-.01em] text-white" data-race-day-target="countdown"><%= Time.at(race.green_flag_at - now).utc.strftime("%H:%M:%S") %></p>
+      <p class="text-[13px] sm:text-xs text-zinc-400"><span class="sm:hidden">Race day · </span>Green Flag in</p>
+      <p class="font-semibold sm:font-medium text-[33px] sm:text-4xl leading-none sm:leading-[1.1] sm:tracking-[-.01em] tabular-nums text-white" data-race-day-target="countdown"><%= Time.at(race.green_flag_at - now).utc.strftime("%H:%M:%S") %></p>
     </div>
-    <div>
+    <p class="sm:hidden w-full mt-1 text-sm text-zinc-300">
+      First Stint: <span class="font-semibold text-white"><%= first.driver&.name || "Unassigned" %></span>, in the car by <%= in_the_car_by(first.driver, race.session_start) %>
+    </p>
+    <div class="max-sm:hidden">
       <p class="<%= label %>">First Stint</p>
       <p class="flex items-center gap-2.5 my-0.5"><%= chip.(first) %><span class="font-semibold text-2xl leading-[1.1] text-white"><%= first.driver&.name || "Unassigned" %></span></p>
       <p class="text-[13px] text-zinc-300">in the car by <%= in_the_car_by(first.driver, race.session_start) %> · <%= race.session_start.utc.strftime("%H:%M UTC") %></p>
     </div>
     <div class="hidden sm:block flex-1"></div>
-    <p class="max-w-[340px] text-[13px] text-zinc-400">Race controls appear here at the Green Flag. The Schedule below stays editable.</p>
+    <p class="max-sm:hidden max-w-[340px] text-[13px] text-zinc-400">Race controls appear here at the Green Flag. The Schedule below stays editable.</p>
   </section>
 <% end %>

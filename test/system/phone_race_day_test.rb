@@ -16,7 +16,7 @@ class PhoneRaceDayTest < ApplicationSystemTestCase
     travel_to at("07:30:00")
     visit race_stints_url(@race)
 
-    within("#race_day") { assert_text(/First Stint\s+1\s*Alex/) }
+    within("#race_day") { assert_text(/Race day · Green Flag in.*First Stint: Alex, in the car by/m) }
     assert find("#race_day").rect.y < find("#phone_stint_1").rect.y
   end
 
@@ -27,16 +27,16 @@ class PhoneRaceDayTest < ApplicationSystemTestCase
     within("#on_track") { assert_text "About lap 15 of 29" } # 1800 s ÷ 120.707 s
     within("#next_stint") { assert_text "Stint 2" }
     within "#coming_up" do
-      assert_text "Stint 3"
-      assert_text "Stint 5"
-      assert_no_text "Stint 6"
+      assert_text "#3"
+      assert_text "#5"
+      assert_no_text "#6"
     end
-    assert_link "Jump to the full Schedule", href: "#phone_stints"
+    assert_link "Jump to the full Schedule ↓", href: "#phone_stints"
 
     find("#phone_stint_1").click
     within("#sheet_1") do
       assert_field "Actual Laps"
-      assert_field "Actual In-Lap"
+      assert_field "In-Lap"
       assert_field "Actual End"
       click_on "Done"
     end

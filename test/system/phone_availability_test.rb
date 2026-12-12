@@ -14,9 +14,11 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
 
   def pick_you(name)
     visit race_driver_availabilities_url(@race)
+    find("[popovertarget=page_menu]").click # the page menu holds Who are you?
     select name, from: "Who are you?"
     click_on "Set"
     assert_text "#{name} (you)" # the page has loaded, so a lock taken next isn't rendered into it
+    find("[popovertarget=page_menu]").click # the refresh keeps the menu open: close it
   end
 
   test "Team Availability shows every Driver's lane with their Stints, and whose Availability to edit" do

@@ -6,14 +6,18 @@ import { EditLockController } from "controllers/edit_lock"
 export default class extends EditLockController {
   static targets = [ "range", "hint" ]
 
+  connect() {
+    this.showHint()
+  }
+
   async tap(event) {
     event.preventDefault()
     if (this.lockedOut) return
     const last = event.submitter
     if (this.rangeTarget.checked && !this.first) {
       this.first = last
-      last.classList.add("ring-2", "ring-inset", "ring-sky-400")
-      this.hintTarget.textContent = "Now tap the last half-hour"
+      last.style.border = "2px dashed #facc15"
+      this.showHint()
       return
     }
     const first = this.first || last
@@ -39,18 +43,27 @@ export default class extends EditLockController {
   }
 
   showStatus(slot, status) {
-    const badge = slot.querySelector("[data-badge]")
-    badge.textContent = this.colour(slot, status, badge)
+    slot.querySelector("[data-badge]").textContent = this.colour(slot, status)
   }
 
   // The status stays in the URL, so the morph after a save (or a reload) keeps it.
   remember({ target: { value } }) {
     this.keepInUrl("status", value)
+    this.showHint()
+  }
+
+  showHint() {
+    const status = this.element.querySelector("input[name=status]:checked").value
+    const name = status[0].toUpperCase() + status.slice(1)
+    this.hintTarget.toggleAttribute("data-waiting", Boolean(this.first))
+    if (!this.rangeTarget.checked) this.hintTarget.textContent = `Tap a half-hour to make it ${name}`
+    else if (this.first) this.hintTarget.textContent = `Now tap the last one to fill with ${name}`
+    else this.hintTarget.textContent = "Tap the first half-hour"
   }
 
   reset() {
-    this.first?.classList.remove("ring-2", "ring-inset", "ring-sky-400")
+    this.first?.style.removeProperty("border")
     this.first = null
-    this.hintTarget.textContent = ""
+    this.showHint()
   }
 }

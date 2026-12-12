@@ -1,10 +1,18 @@
 module DriverAvailabilitiesHelper
-  # Slot and legend colours by status; nil is not set (no entry). Blocked is hatched.
+  # Phone half-hour buttons, filled by status as the timing board draws them; nil is not set (no entry).
   SLOT_COLOURS = {
-    nil         => "bg-zinc-800 border-zinc-700 hover:border-zinc-500 text-zinc-500",
-    "open"      => "bg-green-500/25 border-green-500/50 hover:border-green-400 text-green-200",
-    "tentative" => "bg-amber-400/25 border-amber-400/50 hover:border-amber-300 text-amber-200",
-    "blocked"   => "bg-red-500/25 bg-[image:repeating-linear-gradient(45deg,rgb(239_68_68/0.45)_0_3px,transparent_3px_7px)] border-red-500/50 hover:border-red-400 text-red-200"
+    nil         => "bg-[#18181b] text-[#a1a1aa] border-dashed border-[#3f3f46]",
+    "open"      => "bg-[#14532d] text-[#86efac] border-transparent",
+    "tentative" => "bg-[#713f12] text-[#fde047] border-transparent",
+    "blocked"   => "bg-[#7f1d1d] text-[#fca5a5] border-transparent"
+  }.freeze
+
+  # Phone team lanes, legend and status swatches: solid colours.
+  SWATCH_COLOURS = {
+    nil         => "bg-[#71717a]",
+    "open"      => "bg-[#22c55e]",
+    "tentative" => "bg-[#f59e0b]",
+    "blocked"   => "bg-[#ef4444]"
   }.freeze
 
   # Desktop lane fill, as the timing board draws it: solid colours, shown at 60%.

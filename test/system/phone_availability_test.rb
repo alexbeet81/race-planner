@@ -120,6 +120,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     assert_equal 1, DriverAvailability.where(driver: @alex, window_start_at: "2026-09-19 08:00").count
   end
 
+  private
 
   # Holds each Availability save until the test calls window.saves[n]().
   def hold_saves

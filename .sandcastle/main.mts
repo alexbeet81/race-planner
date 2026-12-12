@@ -252,7 +252,8 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
       console.error(
         `  ✗ ${issue.id} (${issue.branch}) failed: ${outcome.reason}`,
       );
-      await comment(issue.id, `Sandcastle stopped without finishing: ${outcome.reason}`);
+      await comment(issue.id, `Sandcastle stopped without finishing: ${String(outcome.reason).slice(0, 500)}`);
+      await release(issue.id);
     } else if (outcome?.status === "fulfilled") {
       finishedIssues.push(issue);
     }
@@ -262,9 +263,13 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   );
   const completedIssues = finishedIssues.filter((_, i) => ahead[i] === true);
 
-  // Anything not going on to the merge is handed back for a later cycle.
+  // Not handed back: re-planning it would just repeat the same empty run (see #60).
   await Promise.all(
-    issues.filter((i) => !completedIssues.includes(i)).map((i) => release(i.id)),
+    finishedIssues
+      .filter((issue) => !completedIssues.includes(issue))
+      .map((issue) =>
+        comment(issue.id, "Sandcastle finished without new commits. A human should check whether this is already done."),
+      ),
   );
 
   const completedBranches = completedIssues.map((i) => i.branch);
@@ -312,6 +317,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
         await comment(issue.id, `Sandcastle could not merge \`${issue.branch}\`. It will try again.`);
         await release(issue.id);
       } else {
+        await comment(issue.id, `Sandcastle merged \`${issue.branch}\`.`);
         await gh("issue", "edit", issue.id, "--remove-label", "in-progress");
       }
     }),

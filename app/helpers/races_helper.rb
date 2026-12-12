@@ -24,11 +24,11 @@ module RacesHelper
   def wizard_steps(current, answers = {})
     steps = RacesController::WIZARD_STEPS + [ "share" ]
     at = steps.index(current)
-    named = answers.fetch(:drivers, []).any? { it[:name].present? }
+    needs_named_driver = current != "drivers" && answers.fetch(:drivers, []).none? { it[:name].present? }
     steps.each_with_index.map do |step, index|
       { step:, label: "#{index + 1} · #{wizard_step_label(step, answers)}",
-        state: index == at ? :current : (index < at ? :done : :future),
-        disabled: current == "share" || step == "share" || (!named && current != "drivers" && index > steps.index("drivers")) }
+        state: { -1 => :done, 0 => :current, 1 => :future }[index <=> at],
+        disabled: current == "share" || step == "share" || (needs_named_driver && index > steps.index("drivers")) }
     end
   end
 

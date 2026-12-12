@@ -37,16 +37,16 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
   test "setting Availability answers 409 to a tab that doesn't hold the lock" do
     take "tab1"
     assert_no_difference("DriverAvailability.count") do
-      paint "tab2"
+      set_availability "tab2"
       assert_response :conflict
-      paint nil # the phone, sending no presence id
+      set_availability nil # the phone, sending no presence id
       assert_response :conflict
     end
   end
 
   test "a successful save releases the caller's lock" do
     take "tab1"
-    assert_broadcast_on(PresenceChannel.stream(@race), unlocked: "tab1") { paint "tab1" }
+    assert_broadcast_on(PresenceChannel.stream(@race), unlocked: "tab1") { set_availability "tab1" }
     assert_response :no_content
     take "tab2"
     assert_response :no_content
@@ -91,8 +91,8 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
 
   def take(tab) = post race_edit_lock_url(@race), headers: { "X-Presence-Id" => tab }
 
-  def paint(tab)
-    post paint_race_driver_availabilities_url(@race), as: :json, headers: { "X-Presence-Id" => tab }.compact,
+  def set_availability(tab)
+    post race_driver_availabilities_url(@race), as: :json, headers: { "X-Presence-Id" => tab }.compact,
          params: { driver_id: drivers(:one).id, status: "open", to: "2026-09-19T08:00:00Z" }
   end
 end

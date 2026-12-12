@@ -10,7 +10,7 @@ class DriverAvailabilitiesController < ApplicationController
     @assigned_stints = @race.stints.assigned.count
     @schedule = Schedule.for(@race)
     @editing = @drivers.find { it.id.to_s == params[:driver_id] } || you || @drivers.first
-    @status = params[:status].presence_in(DriverAvailability::PAINT_STATUSES) || "open" # the phone's paint status
+    @status = params[:status].presence_in(DriverAvailability::SLOT_STATUSES) || "open" # the phone's status to set
     @tool = params[:tool].presence_in(DriverAvailability::LANE_TOOLS) || "stints" # the desktop's tool
     @lock_holder = EditLock.fresh.find_by(race: @race)&.holder # the lanes dim unless it's this tab
     @clock = params[:clock].presence_in(%w[local]) if you # Real Time (UTC) unless "local"
@@ -18,8 +18,8 @@ class DriverAvailabilitiesController < ApplicationController
 
   # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.
   # JSON callers get no content: other tabs catch up through the live refresh.
-  def paint
-    return head :unprocessable_entity unless params[:status].in?(DriverAvailability::PAINT_STATUSES)
+  def create
+    return head :unprocessable_entity unless params[:status].in?(DriverAvailability::SLOT_STATUSES)
     return head :conflict if EditLock.held_by_other?(@race, presence_id)
 
     driver = @race.drivers.find(params[:driver_id])

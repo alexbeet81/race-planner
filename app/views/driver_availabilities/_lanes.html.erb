@@ -94,7 +94,7 @@
           </div>
           <div data-track class="relative flex-1 min-w-0 select-none">
             <% if driver %>
-              <%= form_with url: paint_race_driver_availabilities_path(race), class: "flex h-12",
+              <%= form_with url: race_driver_availabilities_path(race), class: "flex h-12",
                     data: { action: "pointerdown->lanes#start pointerover->lanes#extend click->lanes#key" } do |f| %>
                 <%= f.hidden_field :driver_id, value: driver.id %>
                 <%= f.hidden_field :status, value: tool == "stints" ? "open" : tool %>
@@ -113,7 +113,7 @@
             <% stints.each do |planned| %>
               <% fuel_save = planned.fuel_mode.to_s.inquiry.fuel_save? %>
               <% warnings = schedule.warnings(planned) %>
-              <%# Only the Stints tool can pick Stints up; the paint tools paint through them. %>
+              <%# Only the Stints tool can pick Stints up; the status tools set Availability through them. %>
               <%= tag.button "##{planned.number}", type: "button", aria: { controls: "stint_panel_#{planned.number}" },
                     class: "pointer-events-none group-data-[tool=stints]/lanes:pointer-events-auto cursor-grab absolute top-2.5 bottom-2.5 overflow-hidden rounded px-1 text-left font-body font-bold text-xs leading-6 text-zinc-950 ring-1 ring-zinc-950/60 data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{"border-b-4 border-red-500" if warnings.any?}",
                     title: [ "Stint #{planned.number}: #{planned.start_at.strftime("%H:%M")}–#{planned.end_at.strftime("%H:%M")} UTC#{", fuel-save" if fuel_save}", *warnings ].join("\n"),

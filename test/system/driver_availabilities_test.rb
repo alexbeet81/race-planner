@@ -60,7 +60,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     within("[data-lane='Alex']") { assert_selector "[data-driver-tag][style*='border-color: #{drivers(:one).colour}']", text: "Alex" }
   end
 
-  test "clicking a half-hour paints it with the chosen status, and Clear removes it" do
+  test "clicking a half-hour sets it to the chosen status, and Clear removes it" do
     visit race_driver_availabilities_url(@race)
 
     click_on "Tentative"
@@ -69,12 +69,12 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Tentative"
 
     click_on "Clear"
-    assert_current_path(/tool=clear/) # the tool is picked before painting
+    assert_current_path(/tool=clear/) # the tool is picked before setting
     find(:button, "Alex 08:00 UTC (09:00 BST): Tentative").click
     assert_selector :button, "Alex 08:00 UTC (09:00 BST): Not set"
   end
 
-  test "dragging along a lane paints the whole range" do
+  test "dragging along a lane sets the whole range" do
     visit race_driver_availabilities_url(@race, tool: "open")
 
     find(:button, "Alex 08:00 UTC (09:00 BST): Not set").drag_to find(:button, "Alex 09:00 UTC (10:00 BST): Not set")
@@ -191,7 +191,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     page.execute_script(<<~JS)
       window.saves = []
       const fetch = window.fetch
-      window.fetch = (...args) => String(args[0]).includes("paint")
+      window.fetch = (...args) => args[1]?.method === "POST" && String(args[0]).endsWith("/availability")
         ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
         : fetch(...args)
     JS
@@ -326,7 +326,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     within("[data-lane='Ann']") { assert_text "1 Stint" }
 
     assert_selector "[data-lanes-tool-param][aria-pressed=true]", text: "Blocked"
-    assert_no_selector "button[name=to][disabled]" # the half-hours can be painted
+    assert_no_selector "button[name=to][disabled]" # the half-hours can be set
     assert_current_path(/tool=blocked/)
   end
 

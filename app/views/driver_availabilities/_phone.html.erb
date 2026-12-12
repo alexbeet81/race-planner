@@ -1,5 +1,5 @@
 <%# Availability Lanes on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours
-    to Set Availability (paint_controller). %>
+    to Set Availability (phone_lanes_controller). %>
 <% zone = you&.time_zone || "UTC" %>
 <% zone_name = slots.first.in_time_zone(zone).strftime("%Z") %>
 <% local = ->(at) { at.in_time_zone(zone).strftime("%H:%M") } %>
@@ -46,25 +46,25 @@
       <p class="font-body text-sm text-amber-400">Editing <%= editing.name %>'s Availability. <%= editing.name %> will see you changed it.</p>
     <% end %>
 
-    <%= form_with url: paint_race_driver_availabilities_path(race), class: "space-y-3 group/phone",
-          data: { controller: "paint", action: "submit->paint#tap presence:lock@document->paint#lock turbo:morph@document->paint#morphed",
-                  paint_colours_value: slot_colours_json, paint_lock_value: race_edit_lock_path(race), paint_holder_value: lock_holder } do |f| %>
+    <%= form_with url: race_driver_availabilities_path(race), class: "space-y-3 group/phone",
+          data: { controller: "phone-lanes", action: "submit->phone-lanes#tap presence:lock@document->phone-lanes#lock turbo:morph@document->phone-lanes#morphed",
+                  phone_lanes_colours_value: slot_colours_json, phone_lanes_lock_value: race_edit_lock_path(race), phone_lanes_holder_value: lock_holder } do |f| %>
       <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
       <p role="status" class="hidden group-data-locked/phone:block font-body text-sm text-yellow-400"><%= EditLock::REFUSAL %></p>
       <%= f.hidden_field :driver_id, value: editing.id %>
       <%# Kept out of morphs: a page loaded for an earlier URL would undo a status picked since. %>
-      <div id="phone_paint_tools" class="space-y-3" data-turbo-permanent>
+      <div id="phone_status_tools" class="space-y-3" data-turbo-permanent>
         <fieldset class="grid grid-cols-4 gap-2">
-          <legend class="sr-only">Paint</legend>
-          <% DriverAvailability::PAINT_STATUSES.each do |value| %>
+          <legend class="sr-only">Status to set</legend>
+          <% DriverAvailability::SLOT_STATUSES.each do |value| %>
             <label class="min-h-11 flex items-center justify-center gap-1.5 rounded border font-body text-sm <%= slot_colours(value) %>">
-              <%= f.radio_button :status, value, checked: value == status, data: { action: "paint#remember" } %> <%= value.capitalize %>
+              <%= f.radio_button :status, value, checked: value == status, data: { action: "phone-lanes#remember" } %> <%= value.capitalize %>
             </label>
           <% end %>
         </fieldset>
         <label class="min-h-11 flex items-center gap-2 font-body text-sm text-zinc-300">
-          <input type="checkbox" class="size-5" data-paint-target="range" data-action="paint#reset"> Fill a range
-          <span class="text-zinc-500" aria-live="polite" data-paint-target="hint"></span>
+          <input type="checkbox" class="size-5" data-phone-lanes-target="range" data-action="phone-lanes#reset"> Fill a range
+          <span class="text-zinc-500" aria-live="polite" data-phone-lanes-target="hint"></span>
         </label>
       </div>
 

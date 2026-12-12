@@ -25,7 +25,7 @@ driver's availability windows.
 - A Race is reached only by its token (`to_param`), never its id (ADR 0001). Everything nests fully under
   `resources :races` (no `shallow`), so helpers are `race_stint_url(race, stint)` and so on. Availability is at
   `/races/:token/availability`
-  with `POST paint` (a status over a range of slots). Root is `races#index`, which lists this browser's Remembered Races (signed cookie).
+  where `POST` (create) sets one status over a range of half-hours (Set Availability). Root is `races#index`, which lists this browser's Remembered Races (signed cookie).
 
 ## Dev container
 - `.devcontainer/` is a compose setup: `rails-app`, `postgres` (18), `selenium`. Workspace: `/workspaces/race-planner`.

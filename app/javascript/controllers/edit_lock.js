@@ -16,7 +16,7 @@ export async function request(url, { headers, ...options }) {
   }
 }
 
-// Shared by the desktop (lanes) and phone (paint) controllers: the edit lock (ADR 0003), saving and slot colours.
+// Shared by the desktop (lanes) and phone (phone-lanes) controllers: the edit lock (ADR 0003), saving and slot colours.
 export class EditLockController extends Controller {
   static values = { colours: Object, lock: String, holder: String } // slot classes by status; the lock's URL and holder
 

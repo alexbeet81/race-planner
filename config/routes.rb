@@ -16,11 +16,7 @@ Rails.application.routes.draw do
       resource :reference_laps, path: "lap-times", only: :update
     end
     resources :time_of_day_periods, path: "periods", only: %i[create update destroy]
-    resources :driver_availabilities, path: "availability", only: :index do
-      collection do
-        post :paint
-      end
-    end
+    resources :driver_availabilities, path: "availability", only: %i[index create]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

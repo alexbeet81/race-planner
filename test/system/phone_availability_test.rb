@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Availability at a phone's width: Team Availability, whose to edit, tap to paint and Fill a range.
+# Availability at a phone's width: Team Availability, whose to edit, tap to Set Availability and Fill a range.
 # Race one: Green Flag 08:00 UTC, 24h; Alex (Europe/London, BST) on Stint 1 from 08:00; Night from 21:00 Time of Day.
 class PhoneAvailabilityTest < ApplicationSystemTestCase
   setup do
@@ -39,7 +39,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     assert_text "Editing Jo's Availability. Jo will see you changed it."
   end
 
-  test "tapping a slot paints it; Fill a range paints every half-hour between two taps" do
+  test "tapping a slot sets it; Fill a range sets every half-hour between two taps" do
     pick_you "Alex"
 
     choose "Tentative"
@@ -163,7 +163,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     page.execute_script(<<~JS)
       window.saves = []
       const fetch = window.fetch
-      window.fetch = (...args) => String(args[0]).includes("paint")
+      window.fetch = (...args) => args[1]?.method === "POST" && String(args[0]).endsWith("/availability")
         ? new Promise((resolve) => window.saves.push(() => resolve(fetch(...args))))
         : fetch(...args)
     JS

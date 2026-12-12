@@ -16,7 +16,7 @@ export default class extends EditLockController {
     const last = event.submitter
     if (this.rangeTarget.checked && !this.first) {
       this.first = last
-      last.style.border = "2px dashed #facc15"
+      last.style.border = "2px dashed var(--color-yellow-400)"
       this.showHint()
       return
     }

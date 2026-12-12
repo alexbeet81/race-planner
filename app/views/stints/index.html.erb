@@ -1,7 +1,7 @@
 <% content_for :title, "Schedule – #{@race.display_name}" %>
 <% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.id ] } %>
 
-<div class="w-full bg-[#0b0b0d] min-h-screen text-sm text-zinc-200">
+<div class="w-full bg-page min-h-screen text-sm text-zinc-200">
   <%= render "races/header", race: @race, active_tab: "schedule", schedule: @schedule %>
 
   <div class="px-[max(2vw,16px)] pt-3 pb-8">

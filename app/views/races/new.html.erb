@@ -8,11 +8,11 @@
   next_step = steps[steps.index(@step) + 1]
   back_step = steps[steps.index(@step) - 1] unless @step == steps.first
   car_lap = @answers[:typical_lap].presence || car_class&.typical_lap
-  label = "flex flex-col gap-1 text-[13px] text-[#a1a1aa]"
-  head = "text-[13px] text-[#a1a1aa]"
-  field = "bg-[#18181b] text-white border border-[#3f3f46] rounded-md p-2.5 text-base min-w-0 [color-scheme:dark] tabular-nums"
-  card = ->(on) { "text-left min-h-11 rounded-lg cursor-pointer p-3.5 border #{on ? "bg-[#26262a] border-[#facc15]" : "bg-[#18181b] border-[#26262a]"}" }
-  intro = "mb-4 text-[#a1a1aa]"
+  label = "flex flex-col gap-1 text-[13px] text-zinc-400"
+  head = "text-[13px] text-zinc-400"
+  field = "bg-zinc-900 text-white border border-zinc-700 rounded-md p-2.5 text-base min-w-0 [color-scheme:dark] tabular-nums"
+  card = ->(on) { "text-left min-h-11 rounded-lg cursor-pointer p-3.5 border #{on ? "bg-line border-yellow-400" : "bg-zinc-900 border-line"}" }
+  intro = "mb-4 text-zinc-400"
   summary = {
     "Event" => preset&.name || (@answers[:name].presence || "Custom race" if @answers[:preset] == "custom"),
     "Length" => ("#{preset&.hours || @answers[:hours]}h" if preset || @answers[:hours].present?),
@@ -41,15 +41,15 @@
         <% Preset.all.each_with_index do |event, index| %>
           <% slot = event.next_slot || event.slots.first %>
           <button name="pick[preset]" value="<%= event.key %>" class="<%= card.(@answers[:preset] == event.key) %>">
-            <span class="block min-h-[18px] text-[13px] text-[#facc15]"><%= "Coming up next" if index.zero? && event.next_slot %></span>
+            <span class="block min-h-[18px] text-[13px] text-yellow-400"><%= "Coming up next" if index.zero? && event.next_slot %></span>
             <span class="block font-display font-semibold text-[21px] leading-[1.05] text-white"><%= event.name %></span>
-            <span class="block mt-1 text-sm text-[#a1a1aa]"><%= event.hours %>h · <%= event.track %> · <%= slot.green_flag_at.strftime("%b %Y") %></span>
+            <span class="block mt-1 text-sm text-zinc-400"><%= event.hours %>h · <%= event.track %> · <%= slot.green_flag_at.strftime("%b %Y") %></span>
           </button>
         <% end %>
         <button name="pick[preset]" value="custom" class="<%= card.(@answers[:preset] == "custom") %>">
           <span class="block min-h-[18px]"></span>
           <span class="block font-display font-semibold text-[21px] leading-[1.05] text-white">Custom race</span>
-          <span class="block mt-1 text-sm text-[#a1a1aa]">Any league race or private event: fill in the timing yourself</span>
+          <span class="block mt-1 text-sm text-zinc-400">Any league race or private event: fill in the timing yourself</span>
         </button>
       </div>
 
@@ -60,8 +60,8 @@
           <% preset.slots.each_with_index do |slot, index| %>
             <button name="pick[slot]" value="<%= index %>" class="<%= card.(@answers[:slot] == index.to_s) %> flex flex-wrap items-baseline gap-x-4 gap-y-2 tabular-nums">
               <span class="w-[190px] font-display font-semibold text-xl text-white">Green Flag <%= slot.green_flag_at.utc.strftime("%a %H:%M") %></span>
-              <span class="flex-1 text-[#d4d4d8]"><%= tag.time(slot.green_flag_at.utc.strftime("%a %H:%M UTC"), datetime: slot.green_flag_at.iso8601, data: { controller: "local-time" }) %> · Session Start <%= slot.session_start.utc.strftime("%H:%M") %> UTC</span>
-              <span class="text-sm text-[#a1a1aa]">Time of Day at Green Flag <%= slot.time_of_day %></span>
+              <span class="flex-1 text-zinc-300"><%= tag.time(slot.green_flag_at.utc.strftime("%a %H:%M UTC"), datetime: slot.green_flag_at.iso8601, data: { controller: "local-time" }) %> · Session Start <%= slot.session_start.utc.strftime("%H:%M") %> UTC</span>
+              <span class="text-sm text-zinc-400">Time of Day at Green Flag <%= slot.time_of_day %></span>
             </button>
           <% end %>
         </div>
@@ -84,7 +84,7 @@
         <% car_classes.each do |option| %>
           <button name="pick[car_class]" value="<%= option.name %>" class="<%= card.(option == car_class) %>">
             <span class="block font-display font-semibold text-xl text-white"><%= option.name %></span>
-            <span class="text-sm text-[#a1a1aa] tabular-nums"><%= figure(option.fuel_tank) %> L tank · <%= figure(option.fuel_per_lap) %> L/lap · <%= option.typical_lap %></span>
+            <span class="text-sm text-zinc-400 tabular-nums"><%= figure(option.fuel_tank) %> L tank · <%= figure(option.fuel_per_lap) %> L/lap · <%= option.typical_lap %></span>
           </button>
         <% end %>
       </div>
@@ -108,10 +108,10 @@
           <%= label_tag "wizard_driver_#{index}_typical_lap", "Driver #{index + 1} typical lap", class: "sr-only" %><%= text_field_tag "wizard[drivers][#{index}][typical_lap]", driver[:typical_lap], id: "wizard_driver_#{index}_typical_lap", placeholder: car_lap,
                 class: field %>
           <button name="remove_driver" value="<%= index %>" aria-label="Remove Driver <%= index + 1 %>"
-                  class="size-11 border border-[#3f3f46] rounded-md text-xl text-[#a1a1aa] hover:text-white cursor-pointer">×</button>
+                  class="size-11 border border-zinc-700 rounded-md text-xl text-zinc-400 hover:text-white cursor-pointer">×</button>
         <% end %>
       </div>
-      <button name="add_driver" value="1" class="mt-2.5 min-h-11 px-3.5 py-2 border border-dashed border-[#facc1566] rounded-md text-[#facc15] cursor-pointer">+ Add a Driver</button>
+      <button name="add_driver" value="1" class="mt-2.5 min-h-11 px-3.5 py-2 border border-dashed border-yellow-400/40 rounded-md text-yellow-400 cursor-pointer">+ Add a Driver</button>
 
     <% when "stints" %>
       <p class="<%= intro %>">The Drivers take turns in the order you listed them, each doing this many Stints in a row. Availability isn't used here: the Schedule warns about clashes once Drivers fill it in.</p>
@@ -119,7 +119,7 @@
         <% { "1" => "Short turns, more changes", "2" => "The usual choice", "3" => "Long turns, fewer changes" }.each do |count, caption| %>
           <button name="pick[stints_per_turn]" value="<%= count %>" class="<%= card.(@answers[:stints_per_turn] == count) %> min-w-40">
             <span class="block font-display font-semibold text-3xl text-white tabular-nums"><%= count %></span>
-            <span class="text-sm text-[#a1a1aa]"><%= caption %></span>
+            <span class="text-sm text-zinc-400"><%= caption %></span>
           </button>
         <% end %>
       </div>
@@ -127,27 +127,27 @@
     <% when "review" %>
       <div id="review">
         <% if @schedule %>
-          <p class="mb-3 text-[#a1a1aa]">This is exactly what will be created: <%= pluralize(@schedule.stints.size, "Stint") %> to the Chequered Flag. Nothing is saved until you press Create Race.</p>
+          <p class="mb-3 text-zinc-400">This is exactly what will be created: <%= pluralize(@schedule.stints.size, "Stint") %> to the Chequered Flag. Nothing is saved until you press Create Race.</p>
           <div class="flex flex-wrap gap-2 mb-3">
             <% @schedule.stints.group_by(&:driver).each do |driver, stints| %>
-              <span class="bg-[#18181b] border-[1.5px] rounded-md px-2.5 py-1.5 text-sm text-[#d4d4d8] tabular-nums" style="border-color: <%= driver.colour %>"><%= driver.name %> · <%= pluralize(stints.size, "Stint") %> · <%= stints.sum(&:laps) %> laps</span>
+              <span class="bg-zinc-900 border-[1.5px] rounded-md px-2.5 py-1.5 text-sm text-zinc-300 tabular-nums" style="border-color: <%= driver.colour %>"><%= driver.name %> · <%= pluralize(stints.size, "Stint") %> · <%= stints.sum(&:laps) %> laps</span>
             <% end %>
           </div>
-          <div class="max-h-[420px] overflow-auto border border-[#26262a] rounded-lg">
+          <div class="max-h-[420px] overflow-auto border border-line rounded-lg">
             <table class="w-full border-collapse text-sm tabular-nums">
-              <thead><tr class="text-left text-[13px] text-[#a1a1aa] bg-[#18181b]">
+              <thead><tr class="text-left text-[13px] text-zinc-400 bg-zinc-900">
                 <th class="px-3 py-2 font-medium">#</th><th class="p-2 font-medium">Driver</th><th class="p-2 font-medium">Start (UTC)</th>
                 <th class="p-2 font-medium">Planned End</th><th class="p-2 font-medium">Laps</th><th class="p-2 font-medium">Lap Time</th>
               </tr></thead>
-              <tbody id="review_stints" class="[&_td]:border-t [&_td]:border-[#26262a]">
+              <tbody id="review_stints" class="[&_td]:border-t [&_td]:border-line">
                 <% @schedule.stints.each do |stint| %>
                   <tr>
-                    <td class="px-3 py-1.5 text-[#71717a]"><%= stint.number %></td>
+                    <td class="px-3 py-1.5 text-zinc-500"><%= stint.number %></td>
                     <td class="px-2 py-1.5 text-white"><span class="inline-block size-2 rounded-full mr-1.5" style="background: <%= stint.driver&.colour %>"></span><%= stint.driver&.name %></td>
                     <td class="px-2 py-1.5"><%= stint.start_at.utc.strftime("%a %H:%M") %></td>
-                    <td class="px-2 py-1.5 text-[#d4d4d8]"><%= stint.planned_end_at.utc.strftime("%a %H:%M") %></td>
-                    <td class="px-2 py-1.5 text-[#d4d4d8]"><%= stint.laps %></td>
-                    <td class="px-2 py-1.5 text-[#a1a1aa]"><%= format_lap_time(stint.lap_time) %></td>
+                    <td class="px-2 py-1.5 text-zinc-300"><%= stint.planned_end_at.utc.strftime("%a %H:%M") %></td>
+                    <td class="px-2 py-1.5 text-zinc-300"><%= stint.laps %></td>
+                    <td class="px-2 py-1.5 text-zinc-400"><%= format_lap_time(stint.lap_time) %></td>
                   </tr>
                 <% end %>
               </tbody>
@@ -160,8 +160,8 @@
     <% end %>
 
     <div class="flex gap-2.5 mt-6">
-      <% back = "min-h-11 px-[18px] py-2 rounded-md border border-[#3f3f46] text-[#d4d4d8] cursor-pointer" %>
-      <% primary = "min-h-11 px-[22px] py-2 rounded-md bg-[#facc15] hover:bg-yellow-300 text-[#0b0b0d] font-semibold cursor-pointer" %>
+      <% back = "min-h-11 px-[18px] py-2 rounded-md border border-zinc-700 text-zinc-300 cursor-pointer" %>
+      <% primary = "min-h-11 px-[22px] py-2 rounded-md bg-yellow-400 hover:bg-yellow-300 text-page font-semibold cursor-pointer" %>
       <% if back_step %><button name="step" value="<%= back_step %>" class="<%= back %>">Back</button><% end %>
       <% if next_step %>
         <button name="step" value="<%= next_step %>" class="<%= primary %>">Next</button>

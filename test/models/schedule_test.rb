@@ -251,6 +251,20 @@ class ScheduleTest < ActiveSupport::TestCase
     assert_equal({ a => 28, b => 29 }, schedule.driver_laps)
   end
 
+  test "a Driver is below Fair Share under it in whole laps" do
+    a = two_hour_race
+    b = driver("B", "2:00.0")
+    stint 1, driver: a, actual_laps: 3
+    stint 2, driver: b
+
+    schedule = self.schedule
+    assert_equal schedule.fair_share.ceil, schedule.fair_share_laps
+    assert schedule.below_fair_share?(a)
+    assert_not schedule.below_fair_share?(b)
+    assert_equal 100, schedule.fair_share_percent(b)
+    assert_equal (3 * 100 / schedule.fair_share).to_f.round, schedule.fair_share_percent(a)
+  end
+
   test "with no Driver on a Stint there is no Fair Share" do
     two_hour_race
     assert_nil schedule.fair_share

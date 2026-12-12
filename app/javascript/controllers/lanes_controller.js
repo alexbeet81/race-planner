@@ -6,11 +6,11 @@ import { EditLockController, request } from "controllers/edit_lock"
 const DRAG_PX = 5
 // A dragged Stint's verdict for the lane under it: colour, and what the lane says
 const VERDICTS = {
-  open: [ "#86efac", "Open: drop here" ],
-  tentative: [ "#facc15", "Tentative for part of this Stint" ],
-  blocked: [ "#f87171", "Blocked for part of this Stint" ],
-  "not set": [ "#facc15", "No Availability filled in" ],
-  unassigned: [ "#f87171", "No Driver: this Stint will need one" ]
+  open: [ "var(--color-green-300)", "Open: drop here" ],
+  tentative: [ "var(--color-yellow-400)", "Tentative for part of this Stint" ],
+  blocked: [ "var(--color-red-400)", "Blocked for part of this Stint" ],
+  "not set": [ "var(--color-yellow-400)", "No Availability filled in" ],
+  unassigned: [ "var(--color-red-400)", "No Driver: this Stint will need one" ]
 }
 
 export default class extends EditLockController {
@@ -139,7 +139,7 @@ export default class extends EditLockController {
     if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
     if (!drag.moving) drag.locking = this.takeLock()
     drag.moving = true
-    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px #000a" })
+    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px rgb(0 0 0 / 67%)" })
     const lane = this.laneAt(event.clientY)
     if (lane === drag.lane) return
     this.unlight(drag.lane)
@@ -168,7 +168,7 @@ export default class extends EditLockController {
     }
     Object.assign(block.style, { outline: colour ? `3px solid ${colour}` : "", outlineOffset: "2px" })
     if (!this.dragLabel) {
-      this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-semibold text-[#0b0b0d] pointer-events-none" })
+      this.dragLabel = Object.assign(document.createElement("p"), { className: "fixed z-50 -translate-y-full whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-semibold text-page pointer-events-none" })
       this.dragLabel.dataset.dragLabel = ""
     }
     this.dragLabel.textContent = text

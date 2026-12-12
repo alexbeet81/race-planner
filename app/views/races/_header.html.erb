@@ -16,15 +16,15 @@
 <% length_h, length_s = race.race_duration.to_i.divmod(3600) %>
 <% stats = { "Race" => "#{length_h} h#{" #{length_s / 60} min" if length_s >= 60} · #{race.green_flag_at.utc.strftime("%a %H:%M UTC")}",
              "Stints" => schedule.stints.size, "Planned laps" => schedule.expected_total_laps,
-             "Fair Share" => ("#{schedule.fair_share.ceil} laps" if schedule.fair_share) }.compact %>
-<header class="max-sm:sticky max-sm:top-0 max-sm:z-40 bg-[#18181b] sm:bg-[#141416] border-b border-[#26262a] pt-1 pr-3 pb-2 pl-1 sm:px-[max(2vw,16px)] sm:py-2.5
+             "Fair Share" => ("#{schedule.fair_share_laps} laps" if schedule.fair_share) }.compact %>
+<header class="max-sm:sticky max-sm:top-0 max-sm:z-40 bg-zinc-900 sm:bg-panel border-b border-line pt-1 pr-3 pb-2 pl-1 sm:px-[max(2vw,16px)] sm:py-2.5
                flex flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-x-6 sm:gap-y-2.5 text-sm">
   <%= link_to races_path, "aria-label": "All Races", class: "sm:hidden order-1 size-11 shrink-0 grid place-items-center text-zinc-400" do %>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
   <% end %>
   <div class="max-sm:contents flex items-center gap-3.5 min-w-0">
     <div aria-hidden="true" class="hidden sm:grid shrink-0 w-11 h-[30px] rounded-md grid-cols-4 grid-rows-3 overflow-hidden border border-zinc-700">
-      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-[#111]" %>"></span><% end %>
+      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-chequer" %>"></span><% end %>
     </div>
     <div class="max-sm:contents min-w-0">
       <div class="max-sm:order-2 max-sm:flex-1 min-w-0 text-[13px] text-zinc-400 truncate">
@@ -36,7 +36,7 @@
         <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
         <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
               data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end lanes:saving@document->save-status#saving lanes:saved@document->save-status#saved"
-              class="sm:inline-block sm:rounded-md sm:px-2.5 sm:py-0.5 sm:text-[15px] sm:font-semibold sm:text-white sm:bg-green-600 text-[#86efac]">All changes saved</span>
+              class="sm:inline-block sm:rounded-md sm:px-2.5 sm:py-0.5 sm:text-[15px] sm:font-semibold sm:text-white sm:bg-green-600 text-green-300">All changes saved</span>
       </div>
     </div>
   </div>
@@ -56,30 +56,30 @@
        data-action="turbo:before-morph-element->presence#keep"></div>
 
   <div class="sm:hidden order-4 basis-full"></div>
-  <button type="button" popovertarget="page_menu" class="sm:hidden order-5 ml-3 inline-flex items-center gap-2 min-h-11 pl-3.5 pr-3 rounded-lg bg-[#0b0b0d]
-          border border-[#3f3f46] border-b-2 border-b-[#facc15] text-white font-semibold text-[15px] uppercase tracking-[.03em] cursor-pointer">
+  <button type="button" popovertarget="page_menu" class="sm:hidden order-5 ml-3 inline-flex items-center gap-2 min-h-11 pl-3.5 pr-3 rounded-lg bg-page
+          border border-zinc-700 border-b-2 border-b-yellow-400 text-white font-semibold text-[15px] uppercase tracking-[.03em] cursor-pointer">
     <%= page_name %>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-zinc-400)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
   </button>
 
   <%# Phone page menu (a popover): the four pages, the Race's controls and All Races. On a desktop it isn't a box:
       only the controls show, in the header row. %>
   <div id="page_menu" popover aria-label="Race menu"
-       class="sm:contents fixed inset-x-3 top-[109px] m-0 w-auto max-h-[calc(100dvh-121px)] overflow-y-auto bg-[#18181b] text-white border border-[#3f3f46] rounded-lg p-1.5
-              shadow-[0_16px_40px_#000c] backdrop:bg-black/60">
+       class="sm:contents fixed inset-x-3 top-[109px] m-0 w-auto max-h-[calc(100dvh-121px)] overflow-y-auto bg-zinc-900 text-white border border-zinc-700 rounded-lg p-1.5
+              shadow-[0_16px_40px_rgb(0_0_0/80%)] backdrop:bg-black/60">
     <nav aria-label="Race" class="sm:hidden space-y-0.5">
       <% pages.each do |key, label, path, hint| %>
         <%= link_to path, aria: { current: ("page" if key == active_tab) },
-              class: "flex flex-col justify-center gap-px min-h-[52px] px-3 py-1.5 rounded-lg text-white #{"bg-[#26262a] shadow-[inset_0_0_0_1px_#38bdf866]" if key == active_tab}" do %>
+              class: "flex flex-col justify-center gap-px min-h-[52px] px-3 py-1.5 rounded-lg text-white #{"bg-line shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-sky-400)_40%,transparent)]" if key == active_tab}" do %>
           <span class="font-semibold text-[15px] uppercase tracking-[.03em]"><%= label %></span>
           <span class="text-[13px] text-zinc-400"><%= hint %></span>
         <% end %>
       <% end %>
     </nav>
 
-    <% field = "bg-[#0b0b0d] border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-2 py-1 text-sm text-white" %>
-    <% panel = "sm:absolute right-0 mt-2 sm:w-80 z-50 bg-[#141416] border rounded-lg p-4 space-y-3" %>
-    <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-[#26262a] max-sm:px-3 max-sm:py-2">
+    <% field = "bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-2 py-1 text-sm text-white" %>
+    <% panel = "sm:absolute right-0 mt-2 sm:w-80 z-50 bg-panel border rounded-lg p-4 space-y-3" %>
+    <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-line max-sm:px-3 max-sm:py-2">
       <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
       <%= form_with url: race_chosen_driver_path(race), method: :patch, class: "flex items-center gap-1.5" do |f| %>
         <%= f.label :driver_id, "Who are you?", class: "text-xs text-zinc-400" %>
@@ -94,7 +94,7 @@
           <%= label_tag :header_share_link, "Share Link", class: "block text-sm text-zinc-300" %>
           <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
           <button type="button" data-copy-target="button" data-action="copy#copy"
-                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]">Copy</button>
+                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-page">Copy</button>
         </div>
       </details>
       <details class="relative">
@@ -105,7 +105,7 @@
           <%= f.text_field :name, placeholder: race.display_name, class: "w-full #{field}" %>
           <%= f.label :start_date, "New start date", class: "block text-sm text-zinc-300" %>
           <%= f.date_field :start_date, required: true, class: "w-full #{field} [color-scheme:dark]" %>
-          <%= f.submit "Copy race", class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]" %>
+          <%= f.submit "Copy race", class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-page" %>
         <% end %>
       </details>
       <details class="relative">
@@ -119,7 +119,7 @@
         <% end %>
       </details>
     </div>
-    <%= link_to "← All Races", races_path, class: "sm:hidden mt-1 flex items-center min-h-12 px-3 border-t border-[#26262a] text-sm text-zinc-400" %>
+    <%= link_to "← All Races", races_path, class: "sm:hidden mt-1 flex items-center min-h-12 px-3 border-t border-line text-sm text-zinc-400" %>
   </div>
 
   <% if alert.present? %>
@@ -131,7 +131,7 @@
 </header>
 
 <%# ── TABS (desktop; the phone uses the page menu above) ───────────── %>
-<nav aria-label="Race pages" class="hidden sm:flex flex-wrap gap-x-1 bg-[#0b0b0d] border-b border-[#26262a] px-[max(2vw,16px)] sticky top-0 z-40
+<nav aria-label="Race pages" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
                                     font-semibold text-[15px] uppercase tracking-[.02em]">
   <% pages.each do |key, label, path| %>
     <%= link_to label, path, aria: { current: ("page" if key == active_tab) },

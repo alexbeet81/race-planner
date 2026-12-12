@@ -3,9 +3,9 @@ import { REFUSAL } from "controllers/edit_lock"
 
 const SAVED_MS = 3000
 // Desktop shows a coloured pill; a phone shows coloured text.
-const RED = "sm:bg-red-600 text-[#f87171]"
+const RED = "sm:bg-red-600 text-red-400"
 const GREY = "sm:bg-zinc-700 text-zinc-400"
-const GREEN = "sm:bg-green-600 text-[#86efac]"
+const GREEN = "sm:bg-green-600 text-green-300"
 
 // A refused form change stays "not saved" until that same change saves. A refused lanes edit (lanes:saved) shows
 // until the next save; a 409 says "Someone else is editing" instead.

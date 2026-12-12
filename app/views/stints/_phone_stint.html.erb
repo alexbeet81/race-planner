@@ -1,21 +1,21 @@
 <%# A Stint on a phone: one list item; tapping it opens a bottom sheet to edit it, saving each change as it's made. %>
-<% field = "w-full min-h-11 bg-[#0b0b0d] border border-[#3f3f46] focus:border-sky-400 focus:outline-none aria-invalid:border-[#f87171] rounded-lg px-2.5 text-base text-white [color-scheme:dark]" %>
+<% field = "w-full min-h-11 bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-lg px-2.5 text-base text-white [color-scheme:dark]" %>
 <% label = "block text-[13px] text-zinc-400 mb-1" %>
 <% small_label = "block text-xs text-zinc-400 mb-1" %>
 <% toggle = "relative flex items-center min-h-11 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-sky-400" %>
 <% stint = planned.stint %>
 <% n = planned.number %>
-<% colour = planned.driver&.colour || "#52525b" %>
+<% colour = driver_colour(planned.driver) %>
 <% on_track_now = n == on_track&.number %>
-<% badge, badge_class = if planned.actual_end_at then [ "Done", "bg-[#26262a] text-zinc-400" ]
-                        elsif on_track_now then [ "On track", "bg-[#facc15] text-[#0b0b0d]" ]
-                        elsif yours then [ "Your Stint", "bg-[#f472b633] text-[#f9a8d4]" ]
+<% badge, badge_class = if planned.actual_end_at then [ "Done", "bg-line text-zinc-400" ]
+                        elsif on_track_now then [ "On track", "bg-yellow-400 text-page" ]
+                        elsif yours then [ "Your Stint", "bg-pink-400/20 text-pink-300" ]
                         end %>
-<% row = if on_track_now then "bg-[#facc1514] shadow-[inset_0_0_0_1.5px_#facc15] rounded-lg"
-         elsif yours then "bg-[#f472b60f]"
+<% row = if on_track_now then "bg-yellow-400/8 shadow-[inset_0_0_0_1.5px_var(--color-yellow-400)] rounded-lg"
+         elsif yours then "bg-pink-400/6"
          end %>
 <% warnings = schedule.warnings(planned) %>
-<li data-controller="sheet" class="border-t border-[#26262a]">
+<li data-controller="sheet" class="border-t border-line">
   <button type="button" id="phone_stint_<%= n %>" data-action="sheet#open"
           class="w-full flex items-center gap-2.5 text-left text-[15px] px-1 py-2.5 min-h-16 cursor-pointer <%= row %> <%= "opacity-60" if planned.actual_end_at %>">
     <span class="w-14 shrink-0 tabular-nums leading-[1.2]">
@@ -25,8 +25,8 @@
     <span class="flex-1 min-w-0">
       <span class="flex flex-wrap items-center gap-1.5">
         <span class="inline-flex items-stretch h-[26px]">
-          <span class="inline-grid place-items-center min-w-7 px-1 rounded-l-md font-semibold text-[13px] text-[#0b0b0d]" style="background-color: <%= colour %>"><%= n %></span>
-          <span class="inline-flex items-center px-2 border-2 border-l-0 rounded-r-md bg-[#0b0b0d] font-semibold text-xs tracking-[.05em] uppercase text-white whitespace-nowrap"
+          <%= driver_chip(planned, "min-w-7 px-1 rounded-l-md text-[13px]") %>
+          <span class="inline-flex items-center px-2 border-2 border-l-0 rounded-r-md bg-page font-semibold text-xs tracking-[.05em] uppercase text-white whitespace-nowrap"
                 style="border-color: <%= colour %>"><%= planned.driver&.name || "No Driver yet" %></span>
         </span>
         <% if badge %><span class="rounded-lg px-2 py-[3px] font-semibold text-xs <%= badge_class %>"><%= badge %></span><% end %>
@@ -36,13 +36,13 @@
               ("Pace #{format("%+g", planned.pace_adjustment)} s" if planned.pace_adjustment.to_f.nonzero?),
               schedule.period_at(planned.start_at)&.name ].compact.join(" · ") %>
       </span>
-      <% if warnings.any? %><span class="block text-[13px] text-[#facc15]"><%= warnings.join(" · ") %></span><% end %>
+      <% if warnings.any? %><span class="block text-[13px] text-yellow-400"><%= warnings.join(" · ") %></span><% end %>
     </span>
-    <span aria-hidden="true" class="text-[22px] text-[#52525b]">›</span>
+    <span aria-hidden="true" class="text-[22px] text-zinc-600">›</span>
   </button>
 
   <dialog id="sheet_<%= n %>" data-sheet-target="dialog" data-action="turbo:before-morph-attribute->sheet#keepOpen" aria-label="Stint <%= n %>"
-          class="mt-auto mb-0 w-full max-w-none max-h-[88%] rounded-t-[18px] bg-[#18181b] border-0 border-t border-[#3f3f46] text-white px-4 pt-4 pb-5 space-y-3 backdrop:bg-black/65">
+          class="mt-auto mb-0 w-full max-w-none max-h-[88%] rounded-t-[18px] bg-zinc-900 border-0 border-t border-zinc-700 text-white px-4 pt-4 pb-5 space-y-3 backdrop:bg-black/65">
     <div class="flex justify-between items-start gap-2">
       <div>
         <p class="text-[13px] text-zinc-400">Stint <%= n %> of <%= schedule.stints.size %></p>
@@ -52,7 +52,7 @@
         <p class="text-[13px] text-zinc-400">Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %></p>
       </div>
       <button type="button" data-action="sheet#done"
-              class="min-h-11 px-4 rounded-lg bg-[#facc15] font-semibold text-[#0b0b0d] cursor-pointer">Done</button>
+              class="min-h-11 px-4 rounded-lg bg-yellow-400 font-semibold text-page cursor-pointer">Done</button>
     </div>
 
     <%= form_with model: stint, url: race_stint_path(race, n), method: :patch, namespace: "sheet_#{n}",
@@ -60,15 +60,15 @@
       <div><%= f.label :driver_id, "Driver", class: label %>
         <span class="relative block">
           <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, style: "border-color: #{colour}",
-                class: "w-full min-h-11 appearance-none bg-[#0b0b0d] border-2 rounded-lg pl-3 pr-10 py-2 font-semibold text-[15px] uppercase tracking-[.05em] text-white cursor-pointer" %>
+                class: "w-full min-h-11 appearance-none bg-page border-2 rounded-lg pl-3 pr-10 py-2 font-semibold text-[15px] uppercase tracking-[.05em] text-white cursor-pointer" %>
           <svg aria-hidden="true" viewBox="0 0 12 12" class="absolute right-3.5 top-1/2 -mt-1.5 size-3 pointer-events-none text-zinc-400"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span></div>
       <fieldset>
         <legend class="<%= label %>">Fuel Mode</legend>
-        <div class="flex rounded-lg bg-[#0b0b0d] border border-[#3f3f46] p-0.5">
+        <div class="flex rounded-lg bg-page border border-zinc-700 p-0.5">
           <% FuelMode::MODES.each do |mode| %>
-            <label class="<%= toggle %> flex-1 justify-center min-h-10 rounded-md text-zinc-400 has-checked:font-semibold has-checked:text-[#0b0b0d]
-                          <%= mode == "standard" ? "has-checked:bg-[#e4e4e7]" : "has-checked:bg-[#facc15]" %>">
+            <label class="<%= toggle %> flex-1 justify-center min-h-10 rounded-md text-zinc-400 has-checked:font-semibold has-checked:text-page
+                          <%= mode == "standard" ? "has-checked:bg-zinc-200" : "has-checked:bg-yellow-400" %>">
               <%= f.radio_button :fuel_mode, mode, class: "absolute inset-0 opacity-0 cursor-pointer" %><%= FuelMode.label(mode).capitalize %>
             </label>
           <% end %>
@@ -77,10 +77,10 @@
       <div class="flex gap-2.5 items-end">
         <div class="flex-1">
           <p class="<%= label %>">Tyres</p>
-          <label class="<%= toggle %> gap-2 rounded-lg pl-2 pr-3 bg-[#0b0b0d] border border-[#3f3f46] text-zinc-300 transition-colors
-                        has-checked:bg-[#facc1522] has-checked:border-[#facc1566] has-checked:text-white">
+          <label class="<%= toggle %> gap-2 rounded-lg pl-2 pr-3 bg-page border border-zinc-700 text-zinc-300 transition-colors
+                        has-checked:bg-yellow-400/13 has-checked:border-yellow-400/40 has-checked:text-white">
             <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: "New tyres at the start of this Stint" } %>
-            <%= render "stints/tyre_icon", css: "size-[30px] shrink-0 pointer-events-none text-[#71717a] transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-[#facc15]" %>
+            <%= render "stints/tyre_icon", css: "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
             <span class="peer-checked:hidden">Same tyres</span><span class="hidden peer-checked:inline">New tyres</span>
           </label>
         </div>
@@ -88,7 +88,7 @@
           <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", inputmode: "decimal", class: field.sub("w-full", "w-24") %></div>
       </div>
 
-      <div class="grid grid-cols-[1fr_1fr_1.4fr] gap-2 border-t border-[#26262a] pt-2.5 tabular-nums">
+      <div class="grid grid-cols-[1fr_1fr_1.4fr] gap-2 border-t border-line pt-2.5 tabular-nums">
         <div><p class="text-xs text-zinc-400">Laps</p><p class="text-[17px] text-white"><%= planned.laps %><%= " to flag" if planned.last %></p></div>
         <div><p class="text-xs text-zinc-400">Lap Time</p><p class="text-[17px] text-white"><%= format_lap_time(planned.lap_time) %></p></div>
         <div><p class="text-xs text-zinc-400"><%= planned.driver ? "#{planned.driver.name}'s time" : "Local Time" %></p>
@@ -102,7 +102,7 @@
       </div>
 
       <% if planned.start_at <= Time.current %><%# the actual fields: the Stint on track and earlier ones %>
-        <div class="grid grid-cols-2 gap-2 border-t border-[#26262a] pt-2.5">
+        <div class="grid grid-cols-2 gap-2 border-t border-line pt-2.5">
           <div class="col-span-2"><%= f.label :actual_end_time, "Actual End", class: small_label %>
             <div class="flex gap-2">
               <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
@@ -115,10 +115,10 @@
         </div>
       <% end %>
       <% if warnings.any? %>
-        <p class="rounded-lg bg-[#facc1514] border border-[#facc1555] px-2.5 py-2 text-[13px] text-[#fde047]"><%= warnings.join(" · ") %></p>
+        <p class="rounded-lg bg-yellow-400/8 border border-yellow-400/33 px-2.5 py-2 text-[13px] text-yellow-300"><%= warnings.join(" · ") %></p>
       <% end %>
       <p id="sheet_<%= n %>_status" role="status" data-turbo-permanent data-autosave-target="status"
-         class="min-h-[18px] text-[13px] text-zinc-400 data-[state=saved]:text-[#86efac] data-[state=refused]:text-[#f87171]"></p>
+         class="min-h-[18px] text-[13px] text-zinc-400 data-[state=saved]:text-green-300 data-[state=refused]:text-red-400"></p>
     <% end %>
   </dialog>
 </li>

@@ -1,6 +1,6 @@
 <%# The planning grid (desktop): a timing sheet, one row per Stint, every cell autosaving its own field.
     Rows are CSS grids sharing one column template; it scrolls sideways (and down) under a sticky header. %>
-<% field = "bg-[#0b0b0d] border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-md px-1.5 py-[5px] min-h-[30px] text-sm text-white placeholder-zinc-500 [color-scheme:dark]" %>
+<% field = "bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-md px-1.5 py-[5px] min-h-[30px] text-sm text-white placeholder-zinc-500 [color-scheme:dark]" %>
 <% actuals = race.started? %><%# the actual columns: once the race is running, and still editable afterwards %>
 <% columns = [ [ "Stint · Driver", "12.5rem" ], [ "Fuel", "4.5rem" ], [ "Tyres", "3rem" ], [ "Pace adj. (s)", "6rem" ],
                [ "Start (UTC)", "5.5rem", :right ], [ "Planned end", "6rem", :right ], [ "Time of day", "6rem", :right ],
@@ -13,8 +13,8 @@
 <% pill = "inline-block rounded-full border px-2.5 py-px" %>
 
 <div id="stint_grid" role="table" aria-label="Schedule" data-controller="grid" data-action="keydown->grid#move"
-     class="hidden sm:block max-h-[75vh] overflow-auto border-t border-[#26262a] text-sm tabular-nums">
-  <div role="row" class="<%= row %> sticky top-0 z-10 py-2.5 bg-[#0b0b0d] border-b border-[#26262a] text-[13px] font-semibold text-white" style="<%= template %>">
+     class="hidden sm:block max-h-[75vh] overflow-auto border-t border-line text-sm tabular-nums">
+  <div role="row" class="<%= row %> sticky top-0 z-10 py-2.5 bg-page border-b border-line text-[13px] font-semibold text-white" style="<%= template %>">
     <% columns.each do |name, _, align| %>
       <span role="columnheader" class="whitespace-nowrap <%= "text-right" if align == :right %>"><%= align == :hidden ? tag.span(name, class: sr) : name %></span>
     <% end %>
@@ -30,20 +30,19 @@
     <% if planned.last %>
       <% warnings << "Fuel to the flag: #{schedule.last_stint_fuel.map { "#{FuelMode.label(it.fuel_mode)} #{it.litres} L (#{it.with_margin} L with a lap spare)" }.join(" · ")}" %>
     <% end %>
-    <% zebra = "#{n.odd? ? "bg-[#111113]" : "bg-[#18181b]"} #{"shadow-[inset_4px_0_var(--yours)]" if yours}" %>
-    <% highlight = on_track_here ? "bg-[#facc1518] shadow-[inset_4px_0_#facc15]" : zebra %>
+    <% zebra = "#{n.odd? ? "bg-sunken" : "bg-zinc-900"} #{"shadow-[inset_4px_0_var(--yours)]" if yours}" %>
+    <% highlight = on_track_here ? "bg-yellow-400/9 shadow-[inset_4px_0_var(--color-yellow-400)]" : zebra %>
     <div id="stint_<%= n %>" role="row" data-grid-row
-         class="<%= row %> py-[5px] hover:bg-[#232327] text-zinc-300 <%= highlight %>"
+         class="<%= row %> py-[5px] hover:bg-raised text-zinc-300 <%= highlight %>"
          style="<%= template %>; --yours: <%= driver&.colour %>">
       <%= form_with model: stint, url: race_stint_path(race, n), method: :patch, namespace: "stint_#{n}", class: "contents",
             data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
         <span role="cell" class="relative flex items-stretch h-8">
-          <span class="inline-grid place-items-center shrink-0 min-w-8 px-1 rounded-l-md text-[15px] font-semibold <%= driver ? "text-[#0b0b0d]" : "bg-zinc-700 text-white" %>"
-                style="<%= "background-color: #{driver.colour}" if driver %>"><%= n %></span>
+          <%= driver_chip(planned, "min-w-8 px-1 rounded-l-md text-[15px]", unassigned: "bg-zinc-700 text-white") %>
           <%= f.label :driver_id, "Driver for Stint #{n}", class: sr %>
           <%= f.select :driver_id, drivers, { include_blank: "Unassigned" },
-                class: "min-w-0 flex-1 appearance-none h-8 bg-[#0b0b0d] text-white border-2 border-l-0 rounded-r-md pl-2.5 pr-8 text-[15px] font-semibold uppercase tracking-[.06em] cursor-pointer",
-                style: "border-color: #{driver&.colour || "#52525b"}" %>
+                class: "min-w-0 flex-1 appearance-none h-8 bg-page text-white border-2 border-l-0 rounded-r-md pl-2.5 pr-8 text-[15px] font-semibold uppercase tracking-[.06em] cursor-pointer",
+                style: "border-color: #{driver_colour(driver)}" %>
           <svg aria-hidden="true" viewBox="0 0 12 12" class="absolute right-3 top-1/2 -mt-1.5 size-3 pointer-events-none text-zinc-400">
             <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -53,14 +52,14 @@
           <%= f.label :fuel_mode, "Fuel-save for Stint #{n}", class: sr %>
           <%= f.check_box :fuel_mode, { class: "peer absolute inset-0 size-full appearance-none rounded-md cursor-pointer" }, "fuel_save", "standard" %>
           <span aria-hidden="true" class="flex items-center justify-center min-h-8 min-w-16 rounded-md border px-2.5 text-[13px] font-semibold tracking-[.06em]
-                border-zinc-600 text-zinc-300 peer-checked:bg-yellow-400 peer-checked:border-yellow-400 peer-checked:text-[#0b0b0d]">
+                border-zinc-600 text-zinc-300 peer-checked:bg-yellow-400 peer-checked:border-yellow-400 peer-checked:text-page">
             <span class="group-has-[:checked]:hidden">STD</span><span class="hidden group-has-[:checked]:inline">SAVE</span>
           </span>
         </span>
 
         <span role="cell" title="<%= stint.change_tyres ? "New tyres at this stop" : "Keep the same tyres" %>"
               class="relative grid place-items-center size-10 rounded-[10px] transition-[background-color,box-shadow] duration-200
-                     has-[:checked]:bg-[#facc1526] has-[:checked]:shadow-[inset_0_0_0_1px_#facc1566]">
+                     has-[:checked]:bg-yellow-400/15 has-[:checked]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-yellow-400)_40%,transparent)]">
           <%= f.label :change_tyres, "Change tyres for Stint #{n}", class: sr %>
           <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full appearance-none cursor-pointer" %>
           <%= render "stints/tyre_icon", css: "size-[30px] pointer-events-none rounded-full text-zinc-500 transition-[transform,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]
@@ -112,7 +111,7 @@
         <span role="cell" data-column="warnings" class="text-[13px] text-yellow-400"><%= warnings.join(" · ") %></span>
 
         <span role="cell" data-changed-slot class="flex flex-wrap items-center gap-1 text-xs">
-          <% if on_track_here %><span class="<%= pill %> border-yellow-400 bg-yellow-400 text-[#0b0b0d]">On track</span><% end %>
+          <% if on_track_here %><span class="<%= pill %> border-yellow-400 bg-yellow-400 text-page">On track</span><% end %>
           <% if yours %><span class="font-medium uppercase tracking-wider text-zinc-400">Your Stint</span><% end %>
           <span id="stint_<%= n %>_status" role="status" data-turbo-permanent data-autosave-target="status"
                 class="<%= pill %> empty:hidden border-zinc-600 text-zinc-400 data-[state=saved]:border-green-500 data-[state=saved]:text-green-400

@@ -1,6 +1,6 @@
 <% content_for :title, "Availability – #{@race.name.presence || 'Untitled Race'}" %>
 
-<div class="w-full bg-[#0b0b0d] min-h-screen font-body">
+<div class="w-full bg-page min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "availability" %>
 
   <div class="sm:px-[max(3vw,16px)] sm:pt-3.5 sm:pb-8">

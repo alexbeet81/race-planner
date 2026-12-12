@@ -1,6 +1,6 @@
 <%# The New Race wizard's frame (Wizard-TimingBoard): title and step pills, the step beside a "So far" aside. %>
-<% pill = { current: "border-[#facc15] text-[#facc15]", done: "border-[#3f3f46] bg-[#26262a] text-[#e4e4e7]", future: "border-[#3f3f46] text-[#a1a1aa]" } %>
-<div class="w-full bg-[#0b0b0d] min-h-screen font-body text-base text-[#e4e4e7]">
+<% pill = { current: "border-yellow-400 text-yellow-400", done: "border-zinc-700 bg-line text-zinc-200", future: "border-zinc-700 text-zinc-400" } %>
+<div class="w-full bg-page min-h-screen font-body text-base text-zinc-200">
   <div class="max-w-[1180px] mx-auto px-[max(3vw,16px)] pt-7 pb-10">
     <%= link_to "← Races", root_path, class: "inline-block mb-3 text-sm text-sky-400 hover:text-sky-300" %>
     <div class="flex flex-wrap items-baseline gap-x-6 gap-y-3 mb-5">
@@ -16,11 +16,11 @@
     <div class="flex flex-wrap gap-6">
       <section aria-labelledby="step_heading" class="flex-[999_1_560px] min-w-0"><%= yield %></section>
 
-      <aside aria-label="So far" class="flex-[1_1_260px] self-start bg-[#18181b] border border-[#26262a] rounded-lg p-[18px]">
-        <h2 class="font-display font-semibold text-[15px] uppercase text-[#a1a1aa] mb-2">So far</h2>
+      <aside aria-label="So far" class="flex-[1_1_260px] self-start bg-zinc-900 border border-line rounded-lg p-[18px]">
+        <h2 class="font-display font-semibold text-[15px] uppercase text-zinc-400 mb-2">So far</h2>
         <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
           <% summary.each do |key, value| %>
-            <dt class="text-[#a1a1aa]"><%= key %></dt><dd class="text-white tabular-nums"><%= value.presence || "–" %></dd>
+            <dt class="text-zinc-400"><%= key %></dt><dd class="text-white tabular-nums"><%= value.presence || "–" %></dd>
           <% end %>
         </dl>
       </aside>

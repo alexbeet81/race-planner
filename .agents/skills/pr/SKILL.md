@@ -167,4 +167,17 @@ Execution-based evidence is A-tier. Test results, console output. Show the exact
 
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
+One-way doors in this repo, where a revert does not undo the merge:
+
+- migrations that drop columns or tables;
+- data backfills that overwrite records;
+- changes to the Race token or its URLs (ADR 0001): Race Links already shared stop working;
+- changes to the Remembered Races cookie format: browsers lose the Races they remembered.
+
+Everything else is a two-way door, however large its blast radius. Switching a feature on may touch every page and is
+still two-way, because a revert switches it off. Judge the door and the blast radius separately.
+
+In a stack, two-way PRs come before one-way PRs, so the reversible layers can land, or be reverted, without crossing a
+one-way door.
+
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.

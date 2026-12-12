@@ -36,12 +36,12 @@ class Race < ApplicationRecord
 
   before_validation :add_default_periods, on: :create
 
-  # The Race Link: URLs carry the token, never the integer id (ADR 0001).
+  # The Share Link: URLs carry the token, never the integer id (ADR 0001).
   def to_param = token
 
   def display_name = name.presence || "Untitled Race"
 
-  # Its pages subscribe with `turbo_stream_from race.token` (races/_header): only the Race Link names the stream.
+  # Its pages subscribe with `turbo_stream_from race.token` (races/_header): only the Share Link names the stream.
   # The page that made the change ignores its own refresh (Turbo's request id).
   def refresh_open_pages = Turbo::StreamsChannel.broadcast_refresh_to(token)
 

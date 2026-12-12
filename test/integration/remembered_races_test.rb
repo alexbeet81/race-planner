@@ -47,7 +47,7 @@ class RememberedRacesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "forget removes a race from this browser only; its Race Link still works and re-adds it" do
+  test "forget removes a race from this browser only; its Share Link still works and re-adds it" do
     get race_stints_url(@race)
     get race_stints_url(@other)
 

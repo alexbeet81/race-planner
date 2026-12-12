@@ -61,7 +61,7 @@ class RacesController < ApplicationController
     end
   end
 
-  # Removes the Race from this browser's Remembered Races only; its Race Link still works.
+  # Removes the Race from this browser's Remembered Races only; its Share Link still works.
   def forget
     forget_race(params[:id])
     redirect_to root_path, status: :see_other

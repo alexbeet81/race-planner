@@ -206,7 +206,7 @@ class UnassignAllStintsSystemTest < ApplicationSystemTestCase
 
     within("#lane_tools") { click_on "Unassign all Stints" }
     within("dialog[open]") do
-      assert_text "Move 1 Stint to Unassigned? This affects everyone with the Race Link. " \
+      assert_text "Move 1 Stint to Unassigned? This affects everyone with the Share Link. " \
                   "Availability, Fuel Mode, tyres and Pace Adjustments stay."
     end
     page.send_keys(:escape)

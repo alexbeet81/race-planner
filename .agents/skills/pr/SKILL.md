@@ -171,7 +171,7 @@ One-way doors in this repo, where a revert does not undo the merge:
 
 - migrations that drop columns or tables;
 - data backfills that overwrite records;
-- changes to the Race token or its URLs (ADR 0001): Race Links already shared stop working;
+- changes to the Race token or its URLs (ADR 0001): Share Links already shared stop working;
 - changes to the Remembered Races cookie format: browsers lose the Races they remembered.
 
 Everything else is a two-way door, however large its blast radius. Switching a feature on may touch every page and is

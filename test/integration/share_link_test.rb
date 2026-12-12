@@ -1,7 +1,7 @@
 require "test_helper"
 
-# ADR 0001: a Race and everything in it is reachable only through its Race Link token.
-class RaceLinkTest < ActionDispatch::IntegrationTest
+# ADR 0001: a Race and everything in it is reachable only through its Share Link token.
+class ShareLinkTest < ActionDispatch::IntegrationTest
   setup do
     @race = races(:one)
     @other = races(:two)

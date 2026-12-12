@@ -72,6 +72,16 @@
             { include_blank: "Just looking", selected: chosen_driver(race)&.id }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
       <%= f.submit "Set", class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
     <% end %>
+    <details id="share_link_panel" class="relative">
+      <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Share Link</summary>
+      <div class="<%= panel %> border-zinc-700" data-controller="copy">
+        <p class="text-sm text-zinc-300">Anyone with it can see and edit the Race.</p>
+        <%= label_tag :header_share_link, "Share Link", class: "block text-sm text-zinc-300" %>
+        <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
+        <button type="button" data-copy-target="button" data-action="copy#copy"
+                class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-[#0b0b0d]">Copy</button>
+      </div>
+    </details>
     <details class="relative">
       <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Copy</summary>
       <%= form_with url: copy_race_path(race), class: "#{panel} border-zinc-700" do |f| %>

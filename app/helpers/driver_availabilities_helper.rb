@@ -20,7 +20,7 @@ module DriverAvailabilitiesHelper
     nil         => "bg-transparent",
     "open"      => "bg-green-900",
     "tentative" => "bg-yellow-900",
-    "blocked"   => "bg-[repeating-linear-gradient(45deg,#7f1d1d_0_5px,#26262a_5px_10px)]"
+    "blocked"   => "bg-[repeating-linear-gradient(45deg,var(--color-red-900)_0_5px,var(--color-line)_5px_10px)]"
   }.freeze
 
   # A Driver's Availability over a Stint, as the side panel's Driver buttons say it.

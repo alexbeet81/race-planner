@@ -1,19 +1,13 @@
 <% content_for :title, "Schedule – #{@race.display_name}" %>
 <% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.id ] } %>
 
-<div class="w-full bg-zinc-950 min-h-screen font-body">
+<div class="w-full bg-[#0b0b0d] min-h-screen text-sm text-zinc-200">
   <%= render "races/header", race: @race, active_tab: "schedule", schedule: @schedule %>
 
-  <div class="max-w-7xl mx-auto px-6 py-8">
-    <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Stint Schedule</h2>
-    <p class="font-body text-sm text-zinc-500 mb-6">
-      Planned times are calculated from the settings and each Driver's Lap Times. Arrow keys move between cells.
-      Record the Actual End (when the car rejoins) to move every later Stint.
-    </p>
-
+  <div class="px-[max(2vw,16px)] pt-3 pb-8">
     <% if @schedule.stints.empty? %>
       <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-4">
-        <p class="font-display font-bold uppercase tracking-wide text-zinc-600 text-lg">No schedule yet</p>
+        <p class="font-semibold uppercase text-zinc-500 text-lg">No schedule yet</p>
         <p class="font-body text-sm text-zinc-500">Add a Driver with a standard Reference Lap to fill the race with Stints.</p>
         <%= link_to "Drivers", race_drivers_path(@race), class: "font-body text-sm font-medium text-sky-400 hover:text-sky-300 border border-sky-400/40 px-4 py-2 rounded" %>
       </div>
@@ -27,6 +21,17 @@
         <% end %>
       </ul>
       <%= render "grid", race: @race, schedule: @schedule, drivers:, on_track: %>
+      <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-zinc-400">
+        <span class="inline-flex items-center gap-1.5"><%= render "tyre_icon", css: "size-[18px] text-yellow-400" %> New tyres at this stop</span>
+        <span class="inline-flex items-center gap-1.5"><span class="rounded-full border border-green-500 px-2 text-green-400">Saved</span> Change saved</span>
+        <% if (you = chosen_driver) %>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1 h-3.5" style="background-color: <%= you.colour %>"></span> Your Stints (<%= you.name %>)</span>
+        <% end %>
+      </div>
+      <p class="hidden sm:block mt-2.5 text-xs text-zinc-500">
+        No Save buttons: changes save as you make them. Pace Adjustment saves on Enter or when you leave it; Esc restores the last saved value.
+        Arrow keys move between cells. Record the Actual End (when the car rejoins) to move every later Stint.
+      </p>
     <% end %>
   </div>
   <%= render "undo_toast", race: @race, undo: flash[:undo] if flash[:undo] %>

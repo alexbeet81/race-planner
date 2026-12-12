@@ -47,18 +47,18 @@ export default class extends Controller {
     const failed = this.failed.size
     let text, colour
     if (this.refusal && !this.pending) {
-      [ text, colour ] = [ this.refusal, "text-red-400" ]
+      [ text, colour ] = [ this.refusal, "bg-red-600" ]
     } else if (failed) {
-      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "text-red-400" ]
+      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, "bg-red-600" ]
     } else if (this.pending) {
-      [ text, colour ] = [ "Saving…", "text-zinc-400" ]
+      [ text, colour ] = [ "Saving…", "bg-zinc-700" ]
     } else if (this.justSaved) {
-      [ text, colour ] = [ "Saved", "text-green-400" ]
+      [ text, colour ] = [ "Saved", "bg-green-600" ]
     } else {
-      [ text, colour ] = [ "All changes saved", "text-green-400" ]
+      [ text, colour ] = [ "All changes saved", "bg-green-600" ]
     }
     this.element.textContent = text
-    this.element.classList.remove("text-red-400", "text-zinc-400", "text-green-400")
+    this.element.classList.remove("bg-red-600", "bg-zinc-700", "bg-green-600")
     this.element.classList.add(colour)
   }
 }

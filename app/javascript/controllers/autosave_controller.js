@@ -10,7 +10,7 @@ export default class extends Controller {
 
   save({ target }) {
     if (!target.name) return
-    this.show("Saving…")
+    this.show("Saving…", "saving")
     queue = queue.then(() => this.submit(target))
   }
 
@@ -37,7 +37,7 @@ export default class extends Controller {
         setTimeout(resolve, SETTLE_MS)
         form.addEventListener("turbo:submit-end", async ({ detail }) => {
           if (detail.success) {
-            this.show("Saved")
+            this.show("Saved", "saved")
             field.removeAttribute("aria-invalid")
             document.addEventListener("turbo:load", resolve, { once: true }) // after the save's own refresh
           } else {
@@ -55,11 +55,13 @@ export default class extends Controller {
 
   refused(field, reason) {
     field.setAttribute("aria-invalid", "true")
-    this.show(`Not saved: ${reason}`)
+    this.show(`Not saved: ${reason}`, "refused")
   }
 
-  show(text) {
-    if (this.hasStatusTarget) this.statusTarget.textContent = text
+  show(text, state) {
+    if (!this.hasStatusTarget) return
+    this.statusTarget.textContent = text
+    this.statusTarget.dataset.state = state
   }
 }
 

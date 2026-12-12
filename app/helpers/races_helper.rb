@@ -29,6 +29,6 @@ module RacesHelper
 
     left = (at - now).to_i
     days, hours, minutes = left / 86_400, left % 86_400 / 3600, left % 3600 / 60
-    "#{flag} in #{"#{days}d " if days.positive?}#{hours}h #{minutes}m"
+    "#{flag} in #{"#{days}d " if days.positive?}#{format("%02d:%02d", hours, minutes)}"
   end
 end

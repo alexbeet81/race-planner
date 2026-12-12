@@ -76,9 +76,11 @@ export default class extends Controller {
       avatar.title = person.doing ? `${label}: on ${person.doing}` : label
       avatar.setAttribute("role", "img")
       avatar.setAttribute("aria-label", label)
-      avatar.className = "inline-flex items-center justify-center w-7 h-7 rounded-full border-2 border-zinc-900 font-display font-bold text-xs text-zinc-950"
-      avatar.style.backgroundColor = person.colour || "#52525b"
-      avatar.textContent = person.driver_id ? person.name.slice(0, 2) : "?"
+      const colour = person.colour || "#52525b"
+      avatar.className = "inline-grid place-items-center size-7 rounded-full font-semibold text-[13px] text-[#0b0b0d]"
+      avatar.style.backgroundColor = colour
+      if (person.id === presenceId) avatar.style.boxShadow = `0 0 0 2px #141416, 0 0 0 4px ${colour}`
+      avatar.textContent = person.driver_id ? person.name.slice(0, 1) : "?"
       return avatar
     }))
   }
@@ -90,15 +92,16 @@ export default class extends Controller {
       const live = Date.now() < until
       if (!live) this.flashes.delete(id)
       if (!row) continue
-      row.classList.toggle("outline-2", live)
-      row.classList.toggle("outline-sky-400", live)
-      let status = row.querySelector(":scope > [data-changed-by]")
+      row.classList.toggle("changed-remote", live)
+      let status = row.querySelector("[data-changed-by]")
       if (live && !status) {
+        const slot = row.querySelector("[data-changed-slot]") // the grid's Status cell; the phone list has none
         status = document.createElement("span")
         status.dataset.changedBy = ""
         status.setAttribute("role", "status")
-        status.className = "block col-span-full font-body text-xs text-sky-400" // a row of its own in the grid
-        row.append(status)
+        status.className = slot ? "inline-block rounded-full border border-sky-400 px-2.5 py-px text-xs text-sky-300"
+          : "block col-span-full font-body text-xs text-sky-400"
+        ;(slot || row).append(status)
       }
       if (live) status.textContent = `${by} changed this`
       else status?.remove()

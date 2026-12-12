@@ -55,9 +55,16 @@ For each PR, read its issue (`gh issue view N`) and its own diff (`gh pr diff <p
 gh pr edit <pr> --title "<title>" --body-file <file>
 ```
 
-Done when every PR in the stack has a `/pr` body ending `Closes #N` for its own issue.
+Note each PR's door (one-way or two-way) from its `/pr` body.
+
+Done when every PR in the stack has a `/pr` body ending `Closes #N` for its own issue, and a door.
 
 ## 6. Report
 
-In chat, list the stack bottom-up: PR number, link, issue and door. Then tell the owner the next steps are theirs: mark
-the PRs ready for review, and merge them bottom-up with `gh stack merge`.
+In chat, list the stack bottom-up: PR number, link, issue and door.
+
+When a one-way PR sits below a two-way PR, warn: name both PRs and say the `/pr` rule is two-way before one-way. Change
+nothing: don't reorder, rebase or edit the stack. The fix belongs in how the next spec's tickets are cut.
+
+Then tell the owner the next steps are theirs: mark the PRs ready for review, and merge them bottom-up with
+`gh stack merge`.

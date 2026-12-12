@@ -29,6 +29,10 @@ services:
   selenium:
     image: selenium/standalone-chromium
     restart: unless-stopped
+    environment:
+      # System tests that need a teammate open a second browser (using_session).
+      SE_NODE_MAX_SESSIONS: 2
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
 
   postgres:
     image: postgres:18

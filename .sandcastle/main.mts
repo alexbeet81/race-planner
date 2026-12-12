@@ -23,13 +23,15 @@
 //   "scripts": { "sandcastle": "npx tsx .sandcastle/main.mts" }
 
 import { execFile, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { setTimeout as sleep } from "node:timers/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import { z } from "zod";
-import { retryAt } from "./limit.mts";
+import { type Session, untilLimitResets } from "./limit.mts";
 
 // The planner emits its plan as JSON inside <plan> tags; Output.object extracts
 // and validates it against this schema. We use Zod here, but any Standard
@@ -59,21 +61,6 @@ const isAheadOfHead = async (branch: string): Promise<boolean> => {
   return git.exitCode === 0 && Number(count.trim()) > 0;
 };
 
-// Runs an agent call; when the subscription limit is hit, waits for the reset and
-// runs it again. Repeating a phase is safe: branches keep their commits.
-const untilLimitResets = async <T,>(run: () => Promise<T>): Promise<T> => {
-  for (;;) {
-    try {
-      return await run();
-    } catch (error) {
-      const at = retryAt(String(error), new Date());
-      if (!at) throw error;
-      console.log(`Usage limit hit. Waiting until ${at.toISOString()} to retry.`);
-      await sleep(at.getTime() - Date.now());
-    }
-  }
-};
-
 // GitHub progress is best effort: a failed gh call is logged, not fatal.
 const gh = async (...args: string[]): Promise<void> => {
   await promisify(execFile)("gh", args).catch((error: unknown) => {
@@ -101,9 +88,20 @@ const MAX_ITERATIONS = 10;
 // Agents run straight in the dev container (noSandbox), which is the isolation
 // boundary. noSandbox drops Sandcastle's --dangerously-skip-permissions, and a
 // headless run can't answer prompts, so bypass them explicitly.
-const agent = () =>
+const agent = (session?: Session) =>
   sandcastle.claudeCode("claude-opus-5-5", {
     permissionMode: "bypassPermissions",
+    // We pick each conversation's ID so a run cut off by the limit can be resumed:
+    // Sandcastle 0.19 drops the ID when a run fails (mattpocock/sandcastle#1055).
+    extraArgs: () => {
+      if (!session) return [];
+      session.id = randomUUID();
+      return ["--session-id", session.id];
+    },
+    // Resume reads the conversation from where Claude saved it, which follows CLAUDE_CONFIG_DIR.
+    sessionStorage: {
+      hostProjectsDir: join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "projects"),
+    },
   });
 
 // Install hooks only for worktree phases (execute + review). Planner and
@@ -136,14 +134,15 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   //
   // It outputs a <plan> JSON block — Output.object parses and validates it.
   // -------------------------------------------------------------------------
-  const plan = await untilLimitResets(() => sandcastle.run({
+  // The planner starts over rather than resuming: planning is quick.
+  const plan = await untilLimitResets({ agent, maxIterations: 1 }, ({ agent }) => sandcastle.run({
     sandbox: noSandbox(),
     name: "planner",
     // One iteration is enough: the planner just needs to read and reason,
     // not write code. (Structured output requires maxIterations: 1.)
     maxIterations: 1,
     // Opus for planning: dependency analysis benefits from deeper reasoning.
-    agent: agent(),
+    agent,
     promptFile: "./.sandcastle/plan-prompt.md",
     // Extract and validate the <plan> JSON into a typed object. Throws
     // StructuredOutputError if the tag is missing, the JSON is malformed, or
@@ -195,16 +194,16 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
 
       try {
         // Run the implementer
-        const implement = await untilLimitResets(() => sandbox.run({
+        const implement = await untilLimitResets({ agent, maxIterations: 100 }, (attempt) => sandbox.run({
           name: "implementer",
           maxIterations: 100,
-          agent: agent(),
           promptFile: "./.sandcastle/implement-prompt.md",
           promptArgs: {
             TASK_ID: issue.id,
             ISSUE_TITLE: issue.title,
             BRANCH: issue.branch,
           },
+          ...attempt,
         }));
 
         // Review whenever the branch has work the current branch lacks, not
@@ -212,14 +211,14 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
         // and then failed before or during its review; the merge phase picks
         // that branch up (see isAheadOfHead), so it must be reviewed here first.
         if (await isAheadOfHead(issue.branch)) {
-          const review = await untilLimitResets(() => sandbox.run({
+          const review = await untilLimitResets({ agent, maxIterations: 1 }, (attempt) => sandbox.run({
             name: "reviewer",
             maxIterations: 1,
-            agent: agent(),
             promptFile: "./.sandcastle/review-prompt.md",
             promptArgs: {
               BRANCH: issue.branch,
             },
+            ...attempt,
           }));
           await comment(
             issue.id,
@@ -296,11 +295,10 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // The {{BRANCHES}} and {{ISSUES}} prompt arguments are lists that the agent
   // uses to know which branches to merge and which issues to close.
   // -------------------------------------------------------------------------
-  await untilLimitResets(() => sandcastle.run({
+  await untilLimitResets({ agent, maxIterations: 1 }, (attempt) => sandcastle.run({
     sandbox: noSandbox(),
     name: "merger",
     maxIterations: 1,
-    agent: agent(),
     promptFile: "./.sandcastle/merge-prompt.md",
     promptArgs: {
       // A markdown list of branch names, one per line.
@@ -308,6 +306,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
       // A markdown list of issue IDs and titles, one per line.
       ISSUES: completedIssues.map((i) => `- ${i.id}: ${i.title}`).join("\n"),
     },
+    ...attempt,
   }));
 
   // A branch still ahead of HEAD wasn't merged (e.g. a conflict): free its issue.

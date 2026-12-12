@@ -22,7 +22,7 @@ class RacesController < ApplicationController
     @answers[:drivers] << {} if params[:add_driver]
     @answers[:drivers].delete_at(params[:remove_driver].to_i) if params[:remove_driver]
     if @step == "review"
-      new_race = NewRace.new(**new_race_answers)
+      new_race = NewRaceForm.new(**new_race_answers)
       @schedule = new_race.schedule
       @error = new_race.error
     end
@@ -33,7 +33,7 @@ class RacesController < ApplicationController
 
   def create
     @answers = wizard_answers
-    @race = NewRace.new(**new_race_answers).save
+    @race = NewRaceForm.new(**new_race_answers).save
     if @race.persisted?
       remember_race(@race)
       redirect_to share_race_path(@race), status: :see_other
@@ -120,7 +120,7 @@ class RacesController < ApplicationController
     @step = WIZARD_PICKS[key]
   end
 
-  # The answers as NewRace takes them: "custom" is no Preset, and Driver rows left without a name are dropped.
+  # The answers as NewRaceForm takes them: "custom" is no Preset, and Driver rows left without a name are dropped.
   def new_race_answers
     @answers.symbolize_keys.merge(preset: (@answers[:preset] unless @answers[:preset] == "custom"), car_class: @answers[:car_class],
                                   drivers: @answers[:drivers].select { it[:name].present? })

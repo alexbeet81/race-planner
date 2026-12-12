@@ -1,6 +1,12 @@
 # Turns the New Race wizard's answers into a Race with Stints rotating through the Drivers, N per turn.
 # The Race copies everything it needs: nothing points back at the Preset.
-class NewRace
+class NewRaceForm
+  include ActiveModel::Validations
+
+  validate { errors.add(:base, "Add at least one Driver") if @drivers.empty? }
+  validate { errors.add(:base, "Pick 1, 2 or 3 Stints per turn") unless @stints_per_turn.in?(1..3) }
+  validate { errors.add(:base, "Pick a Car Class") unless @car_class }
+
   # drivers: [{ name:, time_zone:, typical_lap: "m:ss.s" }]. Without a preset: session_start, green_flag_at
   # ("2027-02-06 12:30", UTC), hours, time_of_day ("HH:MM"). `figures` replace the Car Class's.
   def initialize(drivers:, stints_per_turn:, car_class:, preset: nil, slot: nil, name: nil,
@@ -70,11 +76,11 @@ class NewRace
   def typical_lap = @figures[:typical_lap] || @car_class&.typical_lap
 
   def add_drivers_and_stints(race)
-    race.errors.add(:base, "Add at least one Driver") if @drivers.empty?
-    race.errors.add(:base, "Pick 1, 2 or 3 Stints per turn") unless @stints_per_turn.in?(1..3)
-    race.errors.add(:base, "Pick a Car Class") unless @car_class
-    race.save! if race.errors.empty?
-    raise ActiveRecord::RecordInvalid, race unless race.persisted?
+    unless valid? # the wizard shows the Race's errors
+      race.errors.merge!(errors)
+      raise ActiveRecord::RecordInvalid, race
+    end
+    race.save!
 
     period = Schedule.for(race).period_at(race.green_flag_at)
     drivers = @drivers.map do |answer|

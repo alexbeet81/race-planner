@@ -1,6 +1,6 @@
 require "test_helper"
 
-class NewRaceTest < ActiveSupport::TestCase
+class NewRaceFormTest < ActiveSupport::TestCase
   def preset = Preset.find("le-mans-24")
 
   def answers(**overrides)
@@ -12,7 +12,7 @@ class NewRaceTest < ActiveSupport::TestCase
   end
 
   test "creates the Race with the Preset's timing, figures and periods copied" do
-    race = NewRace.new(**answers).save
+    race = NewRaceForm.new(**answers).save
     slot = preset.slots.first
     gt3 = preset.car_class("GT3")
 
@@ -25,7 +25,7 @@ class NewRaceTest < ActiveSupport::TestCase
   end
 
   test "each Driver gets a colour and their typical lap, or the Car Class lap, in the Green Flag's period" do
-    race = NewRace.new(**answers).save
+    race = NewRaceForm.new(**answers).save
     green_flag_period = Schedule.for(race).period_at(race.green_flag_at)
 
     laps = race.drivers.order(:id).map { |driver| [ driver.name, driver.colour.present?, driver.reference_laps.map { [ it.time_of_day_period, it.fuel_mode, it.lap_time ] } ] }
@@ -38,7 +38,7 @@ class NewRaceTest < ActiveSupport::TestCase
   end
 
   test "Stints rotate through the Drivers in order, N per turn, to the flag" do
-    race = NewRace.new(**answers(stints_per_turn: 2)).save
+    race = NewRaceForm.new(**answers(stints_per_turn: 2)).save
     schedule = Schedule.for(race)
 
     assert schedule.stints.last.last
@@ -49,14 +49,14 @@ class NewRaceTest < ActiveSupport::TestCase
   end
 
   test "edited Car Class figures win over the Preset's" do
-    race = NewRace.new(**answers(fuel_tank: "100", fuel_per_lap: "4", pit_stop_seconds: "60")).save
+    race = NewRaceForm.new(**answers(fuel_tank: "100", fuel_per_lap: "4", pit_stop_seconds: "60")).save
 
     assert_equal [ 100, 4, 60.seconds ], [ race.fuel_tank, race.fuel_per_lap, race.pit_stop_time ]
     assert_equal 25, Schedule.for(race).stints.first.laps
   end
 
   test "custom timing without a Preset" do
-    race = NewRace.new(**answers(preset: nil, slot: nil, name: "League 6h", session_start: "2027-02-06 12:00", green_flag_at: "2027-02-06 12:30",
+    race = NewRaceForm.new(**answers(preset: nil, slot: nil, name: "League 6h", session_start: "2027-02-06 12:00", green_flag_at: "2027-02-06 12:30",
                                 hours: "6", time_of_day: "14:00", car_class: "GT3")).save
 
     assert race.persisted?, race.errors.full_messages.to_sentence
@@ -67,11 +67,11 @@ class NewRaceTest < ActiveSupport::TestCase
   end
 
   test "the unsaved Schedule matches the saved one and writes nothing" do
-    new_race = NewRace.new(**answers)
+    new_race = NewRaceForm.new(**answers)
     preview = assert_no_difference %w[Race.count Driver.count Stint.count ReferenceLap.count TimeOfDayPeriod.count] do
       new_race.schedule
     end
-    saved = Schedule.for(NewRace.new(**answers).save)
+    saved = Schedule.for(NewRaceForm.new(**answers).save)
 
     row = ->(it) { [ it.number, it.driver.name, it.start_at, it.laps, it.planned_end_at ] }
     assert_equal saved.stints.map(&row), preview.stints.map(&row)
@@ -79,14 +79,14 @@ class NewRaceTest < ActiveSupport::TestCase
 
   test "invalid answers save nothing and say why" do
     assert_no_difference %w[Race.count Driver.count] do
-      race = NewRace.new(**answers(drivers: [ { name: "Alex", time_zone: "Europe/London", typical_lap: "fast" } ])).save
+      race = NewRaceForm.new(**answers(drivers: [ { name: "Alex", time_zone: "Europe/London", typical_lap: "fast" } ])).save
       assert_not race.persisted?
       assert_match "Alex: Lap time must be typed as m:ss.sss", race.errors.full_messages.to_sentence
     end
   end
 
   test "an unsaved Schedule that can't be built says why" do
-    new_race = NewRace.new(**answers(drivers: []))
+    new_race = NewRaceForm.new(**answers(drivers: []))
 
     assert_nil new_race.schedule
     assert_equal "Add at least one Driver", new_race.error

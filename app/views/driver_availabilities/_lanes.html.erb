@@ -82,7 +82,7 @@
 
       <% [ *drivers, nil ].each do |driver| %>
         <% stints = schedule.stints.select { it.driver == driver } %>
-        <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver-id="<%= driver&.token %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
+        <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver="<%= driver&.token %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
              class="group/lane flex h-16 border-t border-line">
           <div class="w-[130px] shrink-0 flex flex-col justify-center gap-0.5 pl-2 rounded-l-md group-data-drop/lane:bg-(--verdict)/15 group-data-drop/lane:shadow-[inset_4px_0_var(--verdict)]">
             <span><span data-driver-tag class="inline-flex items-center h-[26px] px-2 rounded-md border-2 bg-page text-white font-semibold text-xs tracking-[.05em] uppercase whitespace-nowrap"

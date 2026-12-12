@@ -54,7 +54,7 @@ class ApplicationController < ActionController::Base
   end
 
   def chosen_driver_tokens
-    ids = cookies.signed[:chosen_drivers]
-    ids.is_a?(Hash) ? ids : {}
+    tokens = cookies.signed[:chosen_drivers]
+    tokens.is_a?(Hash) ? tokens : {}
   end
 end

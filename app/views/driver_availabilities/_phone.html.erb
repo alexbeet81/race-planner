@@ -1,5 +1,5 @@
-<%# Availability on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours to paint them
-    (paint_controller colours them at once and saves in the background). %>
+<%# Availability Lanes on a phone, in your Local Time: Team Availability, then whose to edit, then tap half-hours
+    to Set Availability (paint_controller). %>
 <% zone = you&.time_zone || "UTC" %>
 <% zone_name = slots.first.in_time_zone(zone).strftime("%Z") %>
 <% local = ->(at) { at.in_time_zone(zone).strftime("%H:%M") } %>

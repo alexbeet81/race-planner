@@ -8,9 +8,11 @@ SCOPE = %r{\A(app|lib|test)/.*\.(rb|js|erb)\z}
 EXEMPT = %r{\Aapp/views/pwa/} # generated
 
 def long_comments(path)
-  File.readlines(path).each_with_index
-    .chunk { |line, _| line.match?(COMMENT) }
-    .filter_map { |comment, lines| "#{path}:#{lines[0][1] + 1}: #{lines.size}-line comment (max #{MAX})" if comment && lines.size > MAX }
+  text = File.read(path)
+  runs = text.lines.each_with_index.chunk { |line, _| line.match?(COMMENT) }
+    .filter_map { |comment, lines| [ lines[0][1] + 1, lines.size ] if comment }
+  runs += text.to_enum(:scan, /<%#.*?%>/m).map { [ $`.count("\n") + 1, $&.count("\n") + 1 ] } if path.end_with?(".erb")
+  runs.select { |_, size| size > MAX }.uniq.map { |line, size| "#{path}:#{line}: #{size}-line comment (max #{MAX})" }
 end
 
 def checked?(path) = path.match?(SCOPE) && !path.match?(EXEMPT) && File.file?(path)

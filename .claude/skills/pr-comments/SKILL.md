@@ -65,7 +65,9 @@ In chat, list each thread with a one-line answer and link, and group any proposa
 
 ## Watching
 
-With `watch` in the arguments, keep answering as reviewers reply on GitHub, after step 6:
+With `watch` in the arguments, keep answering as reviewers reply on GitHub, after step 6. Only the PR's author
+watches, so two sessions never answer the same thread: when `gh pr view {n} --json author --jq .author.login` differs
+from `gh api user --jq .login`, skip watching and say whose PR it is.
 
 1. Run in the background:
    `gh event listen --resource <PR url> --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1 --timeout 4h`.

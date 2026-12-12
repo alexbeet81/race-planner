@@ -1,6 +1,7 @@
 one:
   name: Alex
   race: one
+  token: driveronedriveronedrive1
   time_zone: Europe/London
   colour: "#f472b6"
   max_stints_in_a_row: 2
@@ -8,5 +9,6 @@ one:
 two:
   name: Sam
   race: two
+  token: drivertwodrivertwodrive2
   time_zone: America/New_York
   colour: "#f472b6"

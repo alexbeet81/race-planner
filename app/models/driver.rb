@@ -3,6 +3,7 @@ class Driver < ApplicationRecord
   PALETTE = %w[#f472b6 #38bdf8 #a3e635 #c084fc #fb923c #2dd4bf #facc15 #60a5fa #fb7185 #4ade80].freeze
 
   belongs_to :race
+  has_secure_token :token
 
   has_many :stints, dependent: :nullify
   has_many :driver_availabilities, dependent: :destroy
@@ -16,6 +17,10 @@ class Driver < ApplicationRecord
   validates :time_zone, inclusion: { in: ->(_) { time_zone_options.map(&:last) } }
   validates :colour, format: { with: /\A#\h{6}\z/ }
   validates :max_stints_in_a_row, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+
+  # Named by token, never the database ID (ADR 0001): paths, forms and dom_id all go through these.
+  def to_param = token
+  def to_key = [ token ]
 
   # Time-zone choices: Rails' friendly list, keyed by IANA name.
   def self.time_zone_options

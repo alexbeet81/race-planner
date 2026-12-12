@@ -18,7 +18,7 @@ class DriverAvailabilitiesControllerTest < ActionDispatch::IntegrationTest
 
     post race_driver_availabilities_url(race), params: { driver_id: driver.id, status: "open", from: "2026-09-19T09:00:00Z", to: "2026-09-19T08:00:00Z" }
 
-    assert_redirected_to race_driver_availabilities_url(race, driver_id: driver.id, status: "open") # the phone
+    assert_redirected_to race_driver_availabilities_url(race, driver_id: driver.token, status: "open") # the phone
     slots = race.driver_availabilities.where(driver:).where(window_start_at: Time.zone.parse("2026-09-19 08:00")..)
     assert_equal [ [ "08:00", "08:30", "open" ], [ "08:30", "09:00", "open" ], [ "09:00", "09:30", "open" ] ],
                  slots.order(:window_start_at).map { [ it.window_start_at.strftime("%H:%M"), it.window_end_at.strftime("%H:%M"), it.status ] }
@@ -38,5 +38,12 @@ class DriverAvailabilitiesControllerTest < ActionDispatch::IntegrationTest
     assert_difference("DriverAvailability.count", -1) do
       post race_driver_availabilities_url(race), params: { driver_id: driver.id, status: "clear", to: "2026-09-19T08:30:00Z" }
     end
+  end
+
+  test "the Availability filter names a Driver by token" do
+    sam = @race.drivers.create!(name: "Sam", time_zone: "Europe/London")
+    get race_driver_availabilities_url(@race, driver_id: sam.token)
+    assert_select "a[href*='driver_id=#{sam.token}'][aria-current=true]"
+    assert_select "a[href*='driver_id=#{sam.id}&'], a[href$='driver_id=#{sam.id}']", count: 0
   end
 end

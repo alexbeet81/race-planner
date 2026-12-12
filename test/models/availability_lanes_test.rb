@@ -15,7 +15,7 @@ class AvailabilityLanesTest < ActiveSupport::TestCase
   end
 
   test "the phone edits the Driver in the URL, else You, else the first Driver" do
-    assert_equal @jo, lanes(driver_id: @jo.id.to_s).editing
+    assert_equal @jo, lanes(driver_id: @jo.token).editing
     assert_equal @jo, lanes(chosen_driver: @jo).editing
     assert_equal @alex, lanes.editing
   end

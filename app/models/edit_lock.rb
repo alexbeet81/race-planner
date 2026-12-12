@@ -25,7 +25,10 @@ class EditLock < ApplicationRecord
   # Whether a tab other than `holder` holds a live lock, so `holder`'s edit must be refused.
   def self.held_by_other?(race, holder) = fresh.where(race:).where.not(holder: holder.to_s).exists?
 
-  def self.release(race, holder)
-    PresenceChannel.broadcast(race, unlocked: holder) if where(race:, holder:).delete_all.positive?
+  # `unused_since`: only if the lock hasn't been active since then (a tab that disconnected, then reloaded and used it).
+  def self.release(race, holder, unused_since: nil)
+    locks = where(race:, holder:)
+    locks = locks.where(active_at: ..unused_since) if unused_since
+    PresenceChannel.broadcast(race, unlocked: holder) if locks.delete_all.positive?
   end
 end

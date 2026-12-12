@@ -13,7 +13,11 @@ class PresenceChannel < ActionCable::Channel::Base
   def here = announce("here")
 
   def unsubscribed
-    self.class.broadcast(@race, left: params[:id]) if @race
+    return unless @race
+
+    self.class.broadcast(@race, left: params[:id])
+    id = params[:id].to_s
+    ReleaseEditLockJob.set(wait: 3.seconds).perform_later(@race, id, Time.current) if EditLock.exists?(race: @race, holder: id)
   end
 
   # A Stint row someone changed. `from` is their page's presence id, so their own page doesn't flash.

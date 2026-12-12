@@ -2,7 +2,6 @@
 # first tab wins. A lock idle for STALE_AFTER is cleared by the next take.
 class EditLock < ApplicationRecord
   STALE_AFTER = 10.seconds
-  REFUSAL = "Someone else is editing"
 
   belongs_to :race
 

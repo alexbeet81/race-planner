@@ -29,7 +29,7 @@
             class="min-h-10 px-3 py-1.5 rounded-md border border-red-900 text-red-300 cursor-pointer disabled:text-zinc-600 disabled:cursor-not-allowed">Unassign all Stints</button>
 
     <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
-    <p role="status" class="hidden group-data-locked/lanes:block text-sm font-semibold text-sky-300"><%= EditLock::REFUSAL %></p>
+    <p role="status" class="hidden group-data-locked/lanes:block text-sm font-semibold text-sky-300"><%= t("edit_lock.refusal") %></p>
 
     <% if chosen_driver %>
       <div role="group" aria-label="Clock" class="ml-auto flex rounded-lg border border-line bg-zinc-900 p-0.5 text-sm">

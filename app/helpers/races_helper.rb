@@ -37,11 +37,13 @@ module RacesHelper
 
   # The header countdown: to the Green Flag, then to the Chequered Flag while racing.
   def race_countdown(race, now = Time.current)
-    flag, at = race.started?(now) ? [ "Chequered Flag", race.chequered_flag_at ] : [ "Green Flag", race.green_flag_at ]
-    return "Finished" if now >= at
+    started = race.started?(now)
+    at = started ? race.chequered_flag_at : race.green_flag_at
+    return t("races.countdown.finished") if now >= at
 
     left = (at - now).to_i
     days, hours, minutes = left / 86_400, left % 86_400 / 3600, left % 3600 / 60
-    "#{flag} in #{"#{days}d " if days.positive?}#{format("%02d:%02d", hours, minutes)}"
+    time = "#{"#{days}d " if days.positive?}#{format("%02d:%02d", hours, minutes)}"
+    started ? t("races.countdown.chequered_flag", time:) : t("races.countdown.green_flag", time:)
   end
 end

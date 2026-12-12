@@ -1,34 +1,6 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
+# All user-facing English. View text uses lazy lookup (t(".key"), keyed by the view's path); text used in several
+# places gets a shared key. I18nTest fails on a missing or unused key.
 en:
-  hello: "Hello world"
   activerecord:
     attributes:
       race:
@@ -43,3 +15,137 @@ en:
         start_time_of_day: "Start"
       driver:
         max_stints_in_a_row: "Max Stints in a row"
+    errors:
+      messages:
+        other_race: "must be in this race"
+        mistyped_time: "time must be typed as HH:MM, e.g. 08:00"
+        mistyped_time_of_day: "must be typed as HH:MM, e.g. 08:00"
+      models:
+        race:
+          attributes:
+            base:
+              record_not_copied: "%{record} %{errors}"
+            green_flag_at:
+              before_session_start: "can't be before Session Start"
+            race_duration:
+              not_positive: "must be longer than zero"
+            pit_stop_time:
+              not_positive: "must be longer than zero"
+            tyre_change_time:
+              negative: "can't be negative"
+            fuel_per_lap:
+              more_than_tank: "can't be more than the tank"
+            fuel_save_fuel_per_lap:
+              more_than_tank: "can't be more than the tank"
+        driver:
+          attributes:
+            time_zone:
+              inclusion: "isn't a known time zone"
+            colour:
+              invalid: "must be a colour like #f59e0b"
+        stint:
+          attributes:
+            pace_adjustment:
+              in: "must be between -5 and 5 seconds"
+            driver:
+              no_standard_reference_lap: "needs a standard Reference Lap first"
+        reference_lap:
+          attributes:
+            lap_time:
+              mistyped: "must be typed as m:ss.sss, e.g. 1:58.8"
+        time_of_day_period:
+          attributes:
+            base:
+              stranded_drivers:
+                one: "%{names} is on a Stint and would have no standard Reference Lap left"
+                other: "%{names} are on a Stint and would have no standard Reference Lap left"
+            start_time_of_day:
+              taken: "already starts another period"
+  activemodel:
+    errors:
+      models:
+        new_race_form:
+          invalid_record: "%{name}: %{errors}"
+          attributes:
+            base:
+              no_drivers: "Add at least one Driver"
+              stints_per_turn: "Pick 1, 2 or 3 Stints per turn"
+              no_car_class: "Pick a Car Class"
+
+  flash:
+    driver_added: "Driver added."
+    driver_removed: "%{name} removed."
+    drivers_put_back: "Drivers put back."
+    period_added: "Period added."
+    period_removed: "Period removed."
+    last_period_kept: "A race needs at least one Time-of-Day Period."
+    race_copied: "Race copied."
+    race_not_copied: "Couldn't copy: %{errors}"
+    race_not_deleted: "The name didn't match, so the race wasn't deleted."
+    race_deleted: "Race was successfully destroyed."
+
+  edit_lock:
+    refusal: "Someone else is editing"
+
+  shared:
+    copied: "Copied"
+
+  layouts:
+    application:
+      title: "Race Planner"
+
+  races:
+    countdown:
+      green_flag: "Green Flag in %{time}"
+      chequered_flag: "Chequered Flag in %{time}"
+      finished: "Finished"
+    header:
+      pages:
+        schedule: "Schedule"
+        availability: "Availability"
+        drivers: "Drivers"
+        settings: "Settings"
+      hints:
+        schedule: "Every Stint, in order"
+        availability: "When each Driver can race"
+        drivers: "Reference Laps and time zones"
+        settings: "Race setup"
+      length: "%{hours} h"
+      length_with_minutes: "%{hours} h %{minutes} min"
+      race_value: "%{length} · %{green_flag} UTC"
+      fair_share_value: "%{laps} laps"
+      stats:
+        race: "Race"
+        stints: "Stints"
+        planned_laps: "Planned laps"
+        fair_share: "Fair Share"
+      all_races: "All Races"
+      races: "← Races"
+      save_status:
+        not_saved: "Your change wasn't saved"
+        change_not_saved: "1 change not saved"
+        # save_status_controller fills in %{count}.
+        changes_not_saved: "%{count} changes not saved"
+        saving: "Saving…"
+        saved: "Saved"
+        all_saved: "All changes saved"
+      schedule_summary: "Schedule summary"
+      who_is_viewing: "Who's viewing"
+      race_menu: "Race menu"
+      race_nav: "Race"
+      who_are_you: "Who are you?"
+      just_looking: "Just looking"
+      set: "Set"
+      share_link: "Share Link"
+      share_link_hint: "Anyone with it can see and edit the Race."
+      copy_link: "Copy"
+      copy: "Copy"
+      copy_hint: "A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied."
+      new_race_name: "New race name"
+      new_start_date: "New start date"
+      copy_race: "Copy race"
+      delete: "Delete"
+      delete_hint_html: "This deletes the race for everyone with the link. Type %{name} to confirm."
+      delete_race: "Delete race"
+      all_races_back: "← All Races"
+      race_pages: "Race pages"

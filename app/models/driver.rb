@@ -13,8 +13,8 @@ class Driver < ApplicationRecord
   before_validation :assign_colour, on: :create
 
   validates :name, presence: true
-  validates :time_zone, inclusion: { in: ->(_) { time_zone_options.map(&:last) }, message: "isn't a known time zone" }
-  validates :colour, format: { with: /\A#\h{6}\z/, message: "must be a colour like #f59e0b" }
+  validates :time_zone, inclusion: { in: ->(_) { time_zone_options.map(&:last) } }
+  validates :colour, format: { with: /\A#\h{6}\z/ }
   validates :max_stints_in_a_row, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
 
   # Time-zone choices: Rails' friendly list, keyed by IANA name.

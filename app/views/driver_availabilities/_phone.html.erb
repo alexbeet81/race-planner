@@ -80,7 +80,7 @@
         <%= editing == chosen_driver ? "Editing your Availability" : "Editing #{editing.name}'s Availability · they'll see you changed it" %>
       </p>
       <%# The edit lock (ADR 0003): another tab is mid-edit. Never names who. %>
-      <p role="status" class="hidden group-data-locked/phone:block text-sm font-semibold text-sky-300"><%= EditLock::REFUSAL %></p>
+      <p role="status" class="hidden group-data-locked/phone:block text-sm font-semibold text-sky-300"><%= t("edit_lock.refusal") %></p>
       <%# Kept out of morphs: a page loaded for an earlier URL would undo a status picked since. %>
       <div id="phone_status_tools" class="flex flex-col gap-2" data-turbo-permanent>
         <fieldset class="grid grid-cols-4 gap-1.5">

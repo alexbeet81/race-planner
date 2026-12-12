@@ -3,7 +3,7 @@ class TimeOfDayPeriodsController < ApplicationController
   before_action :set_period, only: %i[update destroy]
 
   def create
-    save_and_return @race.time_of_day_periods.build(period_params), "Period added."
+    save_and_return @race.time_of_day_periods.build(period_params), t("flash.period_added")
   end
 
   def update
@@ -18,9 +18,9 @@ class TimeOfDayPeriodsController < ApplicationController
   def destroy
     # Every Time of Day must fall in some period, so the last one stays.
     if @race.time_of_day_periods.count == 1
-      redirect_to edit_race_path(@race), alert: "A race needs at least one Time-of-Day Period.", status: :see_other
+      redirect_to edit_race_path(@race), alert: t("flash.last_period_kept"), status: :see_other
     elsif @period.destroy
-      redirect_to edit_race_path(@race), notice: "Period removed.", status: :see_other
+      redirect_to edit_race_path(@race), notice: t("flash.period_removed"), status: :see_other
     else
       redirect_to edit_race_path(@race), alert: @period.errors.full_messages.to_sentence, status: :see_other
     end

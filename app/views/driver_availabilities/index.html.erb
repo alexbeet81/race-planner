@@ -3,7 +3,7 @@
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "availability" %>
 
-  <div class="px-6 py-8">
+  <div class="px-6 py-8 sm:px-[max(3vw,16px)] sm:pt-3.5">
 
     <% if @lanes.drivers.empty? %>
       <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">

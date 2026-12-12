@@ -13,12 +13,12 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
 
     visit race_driver_availabilities_url(@race)
     assert_equal [ "Alex", "Ann", "Unassigned" ], all("[data-lane]").map { it["data-lane"] }
-    within("[data-lane='Alex']") { assert_text "1 Stint"; assert_text "#1" }
-    within("[data-lane='Unassigned']") { assert_text "#{unassigned} need a Driver"; assert_text "#2" }
+    within("[data-lane='Alex']") { assert_text "1 Stint"; assert_selector :button, "1", exact_text: true }
+    within("[data-lane='Unassigned']") { assert_text "#{unassigned} need a Driver"; assert_selector :button, "2", exact_text: true }
 
     select "Ann", from: "Who are you?"
     click_on "Set"
-    within("[data-lane='Ann']") { assert_text "Ann (you)"; assert_text "0 Stints" }
+    within("[data-lane='Ann']") { assert_text "ANN (YOU)"; assert_text "0 Stints" }
     assert_equal [ "Ann", "Alex", "Unassigned" ], all("[data-lane]").map { it["data-lane"] }
   end
 
@@ -32,7 +32,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
       assert_text "Time of Day"
       assert_equal %w[08:00 10:00 12:00], all("[data-real-time]").first(3).map(&:text)
     end
-    click_on "My Local Time (BST)"
+    click_on "My Local Time"
     within("#time_rows") { assert_selector "[data-real-time]", text: "09:00", match: :first }
     click_on "Real Time (UTC)"
     within("#time_rows") { assert_selector "[data-real-time]", text: "08:00", match: :first }
@@ -57,7 +57,7 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
 
   test "Driver names are tags outlined in their colour" do
     visit race_driver_availabilities_url(@race)
-    within("[data-lane='Alex']") { assert_selector "[data-driver-tag][style*='border-color: #{drivers(:one).colour}']", text: "Alex" }
+    within("[data-lane='Alex']") { assert_selector "[data-driver-tag][style*='border-color: #{drivers(:one).colour}']", text: "ALEX" }
   end
 
   test "clicking a half-hour sets it to the chosen status, and Clear removes it" do
@@ -206,15 +206,16 @@ class UnassignAllStintsSystemTest < ApplicationSystemTestCase
 
     within("#lane_tools") { click_on "Unassign all Stints" }
     within("dialog[open]") do
-      assert_text "Move 1 Stint to Unassigned? This affects everyone with the Share Link. " \
-                  "Availability, Fuel Mode, tyres and Pace Adjustments stay."
+      assert_text "Unassign all 1 Stint?"
+      assert_text "Every Stint moves to Unassigned, for everyone with the Share Link. " \
+                  "Availability, Fuel Mode, tyres and Pace Adjustments stay as they are."
     end
     page.send_keys(:escape)
     assert_no_selector "dialog[open]"
     assert_equal drivers(:one), stints(:one).reload.driver
 
     within("#lane_tools") { click_on "Unassign all Stints" }
-    within("dialog[open]") { click_on "Unassign" }
+    within("dialog[open]") { click_on "Unassign all" }
     within("[role=status]#undo_toast") { assert_text "1 Stint unassigned." }
     assert_button "Unassign all Stints", disabled: true
     assert_nil stints(:one).reload.driver
@@ -239,26 +240,26 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
   test "clicking a Stint selects it and shows it in the side panel, whose Driver buttons show Availability and assign it" do
     visit race_driver_availabilities_url(@race) # the Stints tool is the default
     assert_no_selector "[popover]", visible: :all
-    within("[data-lane='Alex']") { assert_selector "button[data-warning]", text: "#1" } # Alex isn't open for it: red bottom edge
+    within("[data-lane='Alex']") { assert_selector "button[data-warning]", text: "1" } # Alex isn't open for it: red bottom edge
     within("#stint_panel") { assert_text "Click a Stint to edit it" }
 
-    click_on "#1", exact: true
-    assert_selector "[data-lane='Alex'] button[data-selected]", text: "#1"
+    click_on "1", exact: true
+    assert_selector "[data-lane='Alex'] button[data-selected]", text: "1"
     within("#stint_panel") do
       assert_text "Stint 1"
       assert_text "Alex isn't open for all of this Stint"
-      assert_button "Ann: Tentative"
+      assert_button "Ann Tentative"
       assert_no_text "Click a Stint"
     end
-    find("[data-lane='Unassigned']").click_on "#2", exact: true
+    find("[data-lane='Unassigned']").click_on "2", exact: true
     within("#stint_panel") do
       assert_text "Stint 2"
       assert_no_text "Stint 1"
-      assert_button "Alex: Not set"
-      click_on "Ann: Tentative"
+      assert_button "Alex Not filled in"
+      click_on "Ann Tentative"
     end
 
-    within("[data-lane='Ann']") { assert_text "1 Stint"; assert_text "#2" }
+    within("[data-lane='Ann']") { assert_text "1 Stint"; assert_selector :button, "2", exact_text: true }
     within("#stint_panel") { assert_text "Ann isn't open for all of this Stint" } # still showing Stint 2
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
@@ -266,33 +267,33 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
   test "the side panel shows the Stint's times in the chosen clock" do
     visit race_driver_availabilities_url(@race)
     planned = Schedule.for(@race).stints.first
-    click_on "#1", exact: true
-    within("#stint_panel") { assert_text "#{planned.start_at.strftime("%H:%M")}–#{planned.end_at.strftime("%H:%M")} UTC" }
+    click_on "1", exact: true
+    within("#stint_panel") { assert_text "#{planned.start_at.strftime("%H:%M")} → #{planned.end_at.strftime("%H:%M")} UTC" }
 
     select "Alex", from: "Who are you?"
     click_on "Set"
-    click_on "#1", exact: true
-    click_on "My Local Time (BST)"
+    click_on "1", exact: true
+    click_on "My Local Time"
     local = [ planned.start_at, planned.end_at ].map { it.in_time_zone(drivers(:one).time_zone) }
-    within("#stint_panel") { assert_text "#{local[0].strftime("%H:%M")}–#{local[1].strftime("%H:%M BST")}" }
+    within("#stint_panel") { assert_text "#{local[0].strftime("%H:%M")} → #{local[1].strftime("%H:%M BST")}" }
   end
 
   test "a Stint can be assigned from the side panel by keyboard" do
     visit race_driver_availabilities_url(@race)
-    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).send_keys(:enter)
+    find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).send_keys(:enter)
     within("#stint_panel") do
       assert_text "Stint 2"
-      find_button("Ann: Tentative").send_keys(:enter)
+      find_button("Ann Tentative").send_keys(:enter)
     end
-    within("[data-lane='Ann']") { assert_text "#2" }
+    within("[data-lane='Ann']") { assert_selector :button, "2", exact_text: true }
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
 
   test "panel fields autosave like the grid" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    click_on "#1", exact: true
+    click_on "1", exact: true
     within("#stint_panel") do
-      select "fuel-save", from: "Fuel Mode"
+      find("label", text: "Fuel-save").click
       assert_text "Saved"
     end
     assert_equal "fuel_save", stints(:one).reload.fuel_mode
@@ -303,8 +304,8 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     visit race_driver_availabilities_url(@race, tool: "stints")
     hold_saves("stints")
 
-    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
-    within("[data-lane='Ann']") { assert_text "#2" } # before the save lands
+    find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).drag_to find("[data-lane='Ann']")
+    within("[data-lane='Ann']") { assert_selector :button, "2", exact_text: true } # before the save lands
     assert_equal 1, page.evaluate_script("window.saves.length")
     assert_nil @race.stints.find_by(number: 2)&.driver
 
@@ -318,7 +319,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
   test "a tool picked while the page catches up after a drop is kept" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     hold_page_loads
-    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
+    find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).drag_to find("[data-lane='Ann']")
     within("#save_status") { assert_text "Saved" }
 
     click_on "Blocked"
@@ -332,39 +333,40 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
 
   test "dragging a Stint to Unassigned unassigns it; back onto its own lane changes nothing" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    stint = find("[data-lane='Alex']").find(:button, "#1", exact_text: true)
+    stint = find("[data-lane='Alex']").find(:button, "1", exact_text: true)
 
     stint.drag_to find("[data-lane='Alex']")
-    within("[data-lane='Alex']") { assert_text "#1" }
+    within("[data-lane='Alex']") { assert_selector :button, "1", exact_text: true }
     assert_equal drivers(:one), stints(:one).reload.driver
 
     stint.drag_to find("[data-lane='Unassigned']")
-    within("[data-lane='Unassigned']") { assert_text "#1" }
+    within("[data-lane='Unassigned']") { assert_selector :button, "1", exact_text: true }
     within("#save_status") { assert_text "Saved" }
     assert_nil stints(:one).reload.driver
   end
 
   test "a small movement on a Stint is a click, not a drag" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    stint = find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true)
+    stint = find("[data-lane='Unassigned']").find(:button, "2", exact_text: true)
     page.driver.browser.action.move_to(stint.native).click_and_hold.move_by(2, 1).release.perform
 
     within("#stint_panel") { assert_text "Stint 2" }
-    within("[data-lane='Unassigned']") { assert_text "#2" }
+    within("[data-lane='Unassigned']") { assert_selector :button, "2", exact_text: true }
   end
 
   test "while a Stint is dragged, the lane under it shows the verdict and a label names the Driver" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    stint = find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true)
+    stint = find("[data-lane='Unassigned']").find(:button, "2", exact_text: true)
     mouse = page.driver.browser.action
     mouse.move_to(stint.native).click_and_hold.move_to(find("[data-lane='Ann'] form").native).perform
 
-    within("[data-lane='Ann']") { assert_text "Tentative for Stint 2" }
+    within("[data-lane='Ann']") { assert_text "Tentative for part of this Stint" }
     assert_selector "[data-drag-label]", text: "Ann: tentative"
     assert_selector "[data-lane='Ann'][data-drop='tentative']"
 
     mouse.move_to(find("[data-lane='Unassigned']").native).perform
-    assert_selector "[data-drag-label]", text: "Stint 2 will need a Driver"
+    assert_selector "[data-drag-label]", text: "Unassigned: no Driver"
+    within("[data-lane='Unassigned']") { assert_text "No Driver: this Stint will need one" }
     assert_no_selector "[data-lane='Ann'][data-drop]"
 
     mouse.release.perform
@@ -375,10 +377,10 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     visit race_driver_availabilities_url(@race, tool: "stints")
     page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
 
-    find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).drag_to find("[data-lane='Ann']")
+    find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).drag_to find("[data-lane='Ann']")
     within("#save_status") { assert_text "Your change wasn't saved" }
-    within("[data-lane='Unassigned']") { assert_text "#2" }
-    within("[data-lane='Ann']") { assert_no_text "#2" }
+    within("[data-lane='Unassigned']") { assert_selector :button, "2", exact_text: true }
+    within("[data-lane='Ann']") { assert_no_selector :button, "2", exact_text: true }
     assert_nil @race.stints.find_by(number: 2)&.driver
   end
 
@@ -389,13 +391,13 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     within_window open_new_window do
       visit race_driver_availabilities_url(@race, tool: "stints")
       mouse = page.driver.browser.action
-      mouse.move_to(find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).native)
+      mouse.move_to(find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).native)
            .click_and_hold.move_to(find("[data-lane='Ann'] form").native).perform
 
       within_window(teammate) do
         assert_text "Someone else is editing"
-        find("[data-lane='Alex']").find(:button, "#1", exact_text: true).drag_to find("[data-lane='Ann']")
-        within("[data-lane='Alex']") { assert_text "#1" }
+        find("[data-lane='Alex']").find(:button, "1", exact_text: true).drag_to find("[data-lane='Ann']")
+        within("[data-lane='Alex']") { assert_selector :button, "1", exact_text: true }
         sleep 0.5 # no save goes out
         assert_equal drivers(:one), stints(:one).reload.driver
       end
@@ -406,7 +408,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
 
     within_window(teammate) do
       assert_no_text "Someone else is editing"
-      within("[data-lane='Ann']") { assert_text "#2" }
+      within("[data-lane='Ann']") { assert_selector :button, "2", exact_text: true }
     end
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
@@ -414,18 +416,18 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
   test "a Stint drop that loses the race for the lock moves back and says Someone else is editing" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     mouse = page.driver.browser.action
-    mouse.move_to(find("[data-lane='Unassigned']").find(:button, "#2", exact_text: true).native).click_and_hold.perform
+    mouse.move_to(find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).native).click_and_hold.perform
     EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh (like EditLock.take); taken just before this tab's take
     mouse.move_to(find("[data-lane='Ann'] form").native).release.perform
 
     within("#save_status") { assert_text "Someone else is editing" }
-    within("[data-lane='Unassigned']") { assert_text "#2" }
+    within("[data-lane='Unassigned']") { assert_selector :button, "2", exact_text: true }
     assert_nil @race.stints.find_by(number: 2)&.driver
   end
 
   test "side-panel clicks and autosaves are refused while another tab edits" do
     visit race_driver_availabilities_url(@race, tool: "stints")
-    click_on "#1", exact: true
+    click_on "1", exact: true
     EditLock.insert({ race_id: @race.id, holder: "another tab", active_at: Time.current }) # no live refresh, like EditLock.take
 
     within("#stint_panel") { click_on "Unassigned" }
@@ -433,7 +435,7 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     assert_equal drivers(:one), stints(:one).reload.driver
 
     within("#stint_panel") do
-      select "fuel-save", from: "Fuel Mode"
+      find("label", text: "Fuel-save").click
       assert_text "Not saved: Someone else is editing"
     end
     assert_equal "standard", stints(:one).reload.fuel_mode

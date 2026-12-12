@@ -43,7 +43,7 @@ class DriversController < ApplicationController
   end
 
   def set_driver
-    @driver = @race.drivers.find(params[:id])
+    @driver = @race.drivers.find_by!(token: params[:id])
   end
 
   def driver_params

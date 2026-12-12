@@ -53,4 +53,46 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Name can't be blank", response.body
     assert_equal "Alex", @driver.reload.name
   end
+
+  test "a Driver is named by their token, never their database ID" do
+    assert_equal "/races/#{@race.token}/drivers/#{@driver.token}", race_driver_path(@race, @driver)
+    assert_equal "/races/#{@race.token}/drivers/#{@driver.token}/lap-times", race_driver_reference_laps_path(@race, @driver)
+
+    get race_drivers_url(@race)
+    assert_select "#driver_#{@driver.token}"
+    assert_select "[id$='_#{@driver.id}'], [href$='/#{@driver.id}'], [action$='/#{@driver.id}']", count: 0
+
+    get race_driver_url(@race, @driver)
+    assert_response :success
+  end
+
+  test "an integer ID returns 404 on the Driver page and Lap Times" do
+    get "/races/#{@race.token}/drivers/#{@driver.id}"
+    assert_response :not_found
+    patch "/races/#{@race.token}/drivers/#{@driver.id}/lap-times", params: { lap_times: {} }
+    assert_response :not_found
+    assert_no_difference("Driver.count") { delete "/races/#{@race.token}/drivers/#{@driver.id}" }
+    assert_response :not_found
+  end
+
+  test "a Driver token from another race returns 404" do
+    get race_driver_url(races(:two), @driver)
+    assert_response :not_found
+    assert_no_difference("Driver.count") { delete race_driver_url(races(:two), @driver) }
+    assert_response :not_found
+  end
+
+  test "renaming a Driver keeps their links working" do
+    path = race_driver_path(@race, @driver)
+    @driver.update!(name: "Renamed")
+    get path
+    assert_response :success
+  end
+
+  test "every new Driver gets a unique token" do
+    a = @race.drivers.create!(name: "Jo", time_zone: "Europe/London")
+    b = @race.drivers.create!(name: "Kim", time_zone: "Europe/London")
+    assert a.token.present?
+    assert_not_equal a.token, b.token
+  end
 end

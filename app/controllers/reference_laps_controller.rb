@@ -20,6 +20,6 @@ class ReferenceLapsController < ApplicationController
   def set_race_and_driver
     @race = Race.find_by!(token: params[:race_id])
     remember_race(@race)
-    @driver = @race.drivers.find(params[:driver_id])
+    @driver = @race.drivers.find_by!(token: params[:driver_id])
   end
 end

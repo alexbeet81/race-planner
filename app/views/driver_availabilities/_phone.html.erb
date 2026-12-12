@@ -9,7 +9,7 @@
      hours.zero? ? "All set" : "#{format("%g", hours)} h not set"
    end %>
 <% name = ->(driver) { "#{driver.name}#{" (you)" if driver == chosen_driver}" } %>
-<% edit_path = ->(driver) { race_driver_availabilities_path(race, driver_id: driver.id, status:) } %>
+<% edit_path = ->(driver) { race_driver_availabilities_path(race, driver_id: driver.token, status:) } %>
 <% axis = [ slots.first, slots[slots.size / 2], slots.last + DriverAvailability::SLOT ].map { it.in_time_zone(zone) } %>
 <% swatch = ->(value) { value == "clear" ? "border border-zinc-500" : slot_colours(value, DriverAvailabilitiesHelper::SWATCH_COLOURS) } %>
 

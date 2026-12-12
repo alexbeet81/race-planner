@@ -23,7 +23,7 @@ class DriversTest < ApplicationSystemTestCase
   test "editing a driver autosaves; a refused change is shown in place and keeps the typing" do
     visit race_drivers_url(@race)
 
-    within "#driver_#{@driver.id}" do
+    within "#driver_#{@driver.token}" do
       assert_no_button "Save"
       fill_in "Name", with: "Renamed\n"
       assert_text "Saved"
@@ -47,7 +47,7 @@ class DriversTest < ApplicationSystemTestCase
 
   test "removing a driver" do
     visit race_drivers_url(@race)
-    accept_confirm { within("#driver_#{@driver.id}") { click_on "Remove" } }
+    accept_confirm { within("#driver_#{@driver.token}") { click_on "Remove" } }
 
     assert_text "Alex removed."
     assert_no_field "Name", with: "Alex"
@@ -55,7 +55,7 @@ class DriversTest < ApplicationSystemTestCase
 
   test "entering, changing and clearing a Reference Lap" do
     visit race_drivers_url(@race)
-    within("#driver_#{@driver.id}") { click_on "Lap times" }
+    within("#driver_#{@driver.token}") { click_on "Lap times" }
 
     assert_no_button "Save lap times"
     fill_in "Morning standard", with: "1:58.8\n"

@@ -15,7 +15,7 @@ class AvailabilityLanes
   def lock_holder = EditLock.fresh.find_by(race:)&.holder # the lanes dim unless it's this tab
 
   # The phone's Driver to edit, and the status it sets.
-  def editing = drivers.find { it.id.to_s == @params[:driver_id] } || @chosen_driver || drivers.first
+  def editing = drivers.find { it.token == @params[:driver_id] } || @chosen_driver || drivers.first
   def status = @params[:status].presence_in(DriverAvailability::SLOT_STATUSES) || "open"
 
   # The desktop's tool, and its clock: Real Time (UTC) unless You picked "local".

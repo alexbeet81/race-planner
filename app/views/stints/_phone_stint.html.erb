@@ -7,9 +7,9 @@
 <% n = planned.number %>
 <% colour = driver_colour(planned.driver) %>
 <% on_track_now = n == on_track&.number %>
-<% badge, badge_class = if planned.actual_end_at then [ "Done", "bg-line text-zinc-400" ]
-                        elsif on_track_now then [ "On track", "bg-yellow-400 text-page" ]
-                        elsif yours then [ "Your Stint", "bg-pink-400/20 text-pink-300" ]
+<% badge, badge_class = if planned.actual_end_at then [ t(".done_badge"), "bg-line text-zinc-400" ]
+                        elsif on_track_now then [ t("shared.on_track"), "bg-yellow-400 text-page" ]
+                        elsif yours then [ t("shared.your_stint"), "bg-pink-400/20 text-pink-300" ]
                         end %>
 <% row = if on_track_now then "bg-yellow-400/8 shadow-[inset_0_0_0_1.5px_var(--color-yellow-400)] rounded-lg"
          elsif yours then "bg-pink-400/6"
@@ -27,13 +27,14 @@
         <span class="inline-flex items-stretch h-[26px]">
           <%= driver_chip(planned, "min-w-7 px-1 rounded-l-md text-[13px]") %>
           <span class="inline-flex items-center px-2 border-2 border-l-0 rounded-r-md bg-page font-semibold text-xs tracking-[.05em] uppercase text-white whitespace-nowrap"
-                style="border-color: <%= colour %>"><%= planned.driver&.name || "No Driver yet" %></span>
+                style="border-color: <%= colour %>"><%= planned.driver&.name || t(".no_driver_yet") %></span>
         </span>
         <% if badge %><span class="rounded-lg px-2 py-[3px] font-semibold text-xs <%= badge_class %>"><%= badge %></span><% end %>
       </span>
       <span class="block text-xs text-zinc-400">
-        <%= [ "#{planned.laps} laps#{" to flag" if planned.last}", FuelMode.label(planned.fuel_mode).capitalize, ("Tyres" if planned.change_tyres),
-              ("Pace #{format("%+g", planned.pace_adjustment)} s" if planned.pace_adjustment.to_f.nonzero?),
+        <%= [ (planned.last ? t(".laps_to_flag", laps: planned.laps) : t(".laps", laps: planned.laps)), FuelMode.label(planned.fuel_mode).capitalize,
+              (t(".tyres") if planned.change_tyres),
+              (t(".pace", seconds: format("%+g", planned.pace_adjustment)) if planned.pace_adjustment.to_f.nonzero?),
               schedule.period_at(planned.start_at)&.name ].compact.join(" · ") %>
       </span>
       <% if warnings.any? %><span class="block text-[13px] text-yellow-400"><%= warnings.join(" · ") %></span><% end %>
@@ -41,30 +42,30 @@
     <span aria-hidden="true" class="text-[22px] text-zinc-600">›</span>
   </button>
 
-  <dialog id="sheet_<%= n %>" data-sheet-target="dialog" data-action="turbo:before-morph-attribute->sheet#keepOpen" aria-label="Stint <%= n %>"
+  <dialog id="sheet_<%= n %>" data-sheet-target="dialog" data-action="turbo:before-morph-attribute->sheet#keepOpen" aria-label="<%= t(".stint", number: n) %>"
           class="mt-auto mb-0 w-full max-w-none max-h-[88%] rounded-t-[18px] bg-zinc-900 border-0 border-t border-zinc-700 text-white px-4 pt-4 pb-5 space-y-3 backdrop:bg-black/65">
     <div class="flex justify-between items-start gap-2">
       <div>
-        <p class="text-[13px] text-zinc-400">Stint <%= n %> of <%= schedule.stints.size %></p>
+        <p class="text-[13px] text-zinc-400"><%= t(".stint_of", number: n, total: schedule.stints.size) %></p>
         <h3 class="font-semibold text-[21px] leading-[1.1] tabular-nums text-white">
-          <%= planned.start_at.strftime("%a %H:%M") %>–<%= planned.end_at.strftime("%H:%M") %> UTC
+          <%= t(".utc_times", from: planned.start_at.strftime("%a %H:%M"), to: planned.end_at.strftime("%H:%M")) %>
         </h3>
-        <p class="text-[13px] text-zinc-400">Time of Day <%= race.time_of_day(planned.start_at).strftime("%H:%M") %></p>
+        <p class="text-[13px] text-zinc-400"><%= t("shared.time_of_day", time: race.time_of_day(planned.start_at).strftime("%H:%M")) %></p>
       </div>
       <button type="button" data-action="sheet#done"
-              class="min-h-11 px-4 rounded-lg bg-yellow-400 font-semibold text-page cursor-pointer">Done</button>
+              class="min-h-11 px-4 rounded-lg bg-yellow-400 font-semibold text-page cursor-pointer"><%= t(".done") %></button>
     </div>
 
     <%= form_with model: stint, url: race_stint_path(race, n), method: :patch, namespace: "sheet_#{n}",
-          class: "space-y-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
-      <div><%= f.label :driver_id, "Driver", class: label %>
+          class: "space-y-3", data: autosave_data do |f| %>
+      <div><%= f.label :driver_id, t(".driver"), class: label %>
         <span class="relative block">
-          <%= f.select :driver_id, drivers, { include_blank: "Unassigned" }, style: "border-color: #{colour}",
+          <%= f.select :driver_id, drivers, { include_blank: t("shared.unassigned") }, style: "border-color: #{colour}",
                 class: "w-full min-h-11 appearance-none bg-page border-2 rounded-lg pl-3 pr-10 py-2 font-semibold text-[15px] uppercase tracking-[.05em] text-white cursor-pointer" %>
           <svg aria-hidden="true" viewBox="0 0 12 12" class="absolute right-3.5 top-1/2 -mt-1.5 size-3 pointer-events-none text-zinc-400"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span></div>
       <fieldset>
-        <legend class="<%= label %>">Fuel Mode</legend>
+        <legend class="<%= label %>"><%= t(".fuel_mode") %></legend>
         <div class="flex rounded-lg bg-page border border-zinc-700 p-0.5">
           <% FuelMode::MODES.each do |mode| %>
             <label class="<%= toggle %> flex-1 justify-center min-h-10 rounded-md text-zinc-400 has-checked:font-semibold has-checked:text-page
@@ -76,22 +77,22 @@
       </fieldset>
       <div class="flex gap-2.5 items-end">
         <div class="flex-1">
-          <p class="<%= label %>">Tyres</p>
+          <p class="<%= label %>"><%= t(".tyres") %></p>
           <label class="<%= toggle %> gap-2 rounded-lg pl-2 pr-3 bg-page border border-zinc-700 text-zinc-300 transition-colors
                         has-checked:bg-yellow-400/13 has-checked:border-yellow-400/40 has-checked:text-white">
-            <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: "New tyres at the start of this Stint" } %>
+            <%= f.check_box :change_tyres, class: "peer absolute inset-0 size-full m-0 opacity-0 cursor-pointer", aria: { label: t(".new_tyres_hint") } %>
             <%= icon "tyre", "size-[30px] shrink-0 pointer-events-none text-zinc-500 transition-[rotate,scale,color] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] peer-checked:rotate-[216deg] peer-checked:scale-108 peer-checked:text-yellow-400" %>
-            <span class="peer-checked:hidden">Same tyres</span><span class="hidden peer-checked:inline">New tyres</span>
+            <span class="peer-checked:hidden"><%= t(".same_tyres") %></span><span class="hidden peer-checked:inline"><%= t(".new_tyres") %></span>
           </label>
         </div>
-        <div><%= f.label :pace_adjustment, "Pace Adj. (s)", class: label %>
+        <div><%= f.label :pace_adjustment, t(".pace_adjustment"), class: label %>
           <%= f.number_field :pace_adjustment, step: 0.001, placeholder: "0", inputmode: "decimal", class: field.sub("w-full", "w-24") %></div>
       </div>
 
       <div class="grid grid-cols-[1fr_1fr_1.4fr] gap-2 border-t border-line pt-2.5 tabular-nums">
-        <div><p class="text-xs text-zinc-400">Laps</p><p class="text-[17px] text-white"><%= planned.laps %><%= " to flag" if planned.last %></p></div>
-        <div><p class="text-xs text-zinc-400">Lap Time</p><p class="text-[17px] text-white"><%= format_lap_time(planned.lap_time) %></p></div>
-        <div><p class="text-xs text-zinc-400"><%= planned.driver ? "#{planned.driver.name}'s time" : "Local Time" %></p>
+        <div><p class="text-xs text-zinc-400"><%= t(".laps_heading") %></p><p class="text-[17px] text-white"><%= planned.last ? t(".to_flag", laps: planned.laps) : planned.laps %></p></div>
+        <div><p class="text-xs text-zinc-400"><%= t(".lap_time") %></p><p class="text-[17px] text-white"><%= format_lap_time(planned.lap_time) %></p></div>
+        <div><p class="text-xs text-zinc-400"><%= planned.driver ? t(".drivers_time", name: planned.driver.name) : t(".local_time") %></p>
           <div class="text-[17px] text-white">
             <% if (zone = planned.driver&.time_zone) %>
               <%= planned.start_at.in_time_zone(zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(zone).strftime("%H:%M %Z") %>
@@ -103,14 +104,14 @@
 
       <% if planned.start_at <= Time.current %><%# the actual fields: the Stint on track and earlier ones %>
         <div class="grid grid-cols-2 gap-2 border-t border-line pt-2.5">
-          <div class="col-span-2"><%= f.label :actual_end_time, "Actual End", class: small_label %>
+          <div class="col-span-2"><%= f.label :actual_end_time, t(".actual_end"), class: small_label %>
             <div class="flex gap-2">
-              <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": "Actual End date", class: field %>
+              <%= f.date_field :actual_end_date, value: stint.actual_end_date || planned.planned_end_at.to_date, "aria-label": t(".actual_end_date"), class: field %>
               <%= hh_mm_field f, :actual_end_time, value: stint.actual_end_time, class: field %>
             </div></div>
-          <div><%= f.label :actual_laps, "Actual Laps", class: small_label %>
+          <div><%= f.label :actual_laps, t("shared.actual_laps"), class: small_label %>
             <%= f.number_field :actual_laps, min: 0, placeholder: planned.laps, inputmode: "numeric", class: field %></div>
-          <div><%= f.label :actual_in_lap, "In-Lap", class: small_label %>
+          <div><%= f.label :actual_in_lap, t("shared.in_lap"), class: small_label %>
             <%= f.number_field :actual_in_lap, min: 0, placeholder: planned.ideal_in_lap, inputmode: "numeric", class: field %></div>
         </div>
       <% end %>

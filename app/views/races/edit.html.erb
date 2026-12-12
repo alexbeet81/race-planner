@@ -24,7 +24,7 @@
         <% periods.each_with_index do |period, i| %>
           <% ends = periods[(i + 1) % periods.size].start_time_of_day %>
           <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id period %>">
-            <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+            <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3", data: autosave_data do |f| %>
               <%= f.label :name, "Name", class: "sr-only" %>
               <%= f.text_field :name, required: true, class: "#{field} w-36" %>
               <%= f.label :start_time_of_day, "Start", class: "sr-only" %>

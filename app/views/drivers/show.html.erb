@@ -20,7 +20,7 @@
         and shown in grey italics; clear a cell to go back to its estimate.
       </p>
 
-      <%= form_with url: race_driver_reference_laps_path(@race, @driver), method: :patch, id: "lap_time_grid", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do %>
+      <%= form_with url: race_driver_reference_laps_path(@race, @driver), method: :patch, id: "lap_time_grid", data: autosave_data do %>
         <table class="font-body text-sm mb-6">
           <thead>
             <tr class="text-left text-xs text-zinc-500 uppercase tracking-wider">

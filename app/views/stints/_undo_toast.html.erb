@@ -7,6 +7,6 @@
   <% else %>
     <% path, undo_params = race_stint_path(race, undo["stint"]), { stint: undo["values"] } %>
   <% end %>
-  <%= button_to "Undo", path, method: :patch, params: undo_params,
+  <%= button_to t(".undo"), path, method: :patch, params: undo_params,
         class: "min-h-10 px-2.5 font-semibold text-sky-700 hover:text-sky-800 cursor-pointer" %>
 </div>

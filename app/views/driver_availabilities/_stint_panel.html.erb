@@ -35,7 +35,7 @@
   </div>
 
   <%= form_with model: planned.stint, url: race_stint_path(race, n), method: :patch, namespace: "panel_#{n}", class: "flex flex-col gap-3.5",
-        data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+        data: autosave_data do |f| %>
     <%= hidden_field_tag :lanes, 1, id: nil %><%# the edit lock covers it (StintsController) %>
     <fieldset class="flex gap-1.5">
       <legend class="sr-only">Fuel Mode</legend>

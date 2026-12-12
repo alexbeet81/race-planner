@@ -1,7 +1,7 @@
 <%# Fair Share: a card per Driver on a Stint (chips you swipe on a phone), with their laps against iRacing's minimum.
     The race's totals are in the header's Schedule summary. %>
 <div id="fair_share" class="mb-3 sm:mb-2">
-  <ul aria-label="Fair Share" class="flex gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible sm:grid sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] text-[13px] tabular-nums">
+  <ul aria-label="<%= t(".fair_share") %>" class="flex gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible sm:grid sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] text-[13px] tabular-nums">
     <% schedule.driver_laps.each do |driver, laps| %>
       <% below = schedule.below_fair_share?(driver) %>
       <% stints = schedule.stints.count { it.driver == driver } %>
@@ -10,12 +10,12 @@
               style="border-color: <%= driver.colour %>"><%= driver.name %></span>
         <span title="<%= driver.name %>" class="hidden sm:inline-grid place-items-center min-w-11 h-6 rounded-md border-2 bg-white text-page font-semibold tracking-[.04em]"
               style="border-color: <%= driver.colour %>"><%= driver.name.first(3).upcase %></span>
-        <span class="text-zinc-300 sm:font-medium sm:text-white"><%= pluralize(stints, "Stint") %> · <%= laps %> laps</span>
+        <span class="text-zinc-300 sm:font-medium sm:text-white"><%= t(".stints_and_laps", count: stints, laps:) %></span>
         <span class="hidden sm:block flex-1 min-w-10 h-1 rounded-sm bg-line" aria-hidden="true">
           <span class="block h-full rounded-sm" style="width: <%= schedule.fair_share_percent(driver) %>%; background-color: <%= below ? "var(--color-red-400)" : driver.colour %>"></span>
         </span>
-        <span class="sm:hidden text-xs <%= below ? "text-red-400" : "text-zinc-400" %>"><%= below ? "Below Fair Share" : "Fair Share met" %></span>
-        <span class="hidden sm:inline rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? "Below (#{schedule.fair_share_laps})" : "Fair Share met" %></span>
+        <span class="sm:hidden text-xs <%= below ? "text-red-400" : "text-zinc-400" %>"><%= below ? t(".below_fair_share") : t(".fair_share_met") %></span>
+        <span class="hidden sm:inline rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? t(".below", laps: schedule.fair_share_laps) : t(".fair_share_met") %></span>
       </li>
     <% end %>
   </ul>

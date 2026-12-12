@@ -5,15 +5,15 @@ Planning and running a sim-racing team's endurance race: who drives when, and ho
 ## Language
 
 **Race**:
-One endurance event that a team plans together, stored on the server and reached through its **Race Link**.
+One endurance event that a team plans together, stored on the server and reached through its **Share Link**.
 _Avoid_: Race plan, event, session
 
-**Race Link**:
+**Share Link**:
 The unguessable URL of a **Race**. Anyone who has it can view and edit that **Race**.
-_Avoid_: Share link, invite, password
+_Avoid_: Race Link, invite, password
 
 **Remembered Races**:
-The **Races** a particular browser has created or opened, kept so its user can find them again without the **Race Link**.
+The **Races** a particular browser has created or opened, kept so its user can find them again without the **Share Link**.
 _Avoid_: My races, saved races, history
 
 **Driver**:
@@ -21,7 +21,7 @@ A person on the team who may drive in a **Race**.
 _Avoid_: Racer, member
 
 **You**:
-The **Driver** a browser has said it is. It is chosen, not proven: anyone with the **Race Link** can pick any **Driver**.
+The **Driver** a browser has said it is. It is chosen, not proven: anyone with the **Share Link** can pick any **Driver**.
 _Avoid_: Logged-in user, account, me
 
 ## Schedule
@@ -65,7 +65,7 @@ Whether a **Driver** can drive during a 30-minute slot of the **Race**: open, te
 _Avoid_: Schedule, rota
 
 **Set Availability**:
-To give a **Driver's** **Availability** one value (open, tentative, blocked, or cleared back to unassigned) over one half-hour or a run of them. Anyone with the **Race Link** can set any **Driver's** **Availability**.
+To give a **Driver's** **Availability** one value (open, tentative, blocked, or cleared back to unassigned) over one half-hour or a run of them. Anyone with the **Share Link** can set any **Driver's** **Availability**.
 _Avoid_: Paint, select, fill
 
 **Availability Lanes**:

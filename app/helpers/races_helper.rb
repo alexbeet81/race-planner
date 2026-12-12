@@ -1,9 +1,4 @@
 module RacesHelper
-  WIZARD_STEP_LABELS = { "event" => "Event", "slot" => "Time slot", "car_class" => "Car Class", "drivers" => "Drivers",
-                         "stints" => "Stints per turn", "review" => "Review", "share" => "Share" }.freeze
-  WIZARD_QUESTIONS = { "event" => "Which race are you planning?", "slot" => "Which time slot?", "car_class" => "Which Car Class?",
-                       "drivers" => "Who's driving?", "stints" => "How many Stints per turn?", "review" => "Review the Schedule" }.freeze
-
   # Every wizard answer as hidden fields, so each step's form carries the others along. The step's own fields come
   # later in the form and win; Driver rows are left out on the Drivers step so a removed row stays removed.
   def wizard_hidden_fields(answers, drivers: true)
@@ -16,9 +11,21 @@ module RacesHelper
     safe_join(fields)
   end
 
-  def wizard_step_label(step, answers) = step == "slot" && answers[:preset] == "custom" ? "Timing" : WIZARD_STEP_LABELS[step]
+  def wizard_step_label(step, answers)
+    return t("races.wizard.steps.timing") if step == "slot" && answers[:preset] == "custom"
 
-  def wizard_question(step, answers) = step == "slot" && answers[:preset] == "custom" ? "Race timing" : WIZARD_QUESTIONS[step]
+    { "event" => t("races.wizard.steps.event"), "slot" => t("races.wizard.steps.slot"), "car_class" => t("races.wizard.steps.car_class"),
+      "drivers" => t("races.wizard.steps.drivers"), "stints" => t("races.wizard.steps.stints"), "review" => t("races.wizard.steps.review"),
+      "share" => t("races.wizard.steps.share") }[step]
+  end
+
+  def wizard_question(step, answers)
+    return t("races.wizard.questions.timing") if step == "slot" && answers[:preset] == "custom"
+
+    { "event" => t("races.wizard.questions.event"), "slot" => t("races.wizard.questions.slot"),
+      "car_class" => t("races.wizard.questions.car_class"), "drivers" => t("races.wizard.questions.drivers"),
+      "stints" => t("races.wizard.questions.stints"), "review" => t("races.wizard.questions.review") }[step]
+  end
 
   # The step pills. Past the Drivers step needs a named Driver, except on that step, where names may be typed but unsent.
   def wizard_steps(current, answers = {})

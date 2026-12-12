@@ -1,19 +1,18 @@
-<% content_for :title, "Settings – #{@race.display_name}" %>
+<% content_for :title, t(".title", race: @race.display_name) %>
 
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "settings" %>
 
   <div class="max-w-6xl mx-auto px-6 py-8 space-y-12">
     <section>
-      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-6">Race settings</h2>
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-6"><%= t(".race_settings") %></h2>
       <%= render "races/settings_form", race: @race %>
     </section>
 
     <section id="time_of_day_periods">
-      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Time-of-Day Periods</h2>
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2"><%= t(".periods") %></h2>
       <p class="font-body text-sm text-zinc-500 mb-6">
-        How much slower (or, below zero, faster) laps run at each time of day. Each period lasts until the next one starts;
-        the last carries on past midnight.
+        <%= t(".periods_hint") %>
       </p>
     
       <% field = "bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
@@ -25,31 +24,31 @@
           <% ends = periods[(i + 1) % periods.size].start_time_of_day %>
           <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id period %>">
             <%= form_with model: [ @race, period ], namespace: dom_id(period), class: "flex flex-wrap items-center gap-3", data: autosave_data do |f| %>
-              <%= f.label :name, "Name", class: "sr-only" %>
+              <%= f.label :name, t(".name"), class: "sr-only" %>
               <%= f.text_field :name, required: true, class: "#{field} w-36" %>
-              <%= f.label :start_time_of_day, "Start", class: "sr-only" %>
+              <%= f.label :start_time_of_day, t(".start"), class: "sr-only" %>
               <%= hh_mm_field f, :start_time_of_day, value: period.start_time_of_day, required: true, class: "#{field} w-20" %>
-              <span class="font-body text-sm text-zinc-500 w-20">→ <%= ends.strftime("%H:%M") %></span>
-              <%= f.label :percent_slower, "% slower", class: "sr-only" %>
+              <span class="font-body text-sm text-zinc-500 w-20"><%= t(".ends", time: ends.strftime("%H:%M")) %></span>
+              <%= f.label :percent_slower, t(".percent_slower"), class: "sr-only" %>
               <%= f.number_field :percent_slower, step: "any", required: true, class: "#{field} w-20" %>
-              <span class="font-body text-sm text-zinc-500">% slower</span>
+              <span class="font-body text-sm text-zinc-500"><%= t(".percent_slower") %></span>
               <span id="<%= dom_id period, :status %>" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></span>
             <% end %>
-            <%= button_to "Remove", [ @race, period ], method: :delete, class: "#{button} text-red-600 hover:text-red-400" %>
+            <%= button_to t(".remove"), [ @race, period ], method: :delete, class: "#{button} text-red-600 hover:text-red-400" %>
           </div>
         <% end %>
     
         <%= form_with model: [ @race, TimeOfDayPeriod.new ], id: "new_time_of_day_period", namespace: "new_period",
               class: "flex flex-wrap items-center gap-3 px-4 py-3 bg-zinc-900/50" do |f| %>
-          <%= f.label :name, "Name", class: "sr-only" %>
-          <%= f.text_field :name, required: true, placeholder: "Name", class: "#{field} w-36" %>
-          <%= f.label :start_time_of_day, "Start", class: "sr-only" %>
+          <%= f.label :name, t(".name"), class: "sr-only" %>
+          <%= f.text_field :name, required: true, placeholder: t(".name"), class: "#{field} w-36" %>
+          <%= f.label :start_time_of_day, t(".start"), class: "sr-only" %>
           <%= hh_mm_field f, :start_time_of_day, value: nil, required: true, class: "#{field} w-20" %>
           <span class="w-20"></span>
-          <%= f.label :percent_slower, "% slower", class: "sr-only" %>
+          <%= f.label :percent_slower, t(".percent_slower"), class: "sr-only" %>
           <%= f.number_field :percent_slower, step: "any", value: 0, required: true, class: "#{field} w-20" %>
-          <span class="font-body text-sm text-zinc-500">% slower</span>
-          <%= f.submit "Add period", class: "#{button} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
+          <span class="font-body text-sm text-zinc-500"><%= t(".percent_slower") %></span>
+          <%= f.submit t(".add_period"), class: "#{button} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
         <% end %>
       </div>
     </section>

@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The slim Race header (#53): breadcrumb, name, countdown, save status, Schedule summary, four tabs and a phone page menu.
+# The slim Race header (#53): breadcrumb, name, countdown, save status, Schedule summary, Share Link, tabs and phone menu.
 # Race one: Green Flag 2026-09-19 08:00 UTC, 24 h.
 class RaceHeaderTest < ActionDispatch::IntegrationTest
   setup { @race = races(:one) }
@@ -41,5 +41,19 @@ class RaceHeaderTest < ActionDispatch::IntegrationTest
     get race_drivers_url(@race)
 
     assert_select "#countdown", "Finished"
+  end
+
+  test "the Share Link panel holds the Schedule URL and the access warning on the Schedule and Availability pages" do
+    [ race_stints_url(@race), race_driver_availabilities_url(@race) ].each do |page|
+      get page
+
+      assert_select "header details#share_link_panel" do
+        assert_select "summary", "Share Link"
+        assert_select "label[for=header_share_link]", "Share Link"
+        assert_select "input#header_share_link[readonly][value=?]", race_stints_url(@race)
+        assert_select "p", "Anyone with it can see and edit the Race."
+        assert_select "button[data-action='copy#copy']", "Copy"
+      end
+    end
   end
 end

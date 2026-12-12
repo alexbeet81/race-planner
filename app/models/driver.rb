@@ -70,11 +70,11 @@ class Driver < ApplicationRecord
             lap.destroy! if lap.persisted?
           else
             lap.lap_time = typed[mode].to_s
-            errors += lap.errors.full_messages.map { "#{period.name} #{FuelMode.label(mode)}: #{it}" } unless lap.save
+            errors += lap.errors.full_messages.map { I18n.t("drivers.reference_laps.cell_error", period: period.name, fuel_mode: FuelMode.label(mode), error: it) } unless lap.save
           end
         end
       end
-      errors << "#{name} is on a Stint, so needs at least one standard Reference Lap" if on_a_stint && !standard_reference_lap?
+      errors << I18n.t("drivers.reference_laps.needs_standard", name:) if on_a_stint && !standard_reference_lap?
       raise ActiveRecord::Rollback if errors.any?
     end
     reference_laps.reset

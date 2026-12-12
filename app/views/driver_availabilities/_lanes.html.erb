@@ -82,7 +82,7 @@
 
       <% [ *drivers, nil ].each do |driver| %>
         <% stints = schedule.stints.select { it.driver == driver } %>
-        <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver-id="<%= driver&.id %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
+        <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver-id="<%= driver&.token %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
              class="group/lane flex h-16 border-t border-line">
           <div class="w-[130px] shrink-0 flex flex-col justify-center gap-0.5 pl-2 rounded-l-md group-data-drop/lane:bg-(--verdict)/15 group-data-drop/lane:shadow-[inset_4px_0_var(--verdict)]">
             <span><span data-driver-tag class="inline-flex items-center h-[26px] px-2 rounded-md border-2 bg-page text-white font-semibold text-xs tracking-[.05em] uppercase whitespace-nowrap"
@@ -96,7 +96,7 @@
             <% if driver %>
               <%= form_with url: race_driver_availabilities_path(race), class: "flex h-full",
                     data: { action: "pointerdown->lanes#start pointerover->lanes#extend click->lanes#key" } do |f| %>
-                <%= f.hidden_field :driver_id, value: driver.id %>
+                <%= f.hidden_field :driver, value: driver.token %>
                 <%= f.hidden_field :status, value: tool == "stints" ? "open" : tool %>
                 <%= f.hidden_field :clock, value: clock %>
                 <%= f.hidden_field :from, value: "" %>
@@ -104,7 +104,7 @@
                   <% slot_status = slot_map[[driver.id, slot.to_i]]&.status %>
                   <% label = t(".slot_label", name: driver.name, time: slot.strftime("%H:%M"), local: slot.in_time_zone(driver.time_zone).strftime("%H:%M %Z"),
                            status: status_names[slot_status || "clear"]) %>
-                  <button type="button" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" id="slot_<%= driver.id %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
+                  <button type="button" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" id="slot_<%= driver.token %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
                           <%= "disabled" if tool == "stints" %> class="flex-1 min-w-0 border-r border-page/33 opacity-60 cursor-crosshair disabled:cursor-default <%= slot_colours(slot_status, colours) %>"></button>
                 <% end %>
               <% end %>
@@ -119,7 +119,7 @@
                     title: [ (fuel_save ? t(".stint_title_fuel_save", **times) : t(".stint_title", **times)), *warnings ].join("\n"),
                     style: "#{lane_position(race, planned)}; background-color: #{driver&.colour || "var(--color-zinc-400)"};#{" background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgb(0 0 0 / 20%) 6px 8px)" if fuel_save}",
                     data: { action: "click->lanes#select pointerdown->lanes#grab", stint: planned.number, url: race_stint_path(race, planned.number), warning: warnings.any? || nil,
-                            verdicts: drivers.to_h { [ it.id, schedule.availability(it, planned) ] }.to_json } %>
+                            verdicts: drivers.to_h { [ it.token, schedule.availability(it, planned) ] }.to_json } %>
             <% end %>
           </div>
         </div>

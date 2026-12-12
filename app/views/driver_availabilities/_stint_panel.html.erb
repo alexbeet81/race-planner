@@ -21,8 +21,8 @@
     <p id="stint_panel_<%= n %>_drivers" class="<%= label %> mb-1.5"><%= t(".driver_availability") %></p>
     <div class="grid grid-cols-2 gap-1.5">
       <% [ *drivers, nil ].each do |driver| %>
-        <%= button_to race_stint_path(race, n), method: :patch, params: { lanes: 1, stint: { driver_id: driver&.id } },
-              id: "assign_#{n}_#{driver&.id || "none"}", aria: { pressed: (planned.driver == driver).to_s }, form_class: "contents",
+        <%= button_to race_stint_path(race, n), method: :patch, params: { lanes: 1, stint: { driver: driver&.token } },
+              id: "assign_#{n}_#{driver&.token || "none"}", aria: { pressed: (planned.driver == driver).to_s }, form_class: "contents",
               class: "min-h-[52px] rounded-md border border-zinc-700 px-2.5 py-1.5 text-left text-white cursor-pointer aria-pressed:bg-line aria-pressed:border-yellow-400" do %>
           <% if driver %>
             <% verdict = schedule.availability(driver, planned) %>

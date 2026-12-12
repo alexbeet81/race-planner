@@ -80,7 +80,7 @@ export default class extends Controller {
       avatar.className = "inline-grid place-items-center size-[26px] sm:size-7 rounded-full font-semibold text-xs sm:text-[13px] text-page max-sm:ring-2 max-sm:ring-zinc-900"
       avatar.style.backgroundColor = colour
       if (person.id === presenceId) avatar.style.boxShadow = `0 0 0 2px var(--color-panel), 0 0 0 4px ${colour}`
-      avatar.textContent = person.driver_id ? person.name.slice(0, 1) : "?"
+      avatar.textContent = person.driver ? person.name.slice(0, 1) : "?"
       return avatar
     }))
   }

@@ -74,7 +74,7 @@
         data: { controller: "phone-lanes", action: "submit->phone-lanes#tap presence:lock@document->phone-lanes#lock turbo:morph@document->phone-lanes#morphed",
                 phone_lanes_colours_value: slot_colours_json, phone_lanes_lock_value: race_edit_lock_path(race), phone_lanes_holder_value: lock_holder,
                 phone_lanes_statuses_value: status_names, phone_lanes_hints_value: { tap: t(".hints.tap"), tapLast: t(".hints.tap_last"), tapFirst: t(".hints.tap_first") } } do |f| %>
-    <%= f.hidden_field :driver_id, value: editing.id %>
+    <%= f.hidden_field :driver, value: editing.token %>
     <div class="sticky top-0 z-[5] flex flex-col gap-2 border-b border-line bg-page px-4 pt-2.5 pb-2">
       <p class="text-sm text-white">
         <span class="inline-block size-2.5 rounded-full" style="background: <%= editing.colour %>"></span>

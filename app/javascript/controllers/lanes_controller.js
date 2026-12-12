@@ -197,7 +197,7 @@ export default class extends EditLockController {
     drag.saving = true
     this.place(drag.block, track, lane.dataset.colour)
     const body = new FormData()
-    body.set("stint[driver_id]", lane.dataset.driverId)
+    body.set("stint[driver]", lane.dataset.driverId)
     body.set("lanes", 1)
     const response = await this.save({ locking: drag.locking, url: drag.block.dataset.url, method: "PATCH", body,
       undo: () => this.place(drag.block, drag.home, drag.colour) })

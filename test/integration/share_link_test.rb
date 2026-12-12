@@ -42,10 +42,10 @@ class ShareLinkTest < ActionDispatch::IntegrationTest
 
   test "a driver from another race can't be attached" do
     assert_no_difference "Stint.count" do
-      patch race_stint_url(@other, 9), params: { stint: { driver_id: drivers(:one).id } }
+      patch race_stint_url(@other, 9), params: { stint: { driver: drivers(:one).token } }
     end
     assert_no_difference "DriverAvailability.count" do
-      post race_driver_availabilities_url(@other), params: { driver_id: drivers(:one).id, status: "open", to: "2026-09-19T08:00:00Z" }
+      post race_driver_availabilities_url(@other), params: { driver: drivers(:one).token, status: "open", to: "2026-09-19T08:00:00Z" }
     end
     assert_response :not_found
   end

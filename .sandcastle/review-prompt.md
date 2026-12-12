@@ -12,6 +12,24 @@ Review the code changes on branch `{{BRANCH}}` and improve code clarity, consist
 
 !`git log {{TARGET_BRANCH}}..{{BRANCH}} --oneline`
 
+# DOMAIN
+
+The terms and decisions agreed with the owner (through /grill-with-docs). Use the glossary's terms in code, tests, UI
+text, comments and commit messages, and never its "Avoid" terms. Follow every ADR; if the issue seems to need
+breaking one, don't: comment on the issue saying which ADR and why, and stop.
+
+<glossary>
+
+!`cat GLOSSARY.md`
+
+</glossary>
+
+<adrs>
+
+!`cat docs/adr/*.md`
+
+</adrs>
+
 # REVIEW PROCESS
 
 1. **Understand the change**: Read the diff and commits above to understand the intent.
@@ -30,6 +48,7 @@ Review the code changes on branch `{{BRANCH}}` and improve code clarity, consist
    - Are new/changed behaviours covered by tests?
    - Are there unsafe casts, `any` types, or unchecked assumptions?
    - Does the change introduce injection vulnerabilities, credential leaks, or other security issues?
+   - Does any name, UI text, comment or route use a glossary "Avoid" term, or does anything contradict an ADR? Fix it.
 
 4. **Maintain balance**: Avoid over-simplification that could:
    - Reduce code clarity or maintainability

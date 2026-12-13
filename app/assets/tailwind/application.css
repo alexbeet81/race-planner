@@ -13,11 +13,10 @@
   --color-line: #26262a;
   --color-sunken: #111113;
   --color-raised: #232327;
-  --color-chequer: #111;
   --color-no-driver: var(--color-zinc-600);
 
   /* The board draws with Tailwind 3's hex palette; v4's oklch shades differ slightly, so pin the ones it uses. */
-  --color-zinc-50: #fafafa; --color-zinc-200: #e4e4e7; --color-zinc-300: #d4d4d8; --color-zinc-400: #a1a1aa;
+  --color-zinc-200: #e4e4e7; --color-zinc-300: #d4d4d8; --color-zinc-400: #a1a1aa;
   --color-zinc-500: #71717a; --color-zinc-600: #52525b; --color-zinc-700: #3f3f46; --color-zinc-900: #18181b;
   --color-yellow-300: #fde047; --color-yellow-400: #facc15; --color-yellow-900: #713f12;
   --color-red-300: #fca5a5; --color-red-400: #f87171; --color-red-500: #ef4444; --color-red-600: #dc2626; --color-red-900: #7f1d1d;
@@ -34,8 +33,8 @@
 }
 
 @keyframes cta-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(250 204 21 / 0.45); }
-  60%       { box-shadow: 0 0 0 14px rgb(250 204 21 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-yellow-400) 45%, transparent); }
+  60%       { box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-yellow-400) 0%, transparent); }
 }
 
 @utility animate-cta {

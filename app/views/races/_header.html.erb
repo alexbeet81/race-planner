@@ -26,7 +26,7 @@
   <% end %>
   <div class="max-sm:contents flex items-center gap-3.5 min-w-0">
     <div aria-hidden="true" class="hidden sm:grid shrink-0 w-11 h-[30px] rounded-md grid-cols-4 grid-rows-3 overflow-hidden border border-zinc-700">
-      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-chequer" %>"></span><% end %>
+      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-sunken" %>"></span><% end %>
     </div>
     <div class="max-sm:contents min-w-0">
       <div class="max-sm:order-2 max-sm:flex-1 min-w-0 text-[13px] text-zinc-400 truncate">
@@ -71,7 +71,7 @@
       only the controls show, in the header row. %>
   <div id="page_menu" popover aria-label="<%= t(".race_menu") %>"
        class="sm:contents fixed inset-x-3 top-[109px] m-0 w-auto max-h-[calc(100dvh-121px)] overflow-y-auto bg-zinc-900 text-white border border-zinc-700 rounded-lg p-1.5
-              shadow-[0_16px_40px_rgb(0_0_0/80%)] backdrop:bg-black/60">
+              shadow-[0_16px_40px] shadow-black/80 backdrop:bg-black/67">
     <nav aria-label="<%= t(".race_nav") %>" class="sm:hidden space-y-0.5">
       <% pages.each do |key, label, path, hint| %>
         <%= link_to path, aria: { current: ("page" if key == active_tab) },

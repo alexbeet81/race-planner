@@ -140,7 +140,7 @@ export default class extends EditLockController {
     if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
     if (!drag.moving) drag.locking = this.takeLock()
     drag.moving = true
-    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px rgb(0 0 0 / 67%)" })
+    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px color-mix(in srgb, var(--color-black) 67%, transparent)" })
     const lane = this.laneAt(event.clientY)
     if (lane === drag.lane) return
     this.unlight(drag.lane)

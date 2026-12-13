@@ -77,7 +77,7 @@ class Race < ApplicationRecord
 
       copied_drivers = drivers.includes(:reference_laps).to_h do |driver|
         copied = new_race.drivers.create!(driver.slice(:name, :time_zone, :colour, :max_stints_in_a_row))
-        driver.reference_laps.each { copied.reference_laps.create!(it.slice(:fuel_mode, :lap_time).merge(time_of_day_period: periods[it.time_of_day_period_id])) }
+        driver.reference_laps.each { copied.reference_laps.create!(it.slice(:fuel_mode, :lap_time, :starting_guess).merge(time_of_day_period: periods[it.time_of_day_period_id])) }
         [ driver.id, copied ]
       end
       stints.each { new_race.stints.create!(it.slice(:number, :fuel_mode, :change_tyres, :pace_adjustment).merge(driver: copied_drivers[it.driver_id])) }

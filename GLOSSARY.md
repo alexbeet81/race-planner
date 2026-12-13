@@ -104,8 +104,11 @@ A named stretch of **Time of Day** (e.g. night, morning) with a factor saying ho
 _Avoid_: ToD factor, track factor, time slot
 
 **Reference Lap**:
-A lap time a **Driver** has entered for a **Time-of-Day Period** and **Fuel Mode**. A **Driver** may have at most one per period and **Fuel Mode**, and needs at least one standard one before driving a **Stint**.
+A lap time a **Driver** has for a **Time-of-Day Period** and **Fuel Mode**: entered by the team, or a **Starting Guess**. A **Driver** may have at most one per period and **Fuel Mode**, and needs at least one standard one before driving a **Stint**.
 _Avoid_: Benchmark, base lap, PB
+
+**Starting Guess**:
+A standard **Reference Lap** a **Driver** added on the Drivers page is given for each **Time-of-Day Period**: the median of the other **Drivers'** standard **Lap Times** then. Replaced by the first standard **Reference Lap** typed for them.
 
 **Lap Time**:
 How long a **Driver** is expected to take for one lap in a given **Time-of-Day Period** and **Fuel Mode**: their **Reference Lap** for that period and **Fuel Mode** if they have one, otherwise estimated from their nearest **Reference Lap** in the same **Fuel Mode** (the earlier one when two are equally near). A **Driver** with no fuel-save **Reference Laps** has fuel-save **Lap Times** estimated from their standard ones.

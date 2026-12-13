@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.decimal "lap_time", precision: 7, scale: 3, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "starting_guess", default: false, null: false
     t.index ["driver_id", "time_of_day_period_id", "fuel_mode"], name: "index_reference_laps_one_per_cell", unique: true
     t.index ["driver_id"], name: "index_reference_laps_on_driver_id"
     t.index ["time_of_day_period_id"], name: "index_reference_laps_on_time_of_day_period_id"

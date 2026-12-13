@@ -22,6 +22,16 @@ class DriversControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Asia/Tokyo", "#38bdf8", nil ], [ driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
   end
 
+  test "an added Driver starts with Starting Guesses from the team's Lap Times, so can drive a Stint straight away" do
+    post race_drivers_url(@race), params: { driver: { name: "Jo", time_zone: "Europe/London" } }
+    driver = @race.drivers.find_by!(name: "Jo")
+    assert_equal [ [ "Morning", 120.707 ], [ "Night", 119.5 ] ],
+                 driver.reference_laps.standard.where(starting_guess: true).map { [ it.time_of_day_period.name, it.lap_time.to_f ] }.sort
+
+    patch race_stint_url(@race, 1), params: { stint: { driver: driver.token } }
+    assert_equal driver, stints(:one).reload.driver
+  end
+
   test "an invalid Driver is refused with a message" do
     assert_no_difference("Driver.count") do
       post race_drivers_url(@race), params: { driver: { name: "", time_zone: "Nowhere" } }

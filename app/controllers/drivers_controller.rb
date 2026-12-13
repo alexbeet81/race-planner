@@ -10,7 +10,13 @@ class DriversController < ApplicationController
   end
 
   def create
-    save_and_return @race.drivers.build(driver_params), t("flash.driver_added")
+    driver = @race.drivers.build(driver_params)
+    if driver.save
+      driver.give_starting_guesses
+      redirect_to race_drivers_path(@race), notice: t("flash.driver_added"), status: :see_other
+    else
+      redirect_to race_drivers_path(@race), alert: driver.errors.full_messages.to_sentence, status: :see_other
+    end
   end
 
   def update
@@ -28,14 +34,6 @@ class DriversController < ApplicationController
   end
 
   private
-
-  def save_and_return(driver, notice)
-    if driver.save
-      redirect_to race_drivers_path(@race), notice:, status: :see_other
-    else
-      redirect_to race_drivers_path(@race), alert: driver.errors.full_messages.to_sentence, status: :see_other
-    end
-  end
 
   def set_race
     @race = Race.find_by!(token: params[:race_id])

@@ -76,4 +76,22 @@ class DriversTest < ApplicationSystemTestCase
     # Back to the estimate from Night's 1:59.5: 119.5 × 1.00 / 0.99
     assert_field "Morning standard", with: "", placeholder: "2:00.707"
   end
+
+  test "a newly added Driver's grid marks Starting Guesses; typing a time replaces them" do
+    visit race_drivers_url(@race)
+    within "#new_driver" do
+      fill_in "Name", with: "Jo"
+      click_on "Add driver"
+    end
+    assert_text "Driver added."
+    visit race_driver_url(@race, @race.drivers.find_by!(name: "Jo"))
+
+    assert_field "Night standard", with: "", placeholder: "1:59.5"
+    within("#lap_time_grid") { assert_text "guess", count: 2 }
+
+    fill_in "Night standard", with: "1:58.0\n"
+    within("#lap_time_grid") { assert_text "Saved" }
+    within("#lap_time_grid") { assert_no_text "guess" }
+    assert_field "Morning standard", with: "", placeholder: "1:59.192"
+  end
 end

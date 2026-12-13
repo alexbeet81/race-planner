@@ -34,6 +34,7 @@ class NewRaceFormTest < ActiveSupport::TestCase
       [ "Ted", true, [ [ green_flag_period, "standard", ReferenceLap.new(lap_time: preset.car_class("GT3").typical_lap).lap_time ] ] ],
       [ "Sam", true, [ [ green_flag_period, "standard", 236 ] ] ]
     ], laps
+    assert_not ReferenceLap.where(driver: race.drivers, starting_guess: true).exists?
     assert_equal 3, race.drivers.distinct.count(:colour)
   end
 

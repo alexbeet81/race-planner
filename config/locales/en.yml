@@ -434,7 +434,7 @@ en:
       title: "%{driver} – %{race}"
       drivers: "← Drivers"
       lap_times: "Lap Times"
-      intro: "Type Reference Laps as m:ss.sss, e.g. 1:58.8. Empty cells are estimated from the nearest Reference Lap and shown in grey italics; clear a cell to go back to its estimate."
+      intro: "Type Reference Laps as m:ss.sss, e.g. 1:58.8. Empty cells are estimated from the nearest Reference Lap and shown in grey italics; clear a cell to go back to its estimate. Cells marked guess are Starting Guesses, the team's median: typing any standard time replaces them all."
       period: "Time-of-Day Period"
       period_hours: "%{from}–%{to}"
       cell: "%{period} %{fuel_mode}"
@@ -442,6 +442,8 @@ en:
       lap_time_hint: "m:ss.sss, e.g. 1:58.8"
       estimated: "Estimated"
       est: "est."
+      guess: "guess"
+      starting_guess_hint: "Starting Guess: the team's median Lap Time when this Driver was added. Type their own time."
     # Driver#enter_reference_laps's errors.
     reference_laps:
       cell_error: "%{period} %{fuel_mode}: %{error}"

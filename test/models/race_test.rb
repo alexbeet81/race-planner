@@ -88,6 +88,7 @@ class RaceTest < ActiveSupport::TestCase
     race.stints.find_by!(number: 1).update!(fuel_mode: "fuel_save", change_tyres: true, pace_adjustment: 0.5,
                                             actual_end_at: Time.utc(2026, 9, 19, 9), actual_laps: 29, actual_in_lap: 29)
     race.stints.create!(number: 3, change_tyres: true)
+    reference_laps(:night).update!(starting_guess: true)
 
     copy = race.copy(name: "Britcar 24h (2027)", start_date: "2027-03-06")
 
@@ -104,7 +105,7 @@ class RaceTest < ActiveSupport::TestCase
 
     driver = copy.drivers.sole
     assert_equal [ "Alex", "Europe/London", "#f472b6", 2 ], [ driver.name, driver.time_zone, driver.colour, driver.max_stints_in_a_row ]
-    assert_equal [ [ "Night", "standard", 119.5 ] ], driver.reference_laps.map { [ it.time_of_day_period.name, it.fuel_mode, it.lap_time.to_f ] }
+    assert_equal [ [ "Night", "standard", 119.5, true ] ], driver.reference_laps.map { [ it.time_of_day_period.name, it.fuel_mode, it.lap_time.to_f, it.starting_guess ] }
     assert_equal copy, driver.reference_laps.sole.time_of_day_period.race
 
     stints = copy.stints.order(:number).map { [ it.number, it.driver, it.fuel_mode, it.change_tyres, it.pace_adjustment&.to_f, it.actual_end_at, it.actual_laps, it.actual_in_lap ] }

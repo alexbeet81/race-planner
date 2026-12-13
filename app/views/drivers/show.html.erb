@@ -41,12 +41,14 @@
                   <% name = "lap_times[#{period.token}][#{mode}]" %>
                   <td class="pr-6 py-1.5">
                     <%= label_tag "lap_time_#{period.token}_#{mode}", t(".cell", period: period.name, fuel_mode: FuelMode.label(mode)), class: "sr-only" %>
+                    <% shown = lap && (lap.estimated || lap.starting_guess) %>
                     <%= text_field_tag name,
-                          (format_lap_time(lap.seconds) if lap && !lap.estimated),
-                          placeholder: lap&.estimated ? format_lap_time(lap.seconds) : t(".lap_time_format"),
-                          title: lap&.estimated ? t(".estimated") : t(".lap_time_hint"),
+                          (format_lap_time(lap.seconds) if lap && !shown),
+                          placeholder: shown ? format_lap_time(lap.seconds) : t(".lap_time_format"),
+                          title: lap&.starting_guess ? t(".starting_guess_hint") : lap&.estimated ? t(".estimated") : t(".lap_time_hint"),
                           id: "lap_time_#{period.token}_#{mode}", autocomplete: "off", class: field %>
-                    <% if lap&.estimated %><span class="text-xs text-zinc-600 ml-1"><%= t(".est") %></span><% end %>
+                    <% if lap&.starting_guess %><span class="text-xs text-yellow-400 ml-1"><%= t(".guess") %></span>
+                    <% elsif lap&.estimated %><span class="text-xs text-zinc-600 ml-1"><%= t(".est") %></span><% end %>
                   </td>
                 <% end %>
               </tr>

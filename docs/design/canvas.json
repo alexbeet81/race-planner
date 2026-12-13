@@ -50,6 +50,25 @@
       "x": 0,
       "y": 10100
     },
+    "Fonts-PhoneSchedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "page-fonts",
+      "title": "Schedule (phone) · font exploration",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "Fonts-Schedule.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "page-fonts",
+      "title": "Schedule (desktop) · font exploration",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
     "Main-TimingBoard.dc.html": {
       "expand": "fill",
       "h": 1650,
@@ -302,17 +321,10 @@
     "brand-sector",
     "brand-shift",
     "brand-paddock",
-    "brand-delta"
+    "brand-delta",
+    "ui-v1"
   ],
   "notes": {
-    "ui-v1": {
-      "kind": "title1",
-      "maxW": 4012,
-      "text": "UI updates · Version 1",
-      "color": "blue",
-      "x": -1692,
-      "y": -600
-    },
     "brand-delta": {
       "kind": "title1",
       "maxW": 5260,
@@ -382,6 +394,15 @@
       "w": 240,
       "x": -1692,
       "y": 1785
+    },
+    "ui-v1": {
+      "color": "blue",
+      "kind": "title1",
+      "maxW": 4012,
+      "text": "UI updates · Version 1",
+      "w": 240,
+      "x": -1692,
+      "y": -600
     }
   },
   "order": [
@@ -414,7 +435,9 @@
     "Timeline-TimingBoard.dc.html",
     "Wizard-TimingBoard.dc.html",
     "MobilePlan-TimingBoard.dc.html",
-    "MobileTimeline-TimingBoard.dc.html"
+    "MobileTimeline-TimingBoard.dc.html",
+    "Fonts-Schedule.dc.html",
+    "Fonts-PhoneSchedule.dc.html"
   ],
   "pages": [
     {
@@ -424,6 +447,10 @@
     {
       "id": "page-afddxc",
       "name": "Page 1 copy"
+    },
+    {
+      "id": "page-fonts",
+      "name": "Fonts (#139)"
     }
   ],
   "title": "Race Planner UX prototypes (Copy)"

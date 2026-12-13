@@ -24,7 +24,7 @@ module StintsHelper
   # When a Driver must be in the car, in their Local Time (UTC with nobody on the Stint).
   def in_the_car_by(driver, at)
     at = at.in_time_zone(driver.time_zone) if driver
-    safe_join([ tag.span(at.strftime("%H:%M"), class: "font-mono"), driver ? at.strftime("%Z") : "UTC" ], " ")
+    safe_join([ mono(at.strftime("%H:%M")), driver ? at.strftime("%Z") : "UTC" ], " ")
   end
 
   # A recorded stop's Actual End against its Planned End: "+25 min", "−3 min" or "on plan".

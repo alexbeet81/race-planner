@@ -126,7 +126,7 @@ en:
       blocked: "Blocked"
       not_set: "Not set"
       clear: "Clear"
-    time_of_day: "Time of Day %{time}"
+    time_of_day_html: "Time of Day %{time}"
     # autosave_controller and save_status_controller fill in %{reason}.
     autosave:
       saving: "Saving…"
@@ -502,7 +502,7 @@ en:
       tyres: "Tyres"
       pace: "Pace %{seconds} s"
       stint: "Stint %{number}"
-      stint_of: "Stint %{number} of %{total}"
+      stint_of_html: "Stint %{number} of %{total}"
       utc_times: "%{from}–%{to} UTC"
       done: "Done"
       driver: "Driver"
@@ -521,11 +521,11 @@ en:
       race_day: "Race day"
       now: "Now"
       clock_utc_html: "%{clock} UTC"
-      on_track_stint: "On track · Stint %{number}"
+      on_track_stint_html: "On track · Stint %{number}"
       of_now_html: " of %{total} · Now %{clock} UTC"
       change_tyres: "Change tyres"
       no_tyres: "No tyres"
-      planned_end_at: "Planned End %{time}"
+      planned_end_at_html: "Planned End %{time}"
       started: "Started"
       planned_end: "Planned End"
       expected_laps: "Expected laps"
@@ -544,12 +544,12 @@ en:
       cancel: "Cancel"
       confirm: "Confirm"
       next: "Next"
-      next_stint: "Next · Stint %{number} · %{time} UTC"
+      next_stint_html: "Next · Stint %{number} · %{time} UTC"
       in_the_car_by_html: "in the car by %{time}"
       coming_up: "Coming up"
       times_utc: "%{from}–%{to} UTC"
       recorded_stops: "Recorded stops"
-      stop_laps: "%{laps} laps · %{time}"
+      stop_laps_html: "%{laps} laps · %{time}"
       jump_to_schedule: "Jump to the full Schedule ↓"
       race_day_dot: "Race day · "
       green_flag_in: "Green Flag in"
@@ -559,12 +559,12 @@ en:
       controls_hint: "Race controls appear here at the Green Flag. The Schedule below stays editable."
     summary:
       fair_share: "Fair Share"
-      stints_and_laps:
-        one: "1 Stint · %{laps} laps"
-        other: "%{count} Stints · %{laps} laps"
+      stints_and_laps_html:
+        one: "<span class=\"font-mono\">1</span> Stint · %{laps} laps"
+        other: "<span class=\"font-mono\">%{count}</span> Stints · %{laps} laps"
       below_fair_share: "Below Fair Share"
       fair_share_met: "Fair Share met"
-      below: "Below (%{laps})"
+      below_html: "Below (%{laps})"
     undo_toast:
       undo: "Undo"
 
@@ -642,12 +642,12 @@ en:
         tap_last: "Now tap the last one to fill with %{status}"
         tap_first: "Tap the first half-hour"
     stint_panel:
-      heading:
-        one: "Stint %{number} · 1 lap of %{lap_time}"
-        other: "Stint %{number} · %{count} laps of %{lap_time}"
-      heading_to_flag:
-        one: "Stint %{number} · 1 lap of %{lap_time} → flag"
-        other: "Stint %{number} · %{count} laps of %{lap_time} → flag"
+      heading_html:
+        one: "Stint %{number} · <span class=\"font-mono\">1</span> lap of %{lap_time}"
+        other: "Stint %{number} · <span class=\"font-mono\">%{count}</span> laps of %{lap_time}"
+      heading_to_flag_html:
+        one: "Stint %{number} · <span class=\"font-mono\">1</span> lap of %{lap_time} → flag"
+        other: "Stint %{number} · <span class=\"font-mono\">%{count}</span> laps of %{lap_time} → flag"
       utc_times: "%{from} → %{to} UTC"
       driver_availability: "Driver · Availability for this Stint"
       not_filled_in: "Not filled in"

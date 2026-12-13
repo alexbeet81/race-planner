@@ -23,13 +23,13 @@
       <section id="on_track" aria-label="<%= t("shared.on_track") %>" class="flex-[3_1_560px] min-w-0 flex flex-col gap-2 sm:gap-3 rounded-lg bg-zinc-900 sm:bg-panel border-[1.5px] px-3.5 py-3 sm:px-5 sm:py-4"
                style="border-color: <%= driver_colour(on_track.driver) %>">
         <div class="flex flex-wrap justify-between items-baseline gap-2 text-[13px] text-zinc-400">
-          <span><%= t(".on_track_stint", number: on_track.number) %><span class="hidden sm:inline"><%= t(".of_now_html", total: schedule.stints.size, clock:) %></span></span>
+          <span><%= t(".on_track_stint_html", number: mono(on_track.number)) %><span class="hidden sm:inline"><%= t(".of_now_html", total: schedule.stints.size, clock:) %></span></span>
           <span><%= on_track.change_tyres ? t(".change_tyres") : t(".no_tyres") %> · <%= FuelMode.label(on_track.fuel_mode).upcase_first %></span>
         </div>
         <div class="flex items-baseline sm:items-center gap-2 sm:gap-3">
           <span class="max-sm:hidden"><%= driver_chip(on_track, "min-w-[38px] h-9 px-1.5 rounded-lg text-lg") %></span>
           <span class="flex-1 sm:flex-none font-semibold text-[26px] sm:text-[34px] leading-none sm:leading-[1.1] sm:tracking-[-.01em] text-white"><%= on_track.driver&.name || t("shared.unassigned") %></span>
-          <span class="sm:hidden text-sm text-zinc-300"><%= t(".planned_end_at", time: on_track.planned_end_at.strftime("%H:%M")) %></span>
+          <span class="sm:hidden text-sm text-zinc-300"><%= t(".planned_end_at_html", time: mono(on_track.planned_end_at.strftime("%H:%M"))) %></span>
         </div>
         <dl class="max-sm:hidden grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
           <% [ [ t(".started"), on_track.start_at.strftime("%H:%M") ], [ t(".planned_end"), on_track.planned_end_at.strftime("%H:%M"), true ],
@@ -97,7 +97,7 @@
     <div class="flex-[2_1_380px] min-w-0 flex flex-col gap-3">
       <% if after %>
         <section id="next_stint" aria-label="<%= t(".next") %>" class="rounded-lg bg-sunken sm:bg-panel border-[1.5px] px-3.5 py-3 sm:px-4" style="border-color: <%= driver_colour(after.driver) %>">
-          <p class="<%= label %>"><%= t(".next_stint", number: after.number, time: after.start_at.strftime("%H:%M")) %></p>
+          <p class="<%= label %>"><%= t(".next_stint_html", number: mono(after.number), time: mono(after.start_at.strftime("%H:%M"))) %></p>
           <div class="flex flex-wrap justify-between items-baseline gap-2">
             <span class="inline-flex items-center gap-2.5"><span class="max-sm:hidden"><%= driver_chip(after, chip) %></span><span class="font-semibold text-[21px] sm:text-[22px] text-white"><%= after.driver&.name || t("shared.unassigned") %></span></span>
             <span class="text-sm text-white"><%= t(".in_the_car_by_html", time: in_the_car_by(after.driver, after.start_at)) %></span>
@@ -131,7 +131,7 @@
               <li class="flex items-center gap-2 sm:gap-2.5 py-2 sm:py-1.5 border-t border-line">
                 <span class="w-[30px] font-mono text-zinc-400">#<%= stop.number %></span>
                 <span class="flex-1 text-white"><%= stop.driver&.name || t("shared.unassigned") %></span>
-                <span class="text-zinc-300"><%= t(".stop_laps", laps: stop.actual_laps || stop.laps, time: stop.actual_end_at.strftime("%H:%M:%S")) %></span>
+                <span class="text-zinc-300"><%= t(".stop_laps_html", laps: mono(stop.actual_laps || stop.laps), time: mono(stop.actual_end_at.strftime("%H:%M:%S"))) %></span>
                 <span class="w-20 font-mono text-right <%= delta.start_with?("+") ? "text-yellow-400" : "text-green-300 sm:text-green-400" %>"><%= delta %></span>
               </li>
             <% end %>

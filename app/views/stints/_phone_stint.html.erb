@@ -46,11 +46,11 @@
           class="mt-auto mb-0 w-full max-w-none max-h-[88%] rounded-t-[18px] bg-zinc-900 border-0 border-t border-zinc-700 text-white px-4 pt-4 pb-5 space-y-3 backdrop:bg-black/67">
     <div class="flex justify-between items-start gap-2">
       <div>
-        <p class="text-[13px] text-zinc-400"><%= t(".stint_of", number: n, total: schedule.stints.size) %></p>
+        <p class="text-[13px] text-zinc-400"><%= t(".stint_of_html", number: mono(n), total: mono(schedule.stints.size)) %></p>
         <h3 class="font-mono font-semibold text-[21px] leading-[1.1] tabular-nums text-white">
           <%= t(".utc_times", from: planned.start_at.strftime("%a %H:%M"), to: planned.end_at.strftime("%H:%M")) %>
         </h3>
-        <p class="text-[13px] text-zinc-400"><%= t("shared.time_of_day", time: race.time_of_day(planned.start_at).strftime("%H:%M")) %></p>
+        <p class="text-[13px] text-zinc-400"><%= t("shared.time_of_day_html", time: mono(race.time_of_day(planned.start_at).strftime("%H:%M"))) %></p>
       </div>
       <button type="button" data-action="sheet#done"
               class="min-h-11 px-4 rounded-lg bg-yellow-400 font-semibold text-page cursor-pointer"><%= t(".done") %></button>

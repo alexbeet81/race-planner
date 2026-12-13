@@ -9,7 +9,7 @@ module StintsHelper
   # One moment on the race's two clocks: Real Time and Time of Day.
   def stint_clocks(race, at)
     real = tag.time(at.strftime("%H:%M"), class: "font-mono", datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))
-    safe_join([ real, t("shared.time_of_day", time: race.time_of_day(at).strftime("%H:%M")) ], " · ")
+    safe_join([ real, t("shared.time_of_day_html", time: mono(race.time_of_day(at).strftime("%H:%M"))) ], " · ")
   end
 
   # A Stint's start and end (Actual End, else Planned End) in every Driver's Local Time, one line per time zone.

@@ -4,7 +4,7 @@ A copy of Page 1 of the design canvas, the "· UI: timing board" boards (ADR 000
 files. They are prototypes: their sample data and their script blocks are not the spec, only what they show.
 
 Canvas: https://claude.ai/artifact/MwdcyNKA6NpuHNmEeUzEPJ
-Snapshot of canvas version: `1797194345-dc18` (taken 2026-12-13)
+Snapshot of canvas version: `1797201557-727f` (taken 2026-12-13)
 
 | Board file | Canvas board | App page |
 |---|---|---|

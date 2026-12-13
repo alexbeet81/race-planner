@@ -8,8 +8,10 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
 <style>
+nav a,nav button{font-family:'IBM Plex Mono',monospace !important;letter-spacing:.06em}
+thead th{font-family:'IBM Plex Mono',monospace !important;text-transform:uppercase;font-size:11px !important;letter-spacing:.08em}
 .tyre-cb:focus-visible + svg{outline:2px solid #38bdf8;outline-offset:4px;border-radius:50%}
 body{margin:0;background:#0b0b0d}
 a{color:#38bdf8}a:hover{color:#7dd3fc}
@@ -17,25 +19,25 @@ button,input{font:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offset:1px}
 </style>
 </helmet>
-<div onPointerUp="{{stopPaint}}" onPointerLeave="{{stopPaint}}" onPointerMove="{{dragMove}}" style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 15px">
+<div onPointerUp="{{stopPaint}}" onPointerLeave="{{stopPaint}}" onPointerMove="{{dragMove}}" style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: 'IBM Plex Sans', sans-serif; font-size: 15px">
   <header style="background: #18181b; border-bottom: 1px solid #26262a; padding: 6px max(3vw,16px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 52px">
     <a href="#" style="font-size: 14px; color: #a1a1aa; text-decoration: none">← Races</a>
-    <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff">Le Mans 24 · Team Beet</span>
-    <nav aria-label="Race" style="display: flex; flex-wrap: wrap; gap: 2px; font-family: Inter, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 15px">
+    <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff">Le Mans 24 · Team Beet</span>
+    <nav aria-label="Race" style="display: flex; flex-wrap: wrap; gap: 2px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 15px">
       <a href="Main-TimingBoard.dc.html" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Schedule</a>
       <a href="Timeline-TimingBoard.dc.html" aria-current="page" style="padding: 8px 10px; color: #38bdf8; border-bottom: 2px solid #38bdf8; text-decoration: none">Availability</a>
       <a href="#" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Drivers</a>
       <a href="#" style="padding: 8px 10px; color: #a1a1aa; text-decoration: none">Settings</a>
     </nav>
     <div style="flex: 1"></div>
-    <span style="font-size: 14px; color: #d4d4d8">Green Flag in 1d 18:42</span>
+    <span style="font-size: 14px; color: #d4d4d8">Green Flag in <span style="font-family: 'IBM Plex Mono', monospace">1d 18:42</span></span>
     <span role="status" style="font-size: 13px; color: #86efac">{{saveText}}</span>
   </header>
 
   <section style="padding: 14px max(3vw,16px) 0; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center">
     <div role="group" aria-label="Tool" style="display: flex; flex-wrap: wrap; gap: 6px">
       <sc-for list="{{tools}}" as="t" hint-placeholder-count="5">
-        <button onClick="{{t.go}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.swatch}}"></span>{{t.label}}</button>
+        <button onClick="{{t.go}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span style="{{t.swatch}}"></span><span style="font-family: 'IBM Plex Mono', monospace">{{t.label}}</span></button>
       </sc-for>
     </div>
     <span style="font-size: 13px; color: #a1a1aa">{{hint}}</span>
@@ -77,7 +79,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offse
                 <button tabIndex="{{a.tab}}" aria-label="{{a.label}}" onPointerDown="{{a.down}}" onPointerEnter="{{a.enter}}" onClick="{{a.click}}" style="{{a.style}}"></button>
               </sc-for>
               <sc-for list="{{l.blocks}}" as="b">
-                <button onClick="{{b.pick}}" onPointerDown="{{b.down}}" tabIndex="{{b.tab}}" aria-label="Stint {{b.num}}, {{b.time}}" style="{{b.style}}">{{b.num}}<span aria-hidden="true" style="{{b.chipStyle}}">{{b.chip}}</span></button>
+                <button onClick="{{b.pick}}" onPointerDown="{{b.down}}" tabIndex="{{b.tab}}" aria-label="Stint {{b.num}}, {{b.time}}" style="{{b.style}}"><span style="font-family: 'IBM Plex Mono', monospace">{{b.num}}</span><span aria-hidden="true" style="{{b.chipStyle}}">{{b.chip}}</span></button>
               </sc-for>
             </div>
           </div>
@@ -87,9 +89,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offse
 
     <aside aria-label="Stint {{sel.num}}" style="flex: 1 1 300px; max-width: 380px; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start">
       <div>
-        <div style="font-size: 13px; color: #a1a1aa">Stint {{sel.num}} · {{sel.laps}} laps of {{sel.lap}}</div>
-        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 23px; color: #fff; line-height: 1.1">{{sel.time}}</div>
-        <div style="font-size: 14px; color: #a1a1aa">Time of Day {{sel.tod}}</div>
+        <div style="font-size: 13px; color: #a1a1aa">Stint <span style="font-family: 'IBM Plex Mono', monospace">{{sel.num}}</span> · <span style="font-family: 'IBM Plex Mono', monospace">{{sel.laps}}</span> laps of <span style="font-family: 'IBM Plex Mono', monospace">{{sel.lap}}</span></div>
+        <div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 23px; color: #fff; line-height: 1.1"><span style="font-family: 'IBM Plex Mono', monospace">{{sel.time}}</span></div>
+        <div style="font-size: 14px; color: #a1a1aa">Time of Day <span style="font-family: 'IBM Plex Mono', monospace">{{sel.tod}}</span></div>
       </div>
       <div>
         <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px">Driver · Availability for this Stint</div>
@@ -105,7 +107,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offse
       </div>
       <label style="{{tyreBox}}"><input class="tyre-cb" type="checkbox" checked="{{sel.tyres}}" onChange="{{toggleTyres}}" aria-label="New tyres at the start of this Stint" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" style="{{tyreIcon}}"><circle cx="12" cy="12" r="9" fill="none" stroke="#2a2a2f" stroke-width="5"></circle><circle cx="12" cy="12" r="11.4" fill="none" stroke="currentColor" stroke-width="1"></circle><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="9 2.9"></circle><circle cx="12" cy="12" r="5.6" fill="#0b0b0d" stroke="#a1a1aa" stroke-width=".9"></circle><path d="M12 9.6V6.6M14.3 11.3l2.8-.9M13.4 14l1.8 2.4M10.6 14l-1.8 2.4M9.7 11.3l-2.8-.9" stroke="#a1a1aa" stroke-width="1" stroke-linecap="round" fill="none"></path><circle cx="12" cy="12" r="1.9" fill="currentColor"></circle></svg><span>{{tyreText}}</span></label>
       <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #a1a1aa">Pace Adjustment (s/lap, from this Stint on)
-        <input inputMode="decimal" placeholder="0" value="{{paceValue}}" onChange="{{paceType}}" onBlur="{{paceSave}}" onKeyDown="{{paceKey}}" aria-invalid="{{paceBad}}" style="{{paceStyle}}">
+        <input inputMode="decimal" placeholder="0" value="{{paceValue}}" onChange="{{paceType}}" onBlur="{{paceSave}}" onKeyDown="{{paceKey}}" aria-invalid="{{paceBad}}" style="font-family: 'IBM Plex Mono', monospace; {{paceStyle}}">
         <span style="color: #f87171">{{paceError}}</span>
       </label>
       <p style="margin: 0; font-size: 14px; color: #facc15">{{sel.warn}}</p>
@@ -117,7 +119,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offse
   <sc-if value="{{confirmReset}}" hint-placeholder-val="{{ false }}">
     <div style="position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px; z-index: 20">
       <div role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-body" onKeyDown="{{resetKey}}" style="width: 100%; max-width: 440px; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
-        <div id="reset-title" style="font-family: Inter, sans-serif; font-weight: 600; font-size: 20px; color: #fff">Unassign all {{assignedCount}} Stints?</div>
+        <div id="reset-title" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 20px; color: #fff">Unassign all <span style="font-family: 'IBM Plex Mono', monospace">{{assignedCount}}</span> Stints?</div>
         <p id="reset-body" style="margin: 0; color: #d4d4d8; line-height: 1.4">Every Stint moves to Unassigned, for everyone with the Race Link. Availability, Fuel Mode, tyres and Pace Adjustments stay as they are. You can undo this straight afterwards.</p>
         <div style="display: flex; gap: 8px; margin-top: 4px">
           <button onClick="{{cancelReset}}" autoFocus="{{ true }}" style="flex: 1; min-height: 48px; border-radius: 8px; background: transparent; color: #e4e4e7; border: 1px solid #52525b; cursor: pointer">Cancel</button>

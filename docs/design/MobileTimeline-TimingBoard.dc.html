@@ -8,8 +8,10 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
 <style>
+nav a,nav button{font-family:'IBM Plex Mono',monospace !important;letter-spacing:.06em}
+thead th{font-family:'IBM Plex Mono',monospace !important;text-transform:uppercase;font-size:11px !important;letter-spacing:.08em}
 body{margin:0}
 a{color:#38bdf8}a:hover{color:#7dd3fc}
 button,input,select{font:inherit}
@@ -17,11 +19,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bd
 .av-noscroll{scrollbar-width:none}.av-noscroll::-webkit-scrollbar{display:none}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 15px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0b0b0d; color: #e4e4e7; font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; position: relative; overflow: hidden; display: flex; flex-direction: column">
   <header style="position: relative; z-index: 20; flex: none; background: #18181b; border-bottom: 1px solid #26262a; padding: 4px 12px 8px 4px">
     <div style="display: flex; align-items: center; gap: 4px">
       <a href="#" aria-label="All Races" style="width: 44px; height: 44px; flex: none; display: grid; place-items: center; color: #a1a1aa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
-      <span style="flex: 1; min-width: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Le Mans 24 · Team Beet</span>
+      <span style="flex: 1; min-width: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 16px; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Le Mans 24 · Team Beet</span>
       <div role="img" aria-label="Ted (you), Alex and Stephen have the Race open" style="display: flex; flex: none">
         <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #f472b6; box-shadow: 0 0 0 2px #18181b">T</span>
         <span style="width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0b0b0d; background: #38bdf8; box-shadow: 0 0 0 2px #18181b; margin-left: -6px">A</span>
@@ -29,17 +31,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bd
       </div>
     </div>
     <div style="display: flex; align-items: center; gap: 10px; padding-left: 12px; margin-top: 2px">
-      <button onClick="{{toggleNav}}" aria-haspopup="true" aria-expanded="{{navOpen}}" aria-label="Page: Availability. Open the Race menu" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 8px; background: #0b0b0d; border: 1px solid #3f3f46; border-bottom: 2px solid #facc15; color: #fff; font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer">Availability<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+      <button onClick="{{toggleNav}}" aria-haspopup="true" aria-expanded="{{navOpen}}" aria-label="Page: Availability. Open the Race menu" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 8px; background: #0b0b0d; border: 1px solid #3f3f46; border-bottom: 2px solid #facc15; color: #fff; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer">Availability<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
       <div style="flex: 1"></div>
       <div style="text-align: right; font-size: 13px; line-height: 1.35">
-        <div style="color: #d4d4d8; font-variant-numeric: tabular-nums">Green Flag in 1d 18:42</div>
+        <div style="color: #d4d4d8; font-variant-numeric: tabular-nums">Green Flag in <span style="font-family: 'IBM Plex Mono', monospace">1d 18:42</span></div>
         <div role="status" style="color: #86efac">{{saveText}}</div>
       </div>
     </div>
     <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}">
       <nav aria-label="Race" style="position: absolute; left: 12px; right: 12px; top: 100%; margin-top: 6px; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 6px; box-shadow: 0 16px 40px #000c; display: flex; flex-direction: column; gap: 2px">
         <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
-          <a href="{{n.href}}" aria-current="{{n.current}}" onClick="{{n.go}}" style="{{n.style}}"><span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em">{{n.label}}</span><span style="font-size: 13px; color: #a1a1aa">{{n.hint}}</span></a>
+          <a href="{{n.href}}" aria-current="{{n.current}}" onClick="{{n.go}}" style="{{n.style}}"><span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .03em">{{n.label}}</span><span style="font-size: 13px; color: #a1a1aa">{{n.hint}}</span></a>
         </sc-for>
         <a href="#" style="margin-top: 4px; border-top: 1px solid #26262a; padding: 0 12px; min-height: 48px; display: flex; align-items: center; font-size: 14px; color: #a1a1aa; text-decoration: none">← All Races</a>
       </nav>
@@ -48,12 +50,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bd
 
   <div style="flex: 1; min-height: 0; overflow-y: auto">
     <div style="padding: 12px 16px 4px">
-      <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 21px; color: #fff; line-height: 1">Team Availability</div>
+      <div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 21px; color: #fff; line-height: 1">Team Availability</div>
       <div style="font-size: 13px; color: #a1a1aa; margin-top: 2px">Times in London (UTC+1) · tap a Driver to edit</div>
     </div>
 
     <section aria-label="Everyone's Availability" style="margin: 8px 16px 0; background: #18181b; border: 1px solid #26262a; border-radius: 8px; padding: 10px 12px 12px">
-      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; padding-left: 64px; font-variant-numeric: tabular-nums"><span>Sat 13:00</span><span>Sun 01:00</span><span>13:00</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa; padding-left: 64px; font-variant-numeric: tabular-nums"><span>Sat <span style="font-family: 'IBM Plex Mono', monospace">13:00</span></span><span>Sun <span style="font-family: 'IBM Plex Mono', monospace">01:00</span></span><span><span style="font-family: 'IBM Plex Mono', monospace">13:00</span></span></div>
       <sc-for list="{{lanes}}" as="l" hint-placeholder-count="4">
         <button onClick="{{l.pick}}" aria-pressed="{{l.on}}" aria-label="{{l.label}}" style="{{l.style}}">
           <span style="width: 58px; flex: none; text-align: left; font-size: 13px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden"><span style="{{l.dot}}"></span>{{l.name}}</span>
@@ -94,7 +96,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #38bd
     <div role="list" aria-label="{{listLabel}}" style="padding: 4px 16px 20px">
       <sc-for list="{{slots}}" as="s" hint-placeholder-count="14">
         <div role="listitem" style="{{s.wrap}}">
-          <span style="width: 64px; flex: none; font-variant-numeric: tabular-nums; font-size: 13px; color: {{s.timeColour}}">{{s.time}}</span>
+          <span style="width: 64px; flex: none; font-variant-numeric: tabular-nums; font-size: 13px; color: {{s.timeColour}}"><span style="font-family: 'IBM Plex Mono', monospace">{{s.time}}</span></span>
           <button onClick="{{s.tap}}" aria-label="{{s.label}}" style="{{s.style}}"><span>{{s.status}}</span><span style="font-size: 12px; color: #e4e4e7">{{s.stint}}</span></button>
         </div>
       </sc-for>

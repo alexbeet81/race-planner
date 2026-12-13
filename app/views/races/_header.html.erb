@@ -34,7 +34,7 @@
         <h1 class="inline max-sm:text-base max-sm:font-semibold max-sm:uppercase max-sm:text-white sm:font-normal"><%= race.display_name %></h1><span class="hidden sm:inline"> · <%= page_name %></span>
       </div>
       <div class="max-sm:order-7 max-sm:ml-auto flex max-sm:flex-col max-sm:items-end flex-wrap sm:items-center sm:gap-3 max-sm:text-[13px] max-sm:leading-[1.35]">
-        <span id="countdown" class="tabular-nums text-zinc-300 sm:font-semibold sm:text-2xl sm:leading-[1.15] sm:text-white"><%= race_countdown(race) %></span>
+        <span id="countdown" class="font-mono tabular-nums text-zinc-300 sm:font-semibold sm:text-2xl sm:leading-[1.15] sm:text-white"><%= race_countdown(race) %></span>
         <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
         <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
               data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end lanes:saving@document->save-status#saving lanes:saved@document->save-status#saved"
@@ -50,7 +50,7 @@
     <% stats.each do |label, value, id| %>
       <div>
         <dt class="text-xs text-zinc-400"><%= label %></dt>
-        <%= tag.dd value, id:, class: "m-0 text-base font-medium text-white" %>
+        <%= tag.dd value, id:, class: "m-0 font-mono text-base font-medium text-white" %>
       </div>
     <% end %>
   </dl>
@@ -76,7 +76,7 @@
       <% pages.each do |key, label, path, hint| %>
         <%= link_to path, aria: { current: ("page" if key == active_tab) },
               class: "flex flex-col justify-center gap-px min-h-[52px] px-3 py-1.5 rounded-lg text-white #{"bg-line shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-sky-400)_40%,transparent)]" if key == active_tab}" do %>
-          <span class="font-semibold text-[15px] uppercase tracking-[.03em]"><%= label %></span>
+          <span class="font-mono font-semibold text-[15px] uppercase tracking-[.06em]"><%= label %></span>
           <span class="text-[13px] text-zinc-400"><%= hint %></span>
         <% end %>
       <% end %>
@@ -137,7 +137,7 @@
 
 <%# ── TABS (desktop; the phone uses the page menu above) ───────────── %>
 <nav aria-label="<%= t(".race_pages") %>" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
-                                    font-semibold text-[15px] uppercase tracking-[.02em]">
+                                    font-mono font-semibold text-[15px] uppercase tracking-[.06em]">
   <% pages.each do |key, label, path| %>
     <%= link_to label, path, aria: { current: ("page" if key == active_tab) },
           class: "px-4 py-3 border-b-2 transition-colors #{key == active_tab ? "border-sky-400 text-sky-400" : "border-transparent text-zinc-300 hover:text-white"}" %>

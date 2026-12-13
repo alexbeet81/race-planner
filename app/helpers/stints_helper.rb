@@ -2,13 +2,13 @@ module StintsHelper
   # A Stint's number on its Driver's colour, as the race day, grid and phone list draw it.
   def driver_chip(planned, css, unassigned: "bg-no-driver text-page")
     driver = planned.driver
-    tag.span(planned.number, class: [ "inline-grid place-items-center shrink-0 font-semibold", css, (driver ? "text-page" : unassigned) ],
+    tag.span(planned.number, class: [ "inline-grid place-items-center shrink-0 font-mono font-semibold", css, (driver ? "text-page" : unassigned) ],
              style: ("background-color: #{driver.colour}" if driver))
   end
 
   # One moment on the race's two clocks: Real Time and Time of Day.
   def stint_clocks(race, at)
-    real = tag.time(at.strftime("%H:%M"), datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))
+    real = tag.time(at.strftime("%H:%M"), class: "font-mono", datetime: at.iso8601, title: at.strftime("%-d %b %H:%M:%S UTC"))
     safe_join([ real, t("shared.time_of_day", time: race.time_of_day(at).strftime("%H:%M")) ], " · ")
   end
 
@@ -23,7 +23,8 @@ module StintsHelper
 
   # When a Driver must be in the car, in their Local Time (UTC with nobody on the Stint).
   def in_the_car_by(driver, at)
-    driver ? at.in_time_zone(driver.time_zone).strftime("%H:%M %Z") : at.strftime("%H:%M UTC")
+    at = at.in_time_zone(driver.time_zone) if driver
+    safe_join([ tag.span(at.strftime("%H:%M"), class: "font-mono"), driver ? at.strftime("%Z") : "UTC" ], " ")
   end
 
   # A recorded stop's Actual End against its Planned End: "+25 min", "−3 min" or "on plan".

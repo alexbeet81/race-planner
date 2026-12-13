@@ -23,7 +23,7 @@
     </div>
 
     <section aria-label="<%= t(".everyones_availability") %>" class="mx-4 mt-2 rounded-lg border border-line bg-zinc-900 px-3 pt-2.5 pb-3">
-      <p class="flex justify-between pl-16 text-[11px] text-zinc-400">
+      <p class="flex justify-between pl-16 font-mono text-[11px] text-zinc-400">
         <% axis.each_with_index do |at, i| %>
           <span><%= at.strftime(i.zero? || at.to_date != axis[i - 1].to_date ? "%a %H:%M" : "%H:%M") %></span>
         <% end %>
@@ -114,7 +114,7 @@
           <% label = [ t(".slot_label", time: "#{local.(slot)} #{start.strftime("%Z")}", status: status_names[slot_status || "clear"]),
                        (t(".slot_label_night") if night), (t(".slot_label_stint", number: stint.number) if stint) ].join %>
           <li class="flex items-center gap-2 py-0.5 <%= "border-t border-line" if hour %> <%= "-mx-4 px-4 bg-indigo-950/33" if night %>">
-            <span class="w-16 shrink-0 text-[13px] <%= hour ? "text-zinc-200" : "text-zinc-500" %>"><%= slot.in_time_zone(zone).strftime(hour ? "%a %H:%M" : "%H:%M") %></span>
+            <span class="w-[4.5rem] shrink-0 font-mono text-[13px] <%= hour ? "text-zinc-200" : "text-zinc-500" %>"><%= slot.in_time_zone(zone).strftime(hour ? "%a %H:%M" : "%H:%M") %></span>
             <button type="submit" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" title="<%= label %>" aria-label="<%= label %>"
                     style="<%= "box-shadow: inset 3px 0 #{editing.colour}" if own_stint %>"
                     class="flex-1 min-h-10 flex items-center justify-between rounded-md border px-3 text-left text-sm cursor-pointer <%= slot_colours(slot_status) %>">

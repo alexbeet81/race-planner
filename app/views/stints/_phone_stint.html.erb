@@ -1,5 +1,5 @@
 <%# A Stint on a phone: one list item; tapping it opens a bottom sheet to edit it, saving each change as it's made. %>
-<% field = "w-full min-h-11 bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-lg px-2.5 text-base text-white [color-scheme:dark]" %>
+<% field = "w-full min-h-11 bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-lg px-2.5 font-mono text-base text-white [color-scheme:dark]" %>
 <% label = "block text-[13px] text-zinc-400 mb-1" %>
 <% small_label = "block text-xs text-zinc-400 mb-1" %>
 <% toggle = "relative flex items-center min-h-11 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-sky-400" %>
@@ -18,7 +18,7 @@
 <li data-controller="sheet" class="border-t border-line">
   <button type="button" id="phone_stint_<%= n %>" data-action="sheet#open"
           class="w-full flex items-center gap-2.5 text-left text-[15px] px-1 py-2.5 min-h-16 cursor-pointer <%= row %> <%= "opacity-60" if planned.actual_end_at %>">
-    <span class="w-14 shrink-0 tabular-nums leading-[1.2]">
+    <span class="w-14 shrink-0 font-mono tabular-nums leading-[1.2]">
       <span class="block font-semibold text-white"><%= planned.start_at.strftime("%H:%M") %></span>
       <span class="block text-[13px] text-zinc-400"><%= planned.end_at.strftime("%H:%M") %></span>
     </span>
@@ -47,7 +47,7 @@
     <div class="flex justify-between items-start gap-2">
       <div>
         <p class="text-[13px] text-zinc-400"><%= t(".stint_of", number: n, total: schedule.stints.size) %></p>
-        <h3 class="font-semibold text-[21px] leading-[1.1] tabular-nums text-white">
+        <h3 class="font-mono font-semibold text-[21px] leading-[1.1] tabular-nums text-white">
           <%= t(".utc_times", from: planned.start_at.strftime("%a %H:%M"), to: planned.end_at.strftime("%H:%M")) %>
         </h3>
         <p class="text-[13px] text-zinc-400"><%= t("shared.time_of_day", time: race.time_of_day(planned.start_at).strftime("%H:%M")) %></p>
@@ -90,10 +90,10 @@
       </div>
 
       <div class="grid grid-cols-[1fr_1fr_1.4fr] gap-2 border-t border-line pt-2.5 tabular-nums">
-        <div><p class="text-xs text-zinc-400"><%= t(".laps_heading") %></p><p class="text-[17px] text-white"><%= planned.last ? t(".to_flag", laps: planned.laps) : planned.laps %></p></div>
-        <div><p class="text-xs text-zinc-400"><%= t(".lap_time") %></p><p class="text-[17px] text-white"><%= format_lap_time(planned.lap_time) %></p></div>
+        <div><p class="text-xs text-zinc-400"><%= t(".laps_heading") %></p><p class="font-mono text-[17px] text-white"><%= planned.last ? t(".to_flag", laps: planned.laps) : planned.laps %></p></div>
+        <div><p class="text-xs text-zinc-400"><%= t(".lap_time") %></p><p class="font-mono text-[17px] text-white"><%= format_lap_time(planned.lap_time) %></p></div>
         <div><p class="text-xs text-zinc-400"><%= planned.driver ? t(".drivers_time", name: planned.driver.name) : t(".local_time") %></p>
-          <div class="text-[17px] text-white">
+          <div class="font-mono text-[17px] text-white">
             <% if (zone = planned.driver&.time_zone) %>
               <%= planned.start_at.in_time_zone(zone).strftime("%H:%M") %>–<%= planned.end_at.in_time_zone(zone).strftime("%H:%M %Z") %>
             <% else %>

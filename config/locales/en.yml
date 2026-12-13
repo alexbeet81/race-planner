@@ -545,7 +545,7 @@ en:
       confirm: "Confirm"
       next: "Next"
       next_stint: "Next · Stint %{number} · %{time} UTC"
-      in_the_car_by: "in the car by %{time}"
+      in_the_car_by_html: "in the car by %{time}"
       coming_up: "Coming up"
       times_utc: "%{from}–%{to} UTC"
       recorded_stops: "Recorded stops"
@@ -555,7 +555,7 @@ en:
       green_flag_in: "Green Flag in"
       first_stint_phone_html: "First Stint: %{name}, in the car by %{time}"
       first_stint: "First Stint"
-      in_the_car_by_at: "in the car by %{time} · %{session_start}"
+      in_the_car_by_at_html: "in the car by %{time} · %{session_start}"
       controls_hint: "Race controls appear here at the Green Flag. The Schedule below stays editable."
     summary:
       fair_share: "Fair Share"

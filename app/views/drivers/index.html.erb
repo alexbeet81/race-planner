@@ -1,14 +1,13 @@
-<% content_for :title, "Drivers – #{@race.display_name}" %>
+<% content_for :title, t(".title", race: @race.display_name) %>
 
 <div class="w-full bg-zinc-950 min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "drivers" %>
 
   <div class="max-w-6xl mx-auto px-6 py-8">
     <section id="drivers">
-      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2">Drivers</h2>
+      <h2 class="font-display font-bold uppercase tracking-wide text-zinc-400 text-sm mb-2"><%= t(".drivers") %></h2>
       <p class="font-body text-sm text-zinc-500 mb-6">
-        Everyone who may drive. Time zone is where the Driver is, for showing them times in their own Local Time.
-        Leave the Stints limit empty for no limit.
+        <%= t(".intro") %>
       </p>
 
       <% field = "bg-zinc-900 border border-zinc-700 focus:border-sky-400 focus:outline-none rounded px-3 py-1.5 font-body text-sm text-white" %>
@@ -19,20 +18,20 @@
       <div class="rounded-xl border border-zinc-800 divide-y divide-zinc-800">
         <% @drivers.each do |driver| %>
           <div class="flex flex-wrap items-center gap-3 px-4 py-3" id="<%= dom_id driver %>">
-            <%= form_with model: [ @race, driver ], namespace: dom_id(driver), class: "flex flex-wrap items-center gap-3", data: { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown" } do |f| %>
+            <%= form_with model: [ @race, driver ], namespace: dom_id(driver), class: "flex flex-wrap items-center gap-3", data: autosave_data do |f| %>
               <%= render "fields", f:, field:, swatch:, zones: %>
               <span id="<%= dom_id driver, :status %>" role="status" data-turbo-permanent data-autosave-target="status" class="text-sm text-zinc-400"></span>
             <% end %>
-            <%= link_to "Lap times", race_driver_path(@race, driver), class: "#{button} text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500" %>
-            <%= button_to "Remove", [ @race, driver ], method: :delete, class: "#{button} text-red-600 hover:text-red-400",
-                  data: { turbo_confirm: "Remove #{driver.name}? Their Stints become unassigned and their availability is deleted." } %>
+            <%= link_to t(".lap_times"), race_driver_path(@race, driver), class: "#{button} text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500" %>
+            <%= button_to t(".remove"), [ @race, driver ], method: :delete, class: "#{button} text-red-600 hover:text-red-400",
+                  data: { turbo_confirm: t(".remove_confirm", name: driver.name) } %>
           </div>
         <% end %>
 
         <%= form_with model: [ @race, Driver.new(race: @race, colour: Driver.next_colour_for(@race)) ], id: "new_driver", namespace: "new_driver",
               class: "flex flex-wrap items-center gap-3 px-4 py-3 bg-zinc-900/50" do |f| %>
           <%= render "fields", f:, field:, swatch:, zones: %>
-          <%= f.submit "Add driver", class: "#{button} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
+          <%= f.submit t(".add_driver"), class: "#{button} bg-yellow-400 hover:bg-yellow-300 text-zinc-950" %>
         <% end %>
       </div>
     </section>

@@ -1,5 +1,5 @@
-<% content_for :title, "Schedule – #{@race.display_name}" %>
-<% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.id ] } %>
+<% content_for :title, t(".title", name: @race.display_name) %>
+<% drivers = @race.drivers.sort_by(&:name).map { [ it.name, it.token ] } %>
 
 <div class="w-full bg-page min-h-screen text-sm text-zinc-200">
   <%= render "races/header", race: @race, active_tab: "schedule", schedule: @schedule %>
@@ -7,31 +7,30 @@
   <div class="px-[max(2vw,16px)] pt-3 pb-8">
     <% if @schedule.stints.empty? %>
       <div class="rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-4">
-        <p class="font-semibold uppercase text-zinc-500 text-lg">No schedule yet</p>
-        <p class="font-body text-sm text-zinc-500">Add a Driver with a standard Reference Lap to fill the race with Stints.</p>
-        <%= link_to "Drivers", race_drivers_path(@race), class: "font-body text-sm font-medium text-sky-400 hover:text-sky-300 border border-sky-400/40 px-4 py-2 rounded" %>
+        <p class="font-semibold uppercase text-zinc-500 text-lg"><%= t(".no_schedule") %></p>
+        <p class="font-body text-sm text-zinc-500"><%= t(".no_schedule_hint") %></p>
+        <%= link_to t(".drivers"), race_drivers_path(@race), class: "font-body text-sm font-medium text-sky-400 hover:text-sky-300 border border-sky-400/40 px-4 py-2 rounded" %>
       </div>
     <% else %>
       <% on_track = @schedule.on_track if @race.running? %>
       <%= render "race_day", race: @race, schedule: @schedule %>
       <%= render "summary", schedule: @schedule %>
-      <ul id="phone_stints" aria-label="Stints" class="sm:hidden">
+      <ul id="phone_stints" aria-label="<%= t(".stints") %>" class="sm:hidden">
         <% @schedule.stints.each do |planned| %>
           <%= render "phone_stint", race: @race, schedule: @schedule, planned:, drivers:, on_track:, yours: planned.driver && planned.driver == chosen_driver %>
         <% end %>
       </ul>
-      <p class="sm:hidden mt-3 text-xs text-zinc-500">Tap a Stint to change its Driver, Fuel Mode, tyres or Pace Adjustment. Changes save as you make them.</p>
+      <p class="sm:hidden mt-3 text-xs text-zinc-500"><%= t(".phone_hint") %></p>
       <%= render "grid", race: @race, schedule: @schedule, drivers:, on_track: %>
       <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-xs text-zinc-400">
-        <span class="inline-flex items-center gap-1.5"><%= icon "tyre", "size-[18px] text-yellow-400" %> New tyres at this stop</span>
-        <span class="inline-flex items-center gap-1.5"><span class="rounded-full border border-green-500 px-2 text-green-400">Saved</span> Change saved</span>
+        <span class="inline-flex items-center gap-1.5"><%= icon "tyre", "size-[18px] text-yellow-400" %> <%= t("shared.new_tyres_at_this_stop") %></span>
+        <span class="inline-flex items-center gap-1.5"><span class="rounded-full border border-green-500 px-2 text-green-400"><%= t("shared.autosave.saved") %></span> <%= t(".change_saved") %></span>
         <% if (you = chosen_driver) %>
-          <span class="inline-flex items-center gap-1.5"><span class="w-1 h-3.5" style="background-color: <%= you.colour %>"></span> Your Stints (<%= you.name %>)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-1 h-3.5" style="background-color: <%= you.colour %>"></span> <%= t(".your_stints", name: you.name) %></span>
         <% end %>
       </div>
       <p class="hidden sm:block mt-2.5 text-xs text-zinc-500">
-        No Save buttons: changes save as you make them. Pace Adjustment saves on Enter or when you leave it; Esc restores the last saved value.
-        Arrow keys move between cells. Record the Actual End (when the car rejoins) to move every later Stint.
+        <%= t(".help") %>
       </p>
     <% end %>
   </div>

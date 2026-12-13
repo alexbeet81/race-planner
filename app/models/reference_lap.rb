@@ -11,7 +11,7 @@ class ReferenceLap < ApplicationRecord
 
   validates :lap_time, numericality: { greater_than: 0 }, unless: -> { @mistyped }
   validates :fuel_mode, uniqueness: { scope: %i[driver_id time_of_day_period_id] }
-  validate { errors.add(:lap_time, "must be typed as m:ss.sss, e.g. 1:58.8") if @mistyped }
+  validate { errors.add(:lap_time, :mistyped) if @mistyped }
 
   def lap_time=(value)
     return super unless value.is_a?(String)

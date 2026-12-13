@@ -23,12 +23,12 @@ module DriverAvailabilitiesHelper
     "blocked"   => "bg-[repeating-linear-gradient(45deg,var(--color-red-900)_0_5px,var(--color-line)_5px_10px)]"
   }.freeze
 
-  # A Driver's Availability over a Stint, as the side panel's Driver buttons say it.
-  VERDICT_LABELS = {
-    "open"      => [ "Open", "text-green-300" ],
-    "tentative" => [ "Tentative", "text-yellow-400" ],
-    "blocked"   => [ "Blocked", "text-red-400" ],
-    "not set"   => [ "Not filled in", "text-zinc-400" ]
+  # A Driver's Availability over a Stint: the side panel's Driver buttons colour it so.
+  VERDICT_COLOURS = {
+    "open"      => "text-green-300",
+    "tentative" => "text-yellow-400",
+    "blocked"   => "text-red-400",
+    "not set"   => "text-zinc-400"
   }.freeze
 
   NOT_SET = [ "clear", "not set" ].freeze # the Clear tool and a Driver's verdict for a Stint
@@ -36,6 +36,26 @@ module DriverAvailabilitiesHelper
   def slot_colours(status, colours = SLOT_COLOURS) = colours.fetch(status.in?(NOT_SET) ? nil : status)
 
   def slot_colours_json(colours = SLOT_COLOURS) = colours.except(nil).merge(NOT_SET.index_with { colours[nil] }).to_json
+
+  # A half-hour's status as its label says it, keyed as the lanes' data-status ("clear" when it has none).
+  def status_names
+    { "open" => t("shared.statuses.open"), "tentative" => t("shared.statuses.tentative"),
+      "blocked" => t("shared.statuses.blocked"), "clear" => t("shared.statuses.not_set") }
+  end
+
+  # The tool row (desktop) and status picker (phone): what each sets, or picks up.
+  def tool_names
+    status_names.merge("clear" => t("shared.statuses.clear"), "stints" => t("driver_availabilities.lanes.stints"))
+  end
+
+  # A dragged Stint's verdict for each lane: what the lane says, and the chip above the block (lanes_controller).
+  def drag_verdicts
+    { "open" => [ t("driver_availabilities.lanes.verdicts.open"), t("driver_availabilities.lanes.drag_labels.open") ],
+      "tentative" => [ t("driver_availabilities.lanes.verdicts.tentative"), t("driver_availabilities.lanes.drag_labels.tentative") ],
+      "blocked" => [ t("driver_availabilities.lanes.verdicts.blocked"), t("driver_availabilities.lanes.drag_labels.blocked") ],
+      "not set" => [ t("driver_availabilities.lanes.verdicts.not_set"), t("driver_availabilities.lanes.drag_labels.not_set") ],
+      "unassigned" => [ t("driver_availabilities.lanes.verdicts.unassigned"), t("driver_availabilities.lanes.drag_labels.unassigned") ] }
+  end
 
   # A Stint block's place on a lane, as % of the lane (all its slots); cut at the flag.
   def lane_position(race, planned)

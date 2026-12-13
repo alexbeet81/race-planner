@@ -36,12 +36,12 @@ class Schedule
   # Clashes for one planned Stint. They warn, never block.
   def warnings(planned)
     warnings = []
-    warnings << "Fuel runs out #{planned.laps_short} #{"lap".pluralize(planned.laps_short)} before the flag: plan a fuel-save Stint or a splash" if planned.laps_short
+    warnings << I18n.t("schedule.warnings.fuel_runs_out", count: planned.laps_short) if planned.laps_short
     driver = planned.driver or return warnings
-    warnings << "#{driver.name} isn't open for all of this Stint" unless availability(driver, planned) == "open"
+    warnings << I18n.t("schedule.warnings.not_open", name: driver.name) unless availability(driver, planned) == "open"
     in_a_row = stints.first(planned.number).reverse.take_while { it.driver == driver }.size
     if driver.max_stints_in_a_row && in_a_row > driver.max_stints_in_a_row
-      warnings << "#{driver.name} is on #{in_a_row} Stints in a row (most #{driver.max_stints_in_a_row})"
+      warnings << I18n.t("schedule.warnings.too_many_in_a_row", name: driver.name, count: in_a_row, most: driver.max_stints_in_a_row)
     end
     warnings
   end

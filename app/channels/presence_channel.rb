@@ -30,8 +30,8 @@ class PresenceChannel < ActionCable::Channel::Base
   private
 
   def announce(type)
-    driver = @race.drivers.find_by(id: params[:driver])
-    self.class.broadcast(@race, type => { id: params[:id], driver_id: driver&.id, name: driver&.name || "Just looking",
+    driver = @race.drivers.find_by(token: params[:driver].to_s)
+    self.class.broadcast(@race, type => { id: params[:id], driver: driver&.token, name: driver&.name || "Just looking",
                                           colour: driver&.colour, doing: params[:doing].to_s.first(40) })
   end
 end

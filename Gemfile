@@ -62,4 +62,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Missing and unused locale keys [https://github.com/glebm/i18n-tasks]
+  gem "i18n-tasks", require: false
 end

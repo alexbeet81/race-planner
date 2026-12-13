@@ -50,9 +50,35 @@ class TimeOfDayPeriodsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "A race needs at least one Time-of-Day Period.", flash[:alert]
   end
 
-  test "a period is reached only through its own race's token" do
+  test "a period is named by its token, never its database ID" do
+    period = time_of_day_periods(:morning)
+    assert_equal "/races/#{@race.token}/periods/#{period.token}", race_time_of_day_period_path(@race, period)
+
+    get edit_race_url(@race)
+    assert_select "#time_of_day_period_#{period.token}"
+    assert_select "[id$='_#{period.id}'], [action$='/#{period.id}']", count: 0
+  end
+
+  test "an integer ID returns 404 on update and delete" do
+    period = time_of_day_periods(:morning)
+    patch "/races/#{@race.token}/periods/#{period.id}", params: { time_of_day_period: { name: "Hijack" } }
+    assert_response :not_found
+    assert_no_difference("TimeOfDayPeriod.count") { delete "/races/#{@race.token}/periods/#{period.id}" }
+    assert_response :not_found
+  end
+
+  test "a period token from another race returns 404 on update and delete" do
     patch race_time_of_day_period_url(races(:two), time_of_day_periods(:morning)), params: { time_of_day_period: { name: "Hijack" } }
     assert_response :not_found
+    assert_no_difference("TimeOfDayPeriod.count") { delete race_time_of_day_period_url(races(:two), time_of_day_periods(:morning)) }
+    assert_response :not_found
+  end
+
+  test "every new period gets a unique token" do
+    a = @race.time_of_day_periods.create!(name: "Dawn", start_time_of_day: "06:00", factor: 1)
+    b = @race.time_of_day_periods.create!(name: "Dusk", start_time_of_day: "19:00", factor: 1)
+    assert a.token.present?
+    assert_not_equal a.token, b.token
   end
 
   test "a period can't take a Driver on a Stint's last standard Reference Lap with it" do

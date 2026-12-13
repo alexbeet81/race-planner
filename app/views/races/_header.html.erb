@@ -6,29 +6,31 @@
     A phone gets two rows (back, name, avatars; page menu, countdown) by reordering these same elements. %>
 <% schedule = local_assigns[:schedule] || Schedule.for(race) %>
 <% pages = [
-  [ "schedule",     "Schedule",     race_stints_path(race),                 "Every Stint, in order" ],
-  [ "availability", "Availability", race_driver_availabilities_path(race),  "When each Driver can race" ],
-  [ "drivers",      "Drivers",      race_drivers_path(race),                "Reference Laps and time zones" ],
-  [ "settings",     "Settings",     edit_race_path(race),                   "Race setup" ]
+  [ "schedule",     t(".pages.schedule"),     race_stints_path(race),                t(".hints.schedule") ],
+  [ "availability", t(".pages.availability"), race_driver_availabilities_path(race), t(".hints.availability") ],
+  [ "drivers",      t(".pages.drivers"),      race_drivers_path(race),               t(".hints.drivers") ],
+  [ "settings",     t(".pages.settings"),     edit_race_path(race),                  t(".hints.settings") ]
 ] %>
 <% page_name = pages.assoc(active_tab)&.second %>
 <% control = "min-h-11 sm:min-h-7 text-sm sm:text-[13px] px-2 py-0.5 rounded-md transition-colors cursor-pointer" %>
 <% length_h, length_s = race.race_duration.to_i.divmod(3600) %>
-<% stats = { "Race" => "#{length_h} h#{" #{length_s / 60} min" if length_s >= 60} · #{race.green_flag_at.utc.strftime("%a %H:%M UTC")}",
-             "Stints" => schedule.stints.size, "Planned laps" => schedule.expected_total_laps,
-             "Fair Share" => ("#{schedule.fair_share_laps} laps" if schedule.fair_share) }.compact %>
+<% length = length_s >= 60 ? t(".length_with_minutes", hours: length_h, minutes: length_s / 60) : t(".length", hours: length_h) %>
+<% stats = [ [ t(".stats.race"), t(".race_value", length:, green_flag: race.green_flag_at.utc.strftime("%a %H:%M")) ],
+              [ t(".stats.stints"), schedule.stints.size ],
+              [ t(".stats.planned_laps"), schedule.expected_total_laps, "expected_total_laps" ],
+              ([ t(".stats.fair_share"), t(".fair_share_value", laps: schedule.fair_share_laps) ] if schedule.fair_share) ].compact %>
 <header class="max-sm:sticky max-sm:top-0 max-sm:z-40 bg-zinc-900 sm:bg-panel border-b border-line pt-1 pr-3 pb-2 pl-1 sm:px-[max(2vw,16px)] sm:py-2.5
                flex flex-wrap items-center gap-x-1 gap-y-0.5 sm:gap-x-6 sm:gap-y-2.5 text-sm">
-  <%= link_to races_path, "aria-label": "All Races", class: "sm:hidden order-1 size-11 shrink-0 grid place-items-center text-zinc-400" do %>
+  <%= link_to races_path, "aria-label": t(".all_races"), class: "sm:hidden order-1 size-11 shrink-0 grid place-items-center text-zinc-400" do %>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
   <% end %>
   <div class="max-sm:contents flex items-center gap-3.5 min-w-0">
     <div aria-hidden="true" class="hidden sm:grid shrink-0 w-11 h-[30px] rounded-md grid-cols-4 grid-rows-3 overflow-hidden border border-zinc-700">
-      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-chequer" %>"></span><% end %>
+      <% 12.times do |i| %><span class="<%= (i + i / 4).even? ? "bg-white" : "bg-sunken" %>"></span><% end %>
     </div>
     <div class="max-sm:contents min-w-0">
       <div class="max-sm:order-2 max-sm:flex-1 min-w-0 text-[13px] text-zinc-400 truncate">
-        <span class="hidden sm:inline"><%= link_to "← Races", races_path, class: "text-zinc-400 hover:text-zinc-200" %> ·</span>
+        <span class="hidden sm:inline"><%= link_to t(".races"), races_path, class: "text-zinc-400 hover:text-zinc-200" %> ·</span>
         <h1 class="inline max-sm:text-base max-sm:font-semibold max-sm:uppercase max-sm:text-white sm:font-normal"><%= race.display_name %></h1><span class="hidden sm:inline"> · <%= page_name %></span>
       </div>
       <div class="max-sm:order-7 max-sm:ml-auto flex max-sm:flex-col max-sm:items-end flex-wrap sm:items-center sm:gap-3 max-sm:text-[13px] max-sm:leading-[1.35]">
@@ -36,23 +38,26 @@
         <%# Kept through refreshes and tab changes: it counts this browser's saves. %>
         <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
               data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end lanes:saving@document->save-status#saving lanes:saved@document->save-status#saved"
-              class="sm:inline-block sm:rounded-md sm:px-2.5 sm:py-0.5 sm:text-[15px] sm:font-semibold sm:text-white sm:bg-green-600 text-green-300">All changes saved</span>
+              class="sm:inline-block sm:rounded-md sm:px-2.5 sm:py-0.5 sm:text-[15px] sm:font-semibold sm:text-white sm:bg-green-600 text-green-300"
+              data-save-status-texts-value="<%= { refusal: t("edit_lock.refusal"), notSaved: t(".save_status.not_saved"),
+                changeNotSaved: t(".save_status.change_not_saved"), changesNotSaved: t(".save_status.changes_not_saved"),
+                saving: t(".save_status.saving"), saved: t(".save_status.saved"), allSaved: t(".save_status.all_saved") }.to_json %>"><%= t(".save_status.all_saved") %></span>
       </div>
     </div>
   </div>
   <div class="hidden sm:block flex-1"></div>
-  <dl id="schedule_summary" aria-label="Schedule summary" class="hidden sm:flex flex-wrap gap-x-7 gap-y-1.5 m-0">
-    <% stats.each do |label, value| %>
+  <dl id="schedule_summary" aria-label="<%= t(".schedule_summary") %>" class="hidden sm:flex flex-wrap gap-x-7 gap-y-1.5 m-0">
+    <% stats.each do |label, value, id| %>
       <div>
         <dt class="text-xs text-zinc-400"><%= label %></dt>
-        <%= tag.dd value, id: ("expected_total_laps" if label == "Planned laps"), class: "m-0 text-base font-medium text-white" %>
+        <%= tag.dd value, id:, class: "m-0 text-base font-medium text-white" %>
       </div>
     <% end %>
   </dl>
   <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
-  <div id="presence" class="max-sm:order-3 flex items-center max-sm:-space-x-1.5 sm:gap-1" aria-label="Who's viewing" data-controller="presence"
-       data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= active_tab.capitalize %>"
-       data-presence-driver-value="<%= chosen_driver(race)&.id %>"
+  <div id="presence" class="max-sm:order-3 flex items-center max-sm:-space-x-1.5 sm:gap-1" aria-label="<%= t(".who_is_viewing") %>" data-controller="presence"
+       data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= page_name %>"
+       data-presence-driver-value="<%= chosen_driver(race)&.token %>"
        data-action="turbo:before-morph-element->presence#keep"></div>
 
   <div class="sm:hidden order-4 basis-full"></div>
@@ -64,10 +69,10 @@
 
   <%# Phone page menu (a popover): the four pages, the Race's controls and All Races. On a desktop it isn't a box:
       only the controls show, in the header row. %>
-  <div id="page_menu" popover aria-label="Race menu"
+  <div id="page_menu" popover aria-label="<%= t(".race_menu") %>"
        class="sm:contents fixed inset-x-3 top-[109px] m-0 w-auto max-h-[calc(100dvh-121px)] overflow-y-auto bg-zinc-900 text-white border border-zinc-700 rounded-lg p-1.5
-              shadow-[0_16px_40px_rgb(0_0_0/80%)] backdrop:bg-black/60">
-    <nav aria-label="Race" class="sm:hidden space-y-0.5">
+              shadow-[0_16px_40px] shadow-black/80 backdrop:bg-black/67">
+    <nav aria-label="<%= t(".race_nav") %>" class="sm:hidden space-y-0.5">
       <% pages.each do |key, label, path, hint| %>
         <%= link_to path, aria: { current: ("page" if key == active_tab) },
               class: "flex flex-col justify-center gap-px min-h-[52px] px-3 py-1.5 rounded-lg text-white #{"bg-line shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-sky-400)_40%,transparent)]" if key == active_tab}" do %>
@@ -82,44 +87,44 @@
     <div class="flex flex-wrap items-center gap-1.5 max-sm:mt-1 max-sm:border-t max-sm:border-line max-sm:px-3 max-sm:py-2">
       <%# Who are you: remembered in this browser only; anyone with the link can still edit everything. %>
       <%= form_with url: race_chosen_driver_path(race), method: :patch, class: "flex items-center gap-1.5" do |f| %>
-        <%= f.label :driver_id, "Who are you?", class: "text-xs text-zinc-400" %>
-        <%= f.select :driver_id, race.drivers.sort_by(&:name).map { [ it.name, it.id ] },
-              { include_blank: "Just looking", selected: chosen_driver(race)&.id }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
-        <%= f.submit "Set", class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
+        <%= f.label :driver, t(".who_are_you"), class: "text-xs text-zinc-400" %>
+        <%= f.select :driver, race.drivers.sort_by(&:name).map { [ it.name, it.token ] },
+              { include_blank: t(".just_looking"), selected: chosen_driver(race)&.token }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
+        <%= f.submit t(".set"), class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
       <% end %>
       <details id="share_link_panel" class="relative">
-        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Share Link</summary>
-        <div class="<%= panel %> border-zinc-700" data-controller="copy">
-          <p class="text-sm text-zinc-300">Anyone with it can see and edit the Race.</p>
-          <%= label_tag :header_share_link, "Share Link", class: "block text-sm text-zinc-300" %>
+        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70"><%= t(".share_link") %></summary>
+        <div class="<%= panel %> border-zinc-700" data-controller="copy" data-copy-copied-value="<%= t("shared.copied") %>">
+          <p class="text-sm text-zinc-300"><%= t(".share_link_hint") %></p>
+          <%= label_tag :header_share_link, t(".share_link"), class: "block text-sm text-zinc-300" %>
           <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
           <button type="button" data-copy-target="button" data-action="copy#copy"
-                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-page">Copy</button>
+                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-page"><%= t(".copy_link") %></button>
         </div>
       </details>
       <details class="relative">
-        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70">Copy</summary>
+        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70"><%= t(".copy") %></summary>
         <%= form_with url: copy_race_path(race), class: "#{panel} border-zinc-700" do |f| %>
-          <p class="text-sm text-zinc-300">A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied.</p>
-          <%= f.label :name, "New race name", class: "block text-sm text-zinc-300" %>
+          <p class="text-sm text-zinc-300"><%= t(".copy_hint") %></p>
+          <%= f.label :name, t(".new_race_name"), class: "block text-sm text-zinc-300" %>
           <%= f.text_field :name, placeholder: race.display_name, class: "w-full #{field}" %>
-          <%= f.label :start_date, "New start date", class: "block text-sm text-zinc-300" %>
+          <%= f.label :start_date, t(".new_start_date"), class: "block text-sm text-zinc-300" %>
           <%= f.date_field :start_date, required: true, class: "w-full #{field} [color-scheme:dark]" %>
-          <%= f.submit "Copy race", class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-page" %>
+          <%= f.submit t(".copy_race"), class: "w-full #{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-page" %>
         <% end %>
       </details>
       <details class="relative">
-        <summary class="list-none <%= control %> text-red-400 hover:text-red-300 border border-red-400/35 hover:border-red-400/70">Delete</summary>
+        <summary class="list-none <%= control %> text-red-400 hover:text-red-300 border border-red-400/35 hover:border-red-400/70"><%= t(".delete") %></summary>
         <%= form_with url: race_path(race), method: :delete, class: "#{panel} border-red-400/50" do |f| %>
           <%= f.label :confirm_name, class: "block text-sm text-zinc-300" do %>
-            This deletes the race for everyone with the link. Type <strong class="font-semibold text-white"><%= race.display_name %></strong> to confirm.
+            <%= t(".delete_hint_html", name: tag.strong(race.display_name, class: "font-semibold text-white")) %>
           <% end %>
           <%= f.text_field :confirm_name, autocomplete: "off", required: true, class: "w-full #{field}" %>
-          <%= f.submit "Delete race", class: "w-full #{control} font-semibold bg-red-600 hover:bg-red-500 text-white" %>
+          <%= f.submit t(".delete_race"), class: "w-full #{control} font-semibold bg-red-600 hover:bg-red-500 text-white" %>
         <% end %>
       </details>
     </div>
-    <%= link_to "← All Races", races_path, class: "sm:hidden mt-1 flex items-center min-h-12 px-3 border-t border-line text-sm text-zinc-400" %>
+    <%= link_to t(".all_races_back"), races_path, class: "sm:hidden mt-1 flex items-center min-h-12 px-3 border-t border-line text-sm text-zinc-400" %>
   </div>
 
   <% if alert.present? %>
@@ -131,7 +136,7 @@
 </header>
 
 <%# ── TABS (desktop; the phone uses the page menu above) ───────────── %>
-<nav aria-label="Race pages" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
+<nav aria-label="<%= t(".race_pages") %>" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
                                     font-semibold text-[15px] uppercase tracking-[.02em]">
   <% pages.each do |key, label, path| %>
     <%= link_to label, path, aria: { current: ("page" if key == active_tab) },

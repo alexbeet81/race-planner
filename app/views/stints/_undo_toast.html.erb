@@ -1,12 +1,12 @@
 <%# Undo for this browser's own last change (StintsController#undo_for, or #unassign_all's previous Drivers). %>
 <div id="undo_toast" role="status" data-controller="toast"
-     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-zinc-50 rounded-lg py-1.5 pr-1.5 pl-3.5 shadow-[0_8px_24px_rgb(0_0_0/53%)] text-sm text-page transition-opacity duration-500">
+     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-white rounded-lg py-1.5 pr-1.5 pl-3.5 shadow-[0_8px_24px] shadow-black/53 text-sm text-page transition-opacity duration-500">
   <span><%= undo["description"] %></span>
   <% if undo["drivers"] %>
     <% path, undo_params = reassign_race_stints_path(race), { drivers: undo["drivers"] } %>
   <% else %>
     <% path, undo_params = race_stint_path(race, undo["stint"]), { stint: undo["values"] } %>
   <% end %>
-  <%= button_to "Undo", path, method: :patch, params: undo_params,
+  <%= button_to t(".undo"), path, method: :patch, params: undo_params,
         class: "min-h-10 px-2.5 font-semibold text-sky-700 hover:text-sky-800 cursor-pointer" %>
 </div>

@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus"
-import { REFUSAL } from "controllers/edit_lock"
 
 const SAVED_MS = 3000
 // Desktop shows a coloured pill; a phone shows coloured text.
@@ -8,8 +7,10 @@ const GREY = "sm:bg-zinc-700 text-zinc-400"
 const GREEN = "sm:bg-green-600 text-green-300"
 
 // A refused form change stays "not saved" until that same change saves. A refused lanes edit (lanes:saved) shows
-// until the next save; a 409 says "Someone else is editing" instead.
+// until the next save; a 409 says the edit lock's refusal instead.
 export default class extends Controller {
+  static values = { texts: Object } // its wording, from en.yml
+
   connect() {
     this.pending = 0
     this.failed = new Set()
@@ -26,10 +27,10 @@ export default class extends Controller {
   end({ target, detail }) {
     this.pending = Math.max(0, this.pending - 1)
     const change = this.changes.get(target)
-    const conflict = detail.fetchResponse?.statusCode === 409 // the edit lock: said as REFUSAL instead
+    const conflict = detail.fetchResponse?.statusCode === 409 // the edit lock: said as its refusal instead
     if (detail.success === false && !conflict) this.failed.add(change)
     if (detail.success) this.failed.delete(change)
-    if (detail.success !== undefined) this.refusal = conflict && REFUSAL
+    if (detail.success !== undefined) this.refusal = conflict && this.textsValue.refusal
     this.render()
   }
 
@@ -40,7 +41,7 @@ export default class extends Controller {
 
   saved({ detail: { ok, conflict } }) {
     this.pending = Math.max(0, this.pending - 1)
-    this.refusal = !ok && (conflict ? REFUSAL : "Your change wasn't saved")
+    this.refusal = !ok && (conflict ? this.textsValue.refusal : this.textsValue.notSaved)
     this.justSaved = ok
     clearTimeout(this.timer)
     if (ok) this.timer = setTimeout(() => { this.justSaved = false; this.render() }, SAVED_MS)
@@ -53,13 +54,13 @@ export default class extends Controller {
     if (this.refusal && !this.pending) {
       [ text, colour ] = [ this.refusal, RED ]
     } else if (failed) {
-      [ text, colour ] = [ `${failed} ${failed === 1 ? "change" : "changes"} not saved`, RED ]
+      [ text, colour ] = [ failed === 1 ? this.textsValue.changeNotSaved : this.textsValue.changesNotSaved.replace("%{count}", failed), RED ]
     } else if (this.pending) {
-      [ text, colour ] = [ "Saving…", GREY ]
+      [ text, colour ] = [ this.textsValue.saving, GREY ]
     } else if (this.justSaved) {
-      [ text, colour ] = [ "Saved", GREEN ]
+      [ text, colour ] = [ this.textsValue.saved, GREEN ]
     } else {
-      [ text, colour ] = [ "All changes saved", GREEN ]
+      [ text, colour ] = [ this.textsValue.allSaved, GREEN ]
     }
     this.element.textContent = text
     this.element.classList.remove(...`${RED} ${GREY} ${GREEN}`.split(" "))

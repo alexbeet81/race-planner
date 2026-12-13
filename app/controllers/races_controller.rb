@@ -71,15 +71,15 @@ class RacesController < ApplicationController
     new_race = @race.copy(name: params[:name], start_date: params[:start_date])
     if new_race.persisted?
       remember_race(new_race)
-      redirect_to race_stints_path(new_race), notice: "Race copied.", status: :see_other
+      redirect_to race_stints_path(new_race), notice: t("flash.race_copied"), status: :see_other
     else
-      redirect_to race_stints_path(@race), alert: "Couldn't copy: #{new_race.errors.full_messages.to_sentence}", status: :see_other
+      redirect_to race_stints_path(@race), alert: t("flash.race_not_copied", errors: new_race.errors.full_messages.to_sentence), status: :see_other
     end
   end
 
   def destroy
     unless @race.deletion_confirmed_by?(params[:confirm_name])
-      message = "The name didn't match, so the race wasn't deleted."
+      message = t("flash.race_not_deleted")
       return respond_to do |format|
         format.html { redirect_to race_stints_path(@race), alert: message, status: :see_other }
         format.json { render json: { confirm_name: [ message ] }, status: :unprocessable_entity }
@@ -90,7 +90,7 @@ class RacesController < ApplicationController
     forget_race(@race.token)
 
     respond_to do |format|
-      format.html { redirect_to races_path, notice: "Race was successfully destroyed.", status: :see_other }
+      format.html { redirect_to races_path, notice: t("flash.race_deleted"), status: :see_other }
       format.json { head :no_content }
     end
   end

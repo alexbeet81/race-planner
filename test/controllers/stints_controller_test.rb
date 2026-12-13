@@ -11,13 +11,13 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
   def save(number, **stint) = patch(race_stint_url(@race, number), params: { stint: })
 
   test "a change offers an Undo describing it, with only the changed fields' previous values" do
-    save 1, driver_id: @jo.id, fuel_mode: "standard", actual_laps: ""
+    save 1, driver: @jo.token, fuel_mode: "standard", actual_laps: ""
 
-    assert_equal({ "stint" => 1, "description" => "Stint 1: Driver → Jo", "values" => { "driver_id" => drivers(:one).id.to_s } }, flash[:undo])
+    assert_equal({ "stint" => 1, "description" => "Stint 1: Driver → Jo", "values" => { "driver" => drivers(:one).token } }, flash[:undo])
   end
 
   test "undoing sends the previous values back as an ordinary update" do
-    save 1, driver_id: @jo.id
+    save 1, driver: @jo.token
     save 1, **flash[:undo]["values"].symbolize_keys
 
     assert_equal drivers(:one), stints(:one).reload.driver
@@ -43,26 +43,26 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a save tells open pages which row changed and who changed it" do
-    patch race_chosen_driver_url(@race), params: { driver_id: @jo.id }
+    patch race_chosen_driver_url(@race), params: { driver: @jo.token }
     assert_broadcast_on("presence:#{@race.token}", changed: "stint_2", by: "Jo", from: "tab1") do
       patch race_stint_url(@race, 2), params: { stint: { fuel_mode: "fuel_save" } }, headers: { "X-Presence-Id" => "tab1" }
     end
   end
 
   test "a save that changes nothing offers no Undo" do
-    save 1, driver_id: drivers(:one).id
+    save 1, driver: drivers(:one).token
     assert_redirected_to race_stints_url(@race)
     assert_nil flash[:undo]
   end
 
   test "a save from the Availability side panel goes back there" do
-    patch race_stint_url(@race, 2), params: { stint: { driver_id: drivers(:one).id } },
+    patch race_stint_url(@race, 2), params: { stint: { driver: drivers(:one).token } },
                                     headers: { "Referer" => race_driver_availabilities_url(@race, tool: "stints") }
     assert_redirected_to race_driver_availabilities_url(@race, tool: "stints")
   end
 
   test "a Stint drop on the lanes (JSON) answers 204 and keeps the Undo for the page's next load" do
-    patch race_stint_url(@race, 1), params: { stint: { driver_id: "" } }, as: :json
+    patch race_stint_url(@race, 1), params: { stint: { driver: "" } }, as: :json
     assert_response :no_content
     assert_nil @race.stints.find_by(number: 1).driver
     assert_equal "Stint 1: Driver → Unassigned", flash[:undo]["description"]
@@ -92,15 +92,23 @@ class UnassignAllStintsTest < ActionDispatch::IntegrationTest
     assert_redirected_to race_driver_availabilities_url(@race)
     assert_equal [ nil, nil ], @race.stints.order(:number).pluck(:driver_id)
     assert_equal [ "fuel_save", true ], @race.stints.find_by!(number: 2).then { [ it.fuel_mode, it.change_tyres ] }
-    assert_equal({ "description" => "1 Stint unassigned.", "drivers" => { "1" => drivers(:one).id.to_s } }, flash[:undo])
+    assert_equal({ "description" => "1 Stint unassigned.", "drivers" => { "1" => drivers(:one).token } }, flash[:undo])
 
     patch reassign_race_stints_url(@race), params: { drivers: flash[:undo]["drivers"] }
     assert_equal drivers(:one), stints(:one).reload.driver
   end
 
+  test "a Driver token from another Race, or an integer ID, is not found" do
+    [ drivers(:two).token, drivers(:one).id ].each do |driver|
+      patch race_stint_url(@race, 1), params: { stint: { driver: } }
+      assert_response :not_found
+    end
+    assert_equal drivers(:one), stints(:one).reload.driver
+  end
+
   test "Undo ignores Drivers from another Race" do
     stints(:one).update_columns(driver_id: nil)
-    patch reassign_race_stints_url(@race), params: { drivers: { "1" => drivers(:two).id } }
+    patch reassign_race_stints_url(@race), params: { drivers: { "1" => drivers(:two).token } }
     assert_nil stints(:one).reload.driver_id
   end
 end

@@ -54,7 +54,7 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
 
   test "Stint updates from the lanes and Unassign all answer 409 with the reason to a tab that doesn't hold the lock" do
     take "tab1"
-    patch race_stint_url(@race, 1), params: { lanes: 1, stint: { driver_id: "" } }, headers: { "X-Presence-Id" => "tab2" }
+    patch race_stint_url(@race, 1), params: { lanes: 1, stint: { driver: "" } }, headers: { "X-Presence-Id" => "tab2" }
     assert_response :conflict
     assert_equal "Someone else is editing", response.body
     patch unassign_all_race_stints_url(@race), headers: { "X-Presence-Id" => "tab2" }
@@ -64,14 +64,14 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
 
   test "a Stint update from the Schedule isn't locked" do
     take "tab1"
-    patch race_stint_url(@race, 1), params: { stint: { driver_id: "" } }, headers: { "X-Presence-Id" => "tab2" }
+    patch race_stint_url(@race, 1), params: { stint: { driver: "" } }, headers: { "X-Presence-Id" => "tab2" }
     assert_nil stints(:one).reload.driver
   end
 
   test "a Stint update and Unassign all release the holder's lock; a lock can be given up unused" do
     take "tab1"
     assert_broadcast_on(PresenceChannel.stream(@race), unlocked: "tab1") do
-      patch race_stint_url(@race, 1), params: { lanes: 1, stint: { driver_id: "" } }, as: :json, headers: { "X-Presence-Id" => "tab1" }
+      patch race_stint_url(@race, 1), params: { lanes: 1, stint: { driver: "" } }, as: :json, headers: { "X-Presence-Id" => "tab1" }
     end
     take "tab1"
     assert_broadcast_on(PresenceChannel.stream(@race), unlocked: "tab1") do
@@ -93,6 +93,6 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
 
   def set_availability(tab)
     post race_driver_availabilities_url(@race), as: :json, headers: { "X-Presence-Id" => tab }.compact,
-         params: { driver_id: drivers(:one).id, status: "open", to: "2026-09-19T08:00:00Z" }
+         params: { driver: drivers(:one).token, status: "open", to: "2026-09-19T08:00:00Z" }
   end
 end

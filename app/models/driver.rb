@@ -3,6 +3,7 @@ class Driver < ApplicationRecord
   PALETTE = %w[#f472b6 #38bdf8 #a3e635 #c084fc #fb923c #2dd4bf #facc15 #60a5fa #fb7185 #4ade80].freeze
 
   belongs_to :race
+  has_secure_token :token
 
   has_many :stints, dependent: :nullify
   has_many :driver_availabilities, dependent: :destroy
@@ -13,9 +14,13 @@ class Driver < ApplicationRecord
   before_validation :assign_colour, on: :create
 
   validates :name, presence: true
-  validates :time_zone, inclusion: { in: ->(_) { time_zone_options.map(&:last) }, message: "isn't a known time zone" }
-  validates :colour, format: { with: /\A#\h{6}\z/, message: "must be a colour like #f59e0b" }
+  validates :time_zone, inclusion: { in: ->(_) { time_zone_options.map(&:last) } }
+  validates :colour, format: { with: /\A#\h{6}\z/ }
   validates :max_stints_in_a_row, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+
+  # Named by token, never the database ID (ADR 0001): paths, forms and dom_id all go through these.
+  def to_param = token
+  def to_key = [ token ]
 
   # Time-zone choices: Rails' friendly list, keyed by IANA name.
   def self.time_zone_options
@@ -65,11 +70,11 @@ class Driver < ApplicationRecord
             lap.destroy! if lap.persisted?
           else
             lap.lap_time = typed[mode].to_s
-            errors += lap.errors.full_messages.map { "#{period.name} #{FuelMode.label(mode)}: #{it}" } unless lap.save
+            errors += lap.errors.full_messages.map { I18n.t("drivers.reference_laps.cell_error", period: period.name, fuel_mode: FuelMode.label(mode), error: it) } unless lap.save
           end
         end
       end
-      errors << "#{name} is on a Stint, so needs at least one standard Reference Lap" if on_a_stint && !standard_reference_lap?
+      errors << I18n.t("drivers.reference_laps.needs_standard", name:) if on_a_stint && !standard_reference_lap?
       raise ActiveRecord::Rollback if errors.any?
     end
     reference_laps.reset

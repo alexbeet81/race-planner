@@ -13,7 +13,7 @@ class DriverAvailabilitiesController < ApplicationController
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::SLOT_STATUSES)
     return head :conflict if EditLock.held_by_other?(@race, presence_id)
 
-    driver = @race.drivers.find(params[:driver_id])
+    driver = @race.drivers.find_by!(token: params[:driver].to_s)
     from, to = [ params[:from].presence || params[:to], params[:to] ].map { Time.zone.parse(it) }.minmax
     slots = DriverAvailability.slots(from, to + DriverAvailability::SLOT)
     status = DriverAvailability.statuses[params[:status]] # nil for "clear"
@@ -31,7 +31,7 @@ class DriverAvailabilitiesController < ApplicationController
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
     respond_to do |format|
-      format.html { redirect_to race_driver_availabilities_path(@race, driver_id: driver.id, status: params[:status], clock: params[:clock].presence), status: :see_other } # the phone
+      format.html { redirect_to race_driver_availabilities_path(@race, driver_id: driver.token, status: params[:status], clock: params[:clock].presence), status: :see_other } # the phone
       format.json { head :no_content } # the desktop lanes have already drawn it
     end
   end

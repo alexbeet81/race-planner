@@ -4,17 +4,18 @@ import { EditLockController, request } from "controllers/edit_lock"
 // Availability Lanes on desktop: Set Availability by dragging along a lane, Assign by dragging a Stint to a lane.
 // Each edit draws at once, takes the edit lock (ADR 0003) and saves on let go; a failed save is undone.
 const DRAG_PX = 5
-// A dragged Stint's verdict for the lane under it: colour, and what the lane says
-const VERDICTS = {
-  open: [ "var(--color-green-300)", "Open: drop here" ],
-  tentative: [ "var(--color-yellow-400)", "Tentative for part of this Stint" ],
-  blocked: [ "var(--color-red-400)", "Blocked for part of this Stint" ],
-  "not set": [ "var(--color-yellow-400)", "No Availability filled in" ],
-  unassigned: [ "var(--color-red-400)", "No Driver: this Stint will need one" ]
+// A dragged Stint's verdict for the lane under it: its colour. What it says comes from the verdicts value.
+const VERDICT_COLOURS = {
+  open: "var(--color-green-300)",
+  tentative: "var(--color-yellow-400)",
+  blocked: "var(--color-red-400)",
+  "not set": "var(--color-yellow-400)",
+  unassigned: "var(--color-red-400)"
 }
 
 export default class extends EditLockController {
   static targets = ["unassign"]
+  static values = { verdicts: Object } // by verdict: what the lane says, and the chip ("%{lane}" is the lane's name)
 
   choose({ params: { tool } }) {
     this.tool = tool
@@ -139,7 +140,7 @@ export default class extends EditLockController {
     if (!drag.moving && Math.hypot(dx, dy) < DRAG_PX) return
     if (!drag.moving) drag.locking = this.takeLock()
     drag.moving = true
-    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px rgb(0 0 0 / 67%)" })
+    Object.assign(drag.block.style, { transform: `translate(${dx}px, ${dy}px)`, zIndex: 50, opacity: 0.85, boxShadow: "0 6px 16px color-mix(in srgb, var(--color-black) 67%, transparent)" })
     const lane = this.laneAt(event.clientY)
     if (lane === drag.lane) return
     this.unlight(drag.lane)
@@ -157,11 +158,12 @@ export default class extends EditLockController {
   // The lane lights up in the verdict's colour and says it; a chip above the block names the lane and verdict.
   label(lane) {
     const { block } = this.drag
-    const status = lane && (lane.dataset.driverId ? JSON.parse(block.dataset.verdicts)[lane.dataset.driverId] : "unassigned")
-    const [ colour, verdict ] = VERDICTS[status] || []
+    const status = lane && (lane.dataset.driver ? JSON.parse(block.dataset.verdicts)[lane.dataset.driver] : "unassigned")
+    const colour = VERDICT_COLOURS[status]
+    const [ verdict, chip ] = this.verdictsValue[status] || []
     let text = ""
     if (lane) {
-      text = lane.dataset.driverId ? `${lane.dataset.lane}: ${status}` : "Unassigned: no Driver"
+      text = chip.replace("%{lane}", lane.dataset.lane)
       lane.dataset.drop = status
       lane.style.setProperty("--verdict", colour)
       lane.querySelector("[data-verdict]").textContent = verdict
@@ -195,7 +197,7 @@ export default class extends EditLockController {
     drag.saving = true
     this.place(drag.block, track, lane.dataset.colour)
     const body = new FormData()
-    body.set("stint[driver_id]", lane.dataset.driverId)
+    body.set("stint[driver]", lane.dataset.driver)
     body.set("lanes", 1)
     const response = await this.save({ locking: drag.locking, url: drag.block.dataset.url, method: "PATCH", body,
       undo: () => this.place(drag.block, drag.home, drag.colour) })

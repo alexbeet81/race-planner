@@ -1,34 +1,6 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
+# All user-facing English. View text uses lazy lookup (t(".key"), keyed by the view's path); text used in several
+# places gets a shared key. I18nTest fails on a missing or unused key.
 en:
-  hello: "Hello world"
   activerecord:
     attributes:
       race:
@@ -43,3 +15,639 @@ en:
         start_time_of_day: "Start"
       driver:
         max_stints_in_a_row: "Max Stints in a row"
+    errors:
+      messages:
+        other_race: "must be in this race"
+        mistyped_time: "time must be typed as HH:MM, e.g. 08:00"
+        mistyped_time_of_day: "must be typed as HH:MM, e.g. 08:00"
+        not_positive: "must be longer than zero"
+        more_than_tank: "can't be more than the tank"
+      models:
+        race:
+          attributes:
+            base:
+              record_not_copied: "%{record} %{errors}"
+            green_flag_at:
+              before_session_start: "can't be before Session Start"
+            tyre_change_time:
+              negative: "can't be negative"
+        driver:
+          attributes:
+            time_zone:
+              inclusion: "isn't a known time zone"
+            colour:
+              invalid: "must be a colour like #f59e0b"
+        stint:
+          attributes:
+            pace_adjustment:
+              in: "must be between -5 and 5 seconds"
+            driver:
+              no_standard_reference_lap: "needs a standard Reference Lap first"
+        reference_lap:
+          attributes:
+            lap_time:
+              mistyped: "must be typed as m:ss.sss, e.g. 1:58.8"
+        time_of_day_period:
+          attributes:
+            base:
+              stranded_drivers:
+                one: "%{names} is on a Stint and would have no standard Reference Lap left"
+                other: "%{names} are on a Stint and would have no standard Reference Lap left"
+            start_time_of_day:
+              taken: "already starts another period"
+  activemodel:
+    errors:
+      models:
+        new_race_form:
+          invalid_record: "%{name}: %{errors}"
+          attributes:
+            base:
+              no_drivers: "Add at least one Driver"
+              stints_per_turn: "Pick 1, 2 or 3 Stints per turn"
+              no_car_class: "Pick a Car Class"
+
+  flash:
+    driver_added: "Driver added."
+    driver_removed: "%{name} removed."
+    drivers_put_back: "Drivers put back."
+    period_added: "Period added."
+    period_removed: "Period removed."
+    last_period_kept: "A race needs at least one Time-of-Day Period."
+    race_copied: "Race copied."
+    race_not_copied: "Couldn't copy: %{errors}"
+    race_not_deleted: "The name didn't match, so the race wasn't deleted."
+    race_deleted: "Race was successfully destroyed."
+    undo:
+      stint_recorded: "Stint %{number} recorded at %{time}. Later Stints moved for everyone."
+      stint_changed: "Stint %{number}: %{changes}"
+      change: "%{column} → %{value}"
+      stints_unassigned:
+        one: "1 Stint unassigned."
+        other: "%{count} Stints unassigned."
+      columns:
+        driver_id: "Driver"
+        fuel_mode: "Fuel Mode"
+        change_tyres: "Change tyres"
+        pace_adjustment: "Pace Adjustment"
+        actual_end_at: "Actual End"
+        actual_laps: "Actual Laps"
+        actual_in_lap: "Actual In-Lap"
+      "yes": "yes"
+      "no": "no"
+      none: "none"
+
+  schedule:
+    warnings:
+      fuel_runs_out:
+        one: "Fuel runs out 1 lap before the flag: plan a fuel-save Stint or a splash"
+        other: "Fuel runs out %{count} laps before the flag: plan a fuel-save Stint or a splash"
+      not_open: "%{name} isn't open for all of this Stint"
+      too_many_in_a_row: "%{name} is on %{count} Stints in a row (most %{most})"
+
+  edit_lock:
+    refusal: "Someone else is editing"
+
+  shared:
+    copied: "Copied"
+    stint: "Stint"
+    unassigned: "Unassigned"
+    on_track: "On track"
+    your_stint: "Your Stint"
+    actual_laps: "Actual Laps"
+    in_lap: "In-Lap"
+    new_tyres_at_this_stop: "New tyres at this stop"
+    new_tyres_hint: "New tyres at the start of this Stint"
+    keep_the_same_tyres: "Keep the same tyres"
+    you: "%{name} (you)"
+    # Availability by status, as a half-hour or a Driver over a Stint says it; "clear" is a half-hour with none.
+    statuses:
+      open: "Open"
+      tentative: "Tentative"
+      blocked: "Blocked"
+      not_set: "Not set"
+      clear: "Clear"
+    time_of_day: "Time of Day %{time}"
+    # autosave_controller fills in %{reason}.
+    autosave:
+      saving: "Saving…"
+      saved: "Saved"
+      not_saved: "Not saved: %{reason}"
+      unreachable: "Couldn't reach the server"
+
+  layouts:
+    application:
+      title: "Race Planner"
+
+  races:
+    countdown:
+      green_flag: "Green Flag in %{time}"
+      chequered_flag: "Chequered Flag in %{time}"
+      finished: "Finished"
+    header:
+      pages:
+        schedule: "Schedule"
+        availability: "Availability"
+        drivers: "Drivers"
+        settings: "Settings"
+      hints:
+        schedule: "Every Stint, in order"
+        availability: "When each Driver can race"
+        drivers: "Reference Laps and time zones"
+        settings: "Race setup"
+      length: "%{hours} h"
+      length_with_minutes: "%{hours} h %{minutes} min"
+      race_value: "%{length} · %{green_flag} UTC"
+      fair_share_value: "%{laps} laps"
+      stats:
+        race: "Race"
+        stints: "Stints"
+        planned_laps: "Planned laps"
+        fair_share: "Fair Share"
+      all_races: "All Races"
+      races: "← Races"
+      save_status:
+        not_saved: "Your change wasn't saved"
+        change_not_saved: "1 change not saved"
+        # save_status_controller fills in %{count}.
+        changes_not_saved: "%{count} changes not saved"
+        saving: "Saving…"
+        saved: "Saved"
+        all_saved: "All changes saved"
+      schedule_summary: "Schedule summary"
+      who_is_viewing: "Who's viewing"
+      race_menu: "Race menu"
+      race_nav: "Race"
+      who_are_you: "Who are you?"
+      just_looking: "Just looking"
+      set: "Set"
+      share_link: "Share Link"
+      share_link_hint: "Anyone with it can see and edit the Race."
+      copy_link: "Copy"
+      copy: "Copy"
+      copy_hint: "A new race with these settings, Drivers, Reference Laps and Stint choices. Actuals and Availability aren't copied."
+      new_race_name: "New race name"
+      new_start_date: "New start date"
+      copy_race: "Copy race"
+      delete: "Delete"
+      delete_hint_html: "This deletes the race for everyone with the link. Type %{name} to confirm."
+      delete_race: "Delete race"
+      all_races_back: "← All Races"
+      race_pages: "Race pages"
+    index:
+      title: "Speed Bastards — Endurance Race Planner"
+      brand: "Speed Bastards"
+      create_race_plan_arrow: "Create Race Plan →"
+      create_race_plan_html: "⚑&nbsp;&nbsp;Create Race Plan"
+      eyebrow: "Endurance Sim-Racing Planner"
+      headline:
+        plan_every: "Plan Every"
+        lap: "Lap."
+        win_the: "Win The"
+        endurance: "Endurance."
+      intro_html: "Coordinate your sim-racing team with precision. Manage drivers, map availability windows, plan stints, calculate fuel, and sync IRL&nbsp;&amp;&nbsp;in-game time — all from one pit wall."
+      your_races: "Your races"
+      forget: "Forget"
+      forget_hint: "Remove from this browser only. The Share Link still works."
+      start_a_new_race: "Start a new Race"
+      preset_details: "%{hours}h · %{track} · %{date}"
+      custom_hint: "League or private race: type in its timing"
+      stats:
+        race_duration:
+          value: "24h+"
+          label: "Race Duration"
+        drivers_per_race:
+          value: "∞"
+          label: "Drivers Per Race"
+        time_sync:
+          value: "IRL+IG"
+          label: "Time Sync"
+        fuel_planning:
+          value: "0 DNFs"
+          label: "With Fuel Planning"
+      features:
+        eyebrow: "Everything You Need"
+        heading: "Built For"
+        heading_dim: "Endurance Teams"
+        driver_management:
+          title: "Driver Management"
+          text: "Build your team roster. Know exactly who's in your lineup before the lights go out."
+        availability_windows:
+          title: "Availability Windows"
+          text: "Mark drivers as open, tentative, or blocked. Never schedule someone who isn't at their rig."
+        stint_planner:
+          title: "Stint Planner"
+          text: "Map every stint from green flag to checkered. Assign drivers and lock in rotation before race day."
+        fuel_calculator:
+          title: "Fuel Calculator"
+          text: "Input your tank size and average lap time. We calculate pit windows so you never run dry mid-stint."
+        lap_calculations:
+          title: "Lap Calculations"
+          text: "Auto-calculate expected laps per stint. Track actual vs planned as the race unfolds in real time."
+        irl_and_in_game_time:
+          title: "IRL + In-Game Time"
+          text: "Track real-world and in-game clocks simultaneously. Keep pit crew and drivers perfectly synced."
+      steps:
+        eyebrow: "Simple Process"
+        heading: "From Setup"
+        heading_dim: "To Green Flag"
+        step_1:
+          title: "Create Your Race Plan"
+          text: "Set race duration, session start, green flag offset, and in-game clock. Your pit wall is open for business."
+        step_2:
+          title: "Add Drivers & Availability"
+          text: "Add each team driver and mark their availability windows. Know your lineup cold before you even queue up."
+        step_3:
+          title: "Plan Stints & Execute"
+          text: "Build the stint schedule, confirm fuel windows, verify lap counts. Hit green flag with a plan that holds all race long."
+      ready_to_race: "Ready to Race?"
+      stop_planning: "Stop planning in spreadsheets. Start winning with a proper pit wall."
+      footer_brand: "Speed Bastards Race Planner"
+      tagline: "Built for endurance. Designed for victory."
+    share:
+      title: "Share %{race}"
+      ready: "Your Race is ready"
+      intro: "Send the Share Link to your team. Anyone with it can open the Race and plan with you. This browser remembers the Race too."
+      share_link: "Share Link"
+      copy_link: "Copy link"
+      complete: "The Schedule is already complete: %{stints} with a Driver on each. Drivers can add their Reference Laps and Availability from the link."
+      open_schedule: "Open the Schedule →"
+    wizard:
+      steps:
+        event: "Event"
+        slot: "Time slot"
+        timing: "Timing"
+        car_class: "Car Class"
+        drivers: "Drivers"
+        stints: "Stints per turn"
+        review: "Review"
+        share: "Share"
+      questions:
+        event: "Which race are you planning?"
+        slot: "Which time slot?"
+        timing: "Race timing"
+        car_class: "Which Car Class?"
+        drivers: "Who's driving?"
+        stints: "How many Stints per turn?"
+        review: "Review the Schedule"
+    wizard_frame:
+      races: "← Races"
+      title: "New Race"
+      steps: "Steps"
+      so_far: "So far"
+    new:
+      title: "New Race"
+      next: "Next"
+      back: "Back"
+      create_race: "Create Race"
+      custom_race: "Custom race"
+      stint_count:
+        one: "%{count} Stint"
+        other: "%{count} Stints"
+      utc: "%{time} UTC"
+      hours: "%{hours}h"
+      car_class_summary: "%{name} · %{tank} L · %{lap}"
+      summary:
+        event: "Event"
+        length: "Length"
+        green_flag: "Green Flag"
+        time_of_day: "Time of Day"
+        car_class: "Car Class"
+        drivers: "Drivers"
+        per_turn: "Per turn"
+        schedule: "Schedule"
+      event:
+        intro: "Pick a Preset to fill in its timing and Time-of-Day Periods, soonest first. Your Race keeps its own copy, so you can change any of it later."
+        coming_up_next: "Coming up next"
+        details: "%{hours}h · %{track} · %{month}"
+        custom_hint: "Any league race or private event: fill in the timing yourself"
+      slot:
+        intro: "Sets Session Start, Green Flag and Time of Day at Green Flag. Shown in UTC and in your time."
+        green_flag: "Green Flag %{time}"
+        session_start: "Session Start %{time} UTC"
+        time_of_day: "Time of Day at Green Flag %{time}"
+        custom_intro: "A custom race has no Preset, so fill in the timing yourself. All times in UTC."
+        race_name: "Race name"
+        session_start_label: "Session Start"
+        green_flag_label: "Green Flag"
+        hours_label: "Length (hours)"
+        time_of_day_label: "Time of Day at Green Flag"
+        pick_event: "Pick an Event first."
+      car_class:
+        intro: "Fills in rough figures so the Schedule is believable straight away. Change them now, or later in Settings once you've measured your own."
+        figures: "%{tank} L tank · %{fuel} L/lap · %{lap}"
+        fuel_tank: "Tank size (L)"
+        fuel_per_lap: "Fuel per lap (L)"
+        pit_stop_seconds: "Pit stop time (s)"
+        typical_lap: "Typical lap (m:ss.s)"
+      drivers:
+        intro: "List them in the order they'll take turns. A typical lap is optional: leave it blank to use the Car Class's %{lap}, and replace it with Reference Laps later."
+        lap: "lap"
+        name: "Name"
+        time_zone: "Time zone"
+        typical_lap: "Typical lap"
+        name_label: "Driver %{number} name"
+        name_placeholder: "Driver name"
+        time_zone_label: "Driver %{number} time zone"
+        typical_lap_label: "Driver %{number} typical lap"
+        remove: "Remove Driver %{number}"
+        add: "+ Add a Driver"
+      stints:
+        intro: "The Drivers take turns in the order you listed them, each doing this many Stints in a row. Availability isn't used here: the Schedule warns about clashes once Drivers fill it in."
+        label: "Stints per turn"
+        short: "Short turns, more changes"
+        usual: "The usual choice"
+        long: "Long turns, fewer changes"
+      review:
+        intro: "This is exactly what will be created: %{stints} to the Chequered Flag. Nothing is saved until you press Create Race."
+        driver: "%{name} · %{stints} · %{laps} laps"
+        number: "#"
+        driver_column: "Driver"
+        start: "Start (UTC)"
+        planned_end: "Planned End"
+        laps: "Laps"
+        lap_time: "Lap Time"
+        no_schedule: "Can't make a Schedule yet: %{error}"
+    edit:
+      title: "Settings – %{race}"
+      race_settings: "Race settings"
+      periods: "Time-of-Day Periods"
+      periods_hint: "How much slower (or, below zero, faster) laps run at each time of day. Each period lasts until the next one starts; the last carries on past midnight."
+      name: "Name"
+      start: "Start"
+      ends: "→ %{time}"
+      percent_slower: "% slower"
+      remove: "Remove"
+      add_period: "Add period"
+    settings_form:
+      race_name: "Race name"
+      untitled_race: "Untitled Race"
+      timing: "Timing"
+      session_start: "Session Start"
+      session_start_hint: "When the race session opens"
+      green_flag: "Green Flag"
+      green_flag_hint: "When racing starts"
+      utc: "%{title} (UTC)"
+      date: "%{title} date"
+      time: "%{title} time"
+      duration: "Duration"
+      duration_hours: "Duration hours"
+      duration_minutes: "Duration minutes"
+      hours_unit: "h"
+      minutes_unit: "min"
+      seconds_unit: "s"
+      green_flag_time_of_day: "Time of Day at Green Flag"
+      green_flag_time_of_day_hint: "In-sim clock; iRacing shows it when the race session starts"
+      fuel_and_pits: "Fuel & pits"
+      fuel_tank: "Tank size (L)"
+      fuel_per_lap: "Fuel per lap, standard (L)"
+      fuel_save_fuel_per_lap: "Fuel per lap, fuel-save (L)"
+      optional: "Optional"
+      pit_stop_time: "Pit stop time"
+      tyre_change_time: "Tyre change time"
+      tyre_change_time_hint: "Extra time when a Stint changes tyres. Optional"
+      minutes: "%{title} minutes"
+      seconds: "%{title} seconds"
+      advanced: "Advanced"
+      fuel_save_percent_slower: "Fuel-save laps are slower by (%)"
+      fuel_save_percent_slower_hint: "Used for Drivers who haven't entered a fuel-save lap time. Leave it unless your team has measured its own."
+
+  fuel_modes:
+    standard: "standard"
+    fuel_save: "fuel-save"
+
+  drivers:
+    fields:
+      colour: "Colour"
+      name: "Name"
+      time_zone: "Time zone"
+      max_stints_in_a_row: "Max Stints in a row"
+      stints_in_a_row_max: "Stints in a row max"
+    index:
+      title: "Drivers – %{race}"
+      drivers: "Drivers"
+      intro: "Everyone who may drive. Time zone is where the Driver is, for showing them times in their own Local Time. Leave the Stints limit empty for no limit."
+      lap_times: "Lap times"
+      remove: "Remove"
+      remove_confirm: "Remove %{name}? Their Stints become unassigned and their availability is deleted."
+      add_driver: "Add driver"
+    show:
+      title: "%{driver} – %{race}"
+      drivers: "← Drivers"
+      lap_times: "Lap Times"
+      intro: "Type Reference Laps as m:ss.sss, e.g. 1:58.8. Empty cells are estimated from the nearest Reference Lap and shown in grey italics; clear a cell to go back to its estimate."
+      period: "Time-of-Day Period"
+      period_hours: "%{from}–%{to}"
+      cell: "%{period} %{fuel_mode}"
+      lap_time_format: "m:ss.sss"
+      lap_time_hint: "m:ss.sss, e.g. 1:58.8"
+      estimated: "Estimated"
+      est: "est."
+    # Driver#enter_reference_laps's errors.
+    reference_laps:
+      cell_error: "%{period} %{fuel_mode}: %{error}"
+      needs_standard: "%{name} is on a Stint, so needs at least one standard Reference Lap"
+
+  stints:
+    on_plan: "on plan"
+    off_plan: "%{minutes} min"
+    index:
+      title: "Schedule – %{name}"
+      stints: "Stints"
+      no_schedule: "No schedule yet"
+      no_schedule_hint: "Add a Driver with a standard Reference Lap to fill the race with Stints."
+      drivers: "Drivers"
+      phone_hint: "Tap a Stint to change its Driver, Fuel Mode, tyres or Pace Adjustment. Changes save as you make them."
+      change_saved: "Change saved"
+      your_stints: "Your Stints (%{name})"
+      help: "No Save buttons: changes save as you make them. Pace Adjustment saves on Enter or when you leave it; Esc restores the last saved value. Arrow keys move between cells. Record the Actual End (when the car rejoins) to move every later Stint."
+    grid:
+      schedule: "Schedule"
+      columns:
+        stint_driver: "Stint · Driver"
+        fuel: "Fuel"
+        tyres: "Tyres"
+        pace_adjustment: "Pace adj. (s)"
+        start: "Start (UTC)"
+        planned_end: "Planned end"
+        time_of_day: "Time of day"
+        laps: "Laps"
+        lap_time: "Lap time"
+        local: "Driver's local"
+        actual_end: "Actual end"
+        actual_laps: "Actual laps"
+        in_lap: "In-lap"
+        warnings: "Warnings"
+        status: "Status"
+      no_driver: "No Driver"
+      fuel_to_the_flag: "Fuel to the flag: %{fuel}"
+      fuel_for_mode: "%{mode} %{litres} L (%{with_margin} L with a lap spare)"
+      driver_for: "Driver for Stint %{number}"
+      fuel_save_for: "Fuel-save for Stint %{number}"
+      standard: "STD"
+      fuel_save: "SAVE"
+      change_tyres_for: "Change tyres for Stint %{number}"
+      pace_adjustment_for: "Pace Adjustment for Stint %{number}"
+      laps_to_flag: "%{laps} → flag"
+      actual_end_date_for: "Actual End date for Stint %{number}"
+      actual_end_for: "Actual End for Stint %{number}"
+      actual_laps_for: "Actual Laps for Stint %{number}"
+      actual_in_lap_for: "Actual In-Lap for Stint %{number}"
+    phone_stint:
+      done_badge: "Done"
+      no_driver_yet: "No Driver yet"
+      laps: "%{laps} laps"
+      laps_to_flag: "%{laps} laps to flag"
+      tyres: "Tyres"
+      pace: "Pace %{seconds} s"
+      stint: "Stint %{number}"
+      stint_of: "Stint %{number} of %{total}"
+      utc_times: "%{from}–%{to} UTC"
+      done: "Done"
+      driver: "Driver"
+      fuel_mode: "Fuel Mode"
+      same_tyres: "Same tyres"
+      new_tyres: "New tyres"
+      pace_adjustment: "Pace Adj. (s)"
+      laps_heading: "Laps"
+      to_flag: "%{laps} to flag"
+      lap_time: "Lap Time"
+      drivers_time: "%{name}'s time"
+      local_time: "Local Time"
+      actual_end: "Actual End"
+      actual_end_date: "Actual End date"
+    race_day:
+      race_day: "Race day"
+      now: "Now"
+      clock_utc_html: "%{clock} UTC"
+      on_track_stint: "On track · Stint %{number}"
+      of_now_html: " of %{total} · Now %{clock} UTC"
+      change_tyres: "Change tyres"
+      no_tyres: "No tyres"
+      planned_end_at: "Planned End %{time}"
+      started: "Started"
+      planned_end: "Planned End"
+      expected_laps: "Expected laps"
+      ideal_in_lap: "Ideal In-Lap"
+      stint_progress: "Stint progress"
+      about_lap: "About lap %{lap} of %{laps}"
+      ideal_in_lap_phone: " · Ideal In-Lap %{lap}"
+      one_lap_fewer: "One lap fewer"
+      one_lap_more: "One lap more"
+      different_time: "Enter a different time"
+      rejoined_at: "Actual End (UTC, hh:mm:ss)"
+      rejoined_at_title: "24-hour UTC time, e.g. 19:33:48"
+      car_rejoined: "Car rejoined"
+      record_stop: "Record Stint %{number}'s stop?"
+      actual_end_utc: "Actual End (UTC)"
+      cancel: "Cancel"
+      confirm: "Confirm"
+      next: "Next"
+      next_stint: "Next · Stint %{number} · %{time} UTC"
+      in_the_car_by: "in the car by %{time}"
+      coming_up: "Coming up"
+      times_utc: "%{from}–%{to} UTC"
+      recorded_stops: "Recorded stops"
+      stop_laps: "%{laps} laps · %{time}"
+      jump_to_schedule: "Jump to the full Schedule ↓"
+      race_day_dot: "Race day · "
+      green_flag_in: "Green Flag in"
+      first_stint_phone_html: "First Stint: %{name}, in the car by %{time}"
+      first_stint: "First Stint"
+      in_the_car_by_at: "in the car by %{time} · %{session_start}"
+      controls_hint: "Race controls appear here at the Green Flag. The Schedule below stays editable."
+    summary:
+      fair_share: "Fair Share"
+      stints_and_laps:
+        one: "1 Stint · %{laps} laps"
+        other: "%{count} Stints · %{laps} laps"
+      below_fair_share: "Below Fair Share"
+      fair_share_met: "Fair Share met"
+      below: "Below (%{laps})"
+    undo_toast:
+      undo: "Undo"
+
+  driver_availabilities:
+    index:
+      title: "Availability – %{name}"
+      no_drivers: "No drivers yet"
+      no_drivers_hint: "Add Drivers first, then mark when each can drive."
+      add_drivers: "Add Drivers"
+    lanes:
+      tool: "Tool"
+      stints: "Stints"
+      stints_hint: "Drag a Stint to another lane, or click it to edit it"
+      availability_hint: "Click or drag along a lane to set Availability"
+      unassign_all_stints: "Unassign all Stints"
+      clock: "Clock"
+      real_time: "Real Time (UTC)"
+      my_local_time: "My Local Time"
+      unassign_all_title:
+        one: "Unassign all 1 Stint?"
+        other: "Unassign all %{count} Stints?"
+      unassign_all_text: "Every Stint moves to Unassigned, for everyone with the Share Link. Availability, Fuel Mode, tyres and Pace Adjustments stay as they are. You can undo this straight afterwards."
+      cancel: "Cancel"
+      unassign_all: "Unassign all"
+      your_time: "Your time (%{zone})"
+      time_of_day: "Time of Day"
+      time_of_day_hint: "Time of Day at the track, in the game"
+      stint_count:
+        one: "1 Stint"
+        other: "%{count} Stints"
+      need_a_driver: "%{count} need a Driver"
+      slot_label: "%{name} %{time} UTC (%{local}): %{status}"
+      stint_title: "Stint %{number}: %{from}–%{to} UTC"
+      stint_title_fuel_save: "Stint %{number}: %{from}–%{to} UTC, fuel-save"
+      click_a_stint: "Click a Stint to edit it."
+      your_lane_first: "Your lane comes first."
+      help: "Pick Open, Tentative, Blocked or Clear, then click or drag along a lane, 30 minutes at a time. Pick \"Stints\" to drag a Stint onto another Driver's lane, or click it to edit it in the panel (the panel's Driver buttons do the same without a mouse). A red bottom edge marks a Stint with a warning, such as its Driver not being open."
+      # What a lane says while a Stint is dragged over it, and the chip above the block (lanes_controller fills in %{lane}).
+      verdicts:
+        open: "Open: drop here"
+        tentative: "Tentative for part of this Stint"
+        blocked: "Blocked for part of this Stint"
+        not_set: "No Availability filled in"
+        unassigned: "No Driver: this Stint will need one"
+      drag_labels:
+        open: "%{lane}: open"
+        tentative: "%{lane}: tentative"
+        blocked: "%{lane}: blocked"
+        not_set: "%{lane}: not set"
+        unassigned: "Unassigned: no Driver"
+    phone:
+      all_set: "All set"
+      hours_not_set: "%{hours} h not set"
+      team_availability: "Team Availability"
+      times_in: "Times in %{zone} (UTC%{offset}) · tap a Driver to edit"
+      everyones_availability: "Everyone's Availability"
+      driver_summary: "%{name}: %{hours}, %{stints}"
+      stint_count:
+        one: "1 Stint"
+        other: "%{count} Stints"
+      edit_availability_for: "Edit Availability for"
+      you: "You"
+      editing_yours: "Editing your Availability"
+      editing_theirs: "Editing %{name}'s Availability · they'll see you changed it"
+      status_to_set: "Status to set"
+      fill_a_range: "Fill a range"
+      slot_label: "%{time}: %{status}"
+      slot_label_night: ", Night"
+      slot_label_stint: ", Stint %{number}"
+      stint_number: "Stint %{number}"
+      help: "Pick a colour, then tap half-hours. Fill a range: tap a start and an end. Every tap saves and shows for the whole team."
+      # phone_lanes_controller fills in %{status}.
+      hints:
+        tap: "Tap a half-hour to make it %{status}"
+        tap_last: "Now tap the last one to fill with %{status}"
+        tap_first: "Tap the first half-hour"
+    stint_panel:
+      heading:
+        one: "Stint %{number} · 1 lap of %{lap_time}"
+        other: "Stint %{number} · %{count} laps of %{lap_time}"
+      heading_to_flag:
+        one: "Stint %{number} · 1 lap of %{lap_time} → flag"
+        other: "Stint %{number} · %{count} laps of %{lap_time} → flag"
+      utc_times: "%{from} → %{to} UTC"
+      driver_availability: "Driver · Availability for this Stint"
+      not_filled_in: "Not filled in"
+      fuel_mode: "Fuel Mode"
+      pace_adjustment: "Pace Adjustment (s/lap, from this Stint on)"

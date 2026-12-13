@@ -11,7 +11,7 @@ class LiveUpdatesTest < ApplicationSystemTestCase
 
     within_window open_new_window do
       visit race_drivers_url(race)
-      within("#driver_#{drivers(:one).id}") do
+      within("#driver_#{drivers(:one).token}") do
         fill_in "Name", with: "Alexandra\n"
         assert_text "Saved"
       end

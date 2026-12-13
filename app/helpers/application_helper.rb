@@ -20,6 +20,13 @@ module ApplicationHelper
     format("%d:%06.3f", minutes, rest).sub(/0{1,2}\z/, "")
   end
 
+  # An autosaving form's data attributes, with autosave_controller's wording from en.yml.
+  def autosave_data
+    { controller: "autosave", action: "change->autosave#save keydown->autosave#keydown",
+      autosave_texts_value: { saving: t("shared.autosave.saving"), saved: t("shared.autosave.saved"),
+                              notSaved: t("shared.autosave.not_saved"), unreachable: t("shared.autosave.unreachable") } }
+  end
+
   # A typed 24-hour "HH:MM" box: browsers' time pickers are slow and may show AM/PM.
   def hh_mm_field(form, attribute, value:, **options)
     form.text_field attribute, value: value.respond_to?(:strftime) ? value.strftime("%H:%M") : value,

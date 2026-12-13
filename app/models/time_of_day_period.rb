@@ -3,6 +3,7 @@ class TimeOfDayPeriod < ApplicationRecord
   include FactorAsPercent
 
   belongs_to :race
+  has_secure_token :token
   # Runs before the Reference Laps go, so it can still see them.
   before_destroy :keep_a_standard_reference_lap_for_drivers_on_stints, unless: :destroyed_by_association
   has_many :reference_laps, dependent: :destroy
@@ -11,8 +12,12 @@ class TimeOfDayPeriod < ApplicationRecord
   factor_as_percent :factor, as: :percent_slower
 
   validates :name, :start_time_of_day, presence: true
-  validates :start_time_of_day, uniqueness: { scope: :race_id, message: "already starts another period" }
+  validates :start_time_of_day, uniqueness: { scope: :race_id }
   validates :factor, numericality: { greater_than: 0 }
+
+  # Named by token, never the database ID (ADR 0001): paths, forms and dom_id all go through these.
+  def to_param = token
+  def to_key = [ token ]
 
   private
 
@@ -23,7 +28,7 @@ class TimeOfDayPeriod < ApplicationRecord
     end
     return if stranded.empty?
 
-    errors.add(:base, "#{stranded.map(&:name).to_sentence} #{stranded.one? ? "is" : "are"} on a Stint and would have no standard Reference Lap left")
+    errors.add(:base, :stranded_drivers, names: stranded.map(&:name).to_sentence, count: stranded.size)
     throw :abort
   end
 end

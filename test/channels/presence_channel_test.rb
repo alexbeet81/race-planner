@@ -6,15 +6,15 @@ class PresenceChannelTest < ActionCable::Channel::TestCase
   setup { @race = races(:one) }
 
   test "joining announces this browser's Driver to the Race's stream" do
-    assert_broadcast_on("presence:#{@race.token}", joined: { id: "tab1", driver_id: drivers(:one).id, name: "Alex",
+    assert_broadcast_on("presence:#{@race.token}", joined: { id: "tab1", driver: drivers(:one).token, name: "Alex",
                                                              colour: "#f472b6", doing: "Stints" }) do
-      subscribe race: @race.token, id: "tab1", doing: "Stints", driver: drivers(:one).id
+      subscribe race: @race.token, id: "tab1", doing: "Stints", driver: drivers(:one).token
     end
     assert_has_stream "presence:#{@race.token}"
   end
 
   test "just looking is anonymous, and leaving says so" do
-    subscribe race: @race.token, id: "tab2", doing: "Drivers", driver: drivers(:two).id # another Race's Driver
+    subscribe race: @race.token, id: "tab2", doing: "Drivers", driver: drivers(:two).token # another Race's Driver
     assert_broadcast_on("presence:#{@race.token}", left: "tab2") { unsubscribe }
   end
 

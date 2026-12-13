@@ -41,7 +41,7 @@ export default class extends Controller {
 
   saved({ detail: { ok, conflict, reason } }) {
     this.pending = Math.max(0, this.pending - 1)
-    const notSaved = reason ? this.textsValue.notSavedReason.replace("%{reason}", reason) : this.textsValue.notSaved
+    const notSaved = reason ? this.textsValue.notSavedReason.replace("%{reason}", () => reason) : this.textsValue.notSaved
     this.refusal = !ok && (conflict ? this.textsValue.refusal : notSaved)
     this.justSaved = ok
     clearTimeout(this.timer)

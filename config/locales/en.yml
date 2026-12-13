@@ -127,7 +127,7 @@ en:
       not_set: "Not set"
       clear: "Clear"
     time_of_day: "Time of Day %{time}"
-    # autosave_controller fills in %{reason}.
+    # autosave_controller and save_status_controller fill in %{reason}.
     autosave:
       saving: "Saving…"
       saved: "Saved"

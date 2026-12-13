@@ -138,10 +138,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
           <p style="margin: 0 0 16px; color: #a1a1aa">Send the Race Link to your team. Anyone with it can open the Race and plan with you. This browser remembers the Race too.</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <input readOnly="{{ true }}" value="https://raceplanner.app/races/k3Jx9qP2vT" aria-label="Race Link" style="flex: 1; min-width: 240px; background: #18181b; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 10px; font-size: 16px">
-            <button onClick="{{copy}}" style="min-height: 44px; background: #facc15; color: #0b0b0d; border: 0; border-radius: 6px; padding: 8px 18px; font-weight: 600; cursor: pointer">{{copyText}}</button>
+            <button onClick="{{copy}}" style="min-height: 44px; background: transparent; color: #d4d4d8; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px 18px; cursor: pointer">{{copyText}}</button>
           </div>
           <p style="margin: 16px 0 0; color: #d4d4d8">The Schedule is already complete: {{plan.count}} Stints with a Driver on each. Drivers can add their Reference Laps and Availability from the link.</p>
-          <a href="Main-TimingBoard.dc.html" style="display: inline-block; margin-top: 12px">Open the Schedule →</a>
+          <a href="Main-TimingBoard.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; margin-top: 16px; background: #facc15; color: #0b0b0d; border-radius: 6px; padding: 8px 22px; font-weight: 600; text-decoration: none">Open the Schedule →</a>
         </sc-if>
 
         <div style="display: flex; gap: 10px; margin-top: 24px">

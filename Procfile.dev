@@ -1,2 +1,3 @@
 web: bin/rails server --no-log-to-stdout
 css: bin/rails tailwindcss:watch
+log: tail -F log/development.log

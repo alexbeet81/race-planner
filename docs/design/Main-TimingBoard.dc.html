@@ -8,8 +8,10 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
 <style>
+nav a,nav button{font-family:'IBM Plex Mono',monospace !important;letter-spacing:.06em}
+thead th{font-family:'IBM Plex Mono',monospace !important;text-transform:uppercase;font-size:11px !important;letter-spacing:.08em}
 body{margin:0;background:#0b0b0d}
 a{color:#38bdf8}a:hover{color:#7dd3fc}
 select,button,input{font:inherit}
@@ -21,7 +23,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
 @keyframes flash{from{background:#38bdf833}to{background:transparent}}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: Inter, sans-serif; font-size: 14px; position: relative; font-variant-numeric: tabular-nums">
+<div style="min-height: 100vh; background: #0b0b0d; color: #e4e4e7; font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; position: relative; font-variant-numeric: tabular-nums">
 
   <header style="background: #141416; border-bottom: 1px solid #26262a; padding: 10px max(2vw,16px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 32px">
     <div style="display: flex; align-items: center; gap: 14px">
@@ -33,7 +35,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
       <div>
         <div style="font-size: 13px; color: #a1a1aa"><a href="#" style="color: #a1a1aa; text-decoration: none">← Races</a> · Le Mans 24 · Team Beet · Plan</div>
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
-          <span style="font-family: Inter, sans-serif; font-weight: 600; font-size: 24px; color: #fff; line-height: 1.15">{{countdown}}</span>
+          <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 24px; color: #fff; line-height: 1.15"><span style="font-family: 'IBM Plex Mono', monospace">{{countdown}}</span></span>
           <span role="status" style="{{saveStyle}}">{{saveText}}</span>
         </div>
       </div>
@@ -43,7 +45,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
       <sc-for list="{{stats}}" as="st" hint-placeholder-count="5">
         <div>
           <dt style="font-size: 12px; color: #a1a1aa">{{st.label}}</dt>
-          <dd style="margin: 0; font-size: 16px; color: #fff; font-weight: 500">{{st.value}}</dd>
+          <dd style="margin: 0; font-size: 16px; color: #fff; font-weight: 500"><span style="font-family: 'IBM Plex Mono', monospace">{{st.value}}</span></dd>
         </div>
       </sc-for>
     </dl>
@@ -54,13 +56,13 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
     </div>
   </header>
 
-  <nav aria-label="Race" style="background: #0b0b0d; border-bottom: 1px solid #26262a; padding: 0 max(2vw,16px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-family: Inter, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: 15px">
+  <nav aria-label="Race" style="background: #0b0b0d; border-bottom: 1px solid #26262a; padding: 0 max(2vw,16px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: 15px">
     <a href="Main-TimingBoard.dc.html" aria-current="page" style="padding: 12px 16px; color: #38bdf8; border-bottom: 2px solid #38bdf8; text-decoration: none">Schedule</a>
     <a href="Timeline-TimingBoard.dc.html" style="padding: 12px 16px; color: #d4d4d8; text-decoration: none; border-bottom: 2px solid transparent">Availability</a>
     <a href="#" style="padding: 12px 16px; color: #d4d4d8; text-decoration: none; border-bottom: 2px solid transparent">Drivers</a>
     <a href="#" style="padding: 12px 16px; color: #d4d4d8; text-decoration: none; border-bottom: 2px solid transparent">Settings</a>
     <div style="flex: 1"></div>
-    <div role="group" aria-label="Preview the page at" style="display: flex; align-items: center; gap: 4px; font-family: Inter, sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; color: #71717a; padding: 6px 0">
+    <div role="group" aria-label="Preview the page at" style="display: flex; align-items: center; gap: 4px; font-family: 'IBM Plex Sans Condensed', sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; color: #71717a; padding: 6px 0">
       <button onClick="{{simulate}}" style="background: transparent; color: #38bdf8; border: 1px solid #38bdf855; border-radius: 6px; padding: 4px 10px; cursor: pointer; min-height: 32px; margin-right: 12px">Simulate a teammate's edit</button>
       <span style="padding-right: 4px">Preview:</span>
       <sc-for list="{{phases}}" as="ph" hint-placeholder-count="3">
@@ -74,7 +76,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
       <div style="background: #141416; border: 1.5px solid {{first.colour}}; border-radius: 8px; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: center">
         <div>
           <div style="font-size: 12px; color: #a1a1aa">Green Flag in</div>
-          <div style="font-weight: 500; font-size: 36px; color: #fff; line-height: 1.1; letter-spacing: -.01em">{{greenIn}}</div>
+          <div style="font-weight: 500; font-size: 36px; color: #fff; line-height: 1.1; letter-spacing: -.01em"><span style="font-family: 'IBM Plex Mono', monospace">{{greenIn}}</span></div>
         </div>
         <div>
           <div style="font-size: 12px; color: #a1a1aa">First Stint</div>
@@ -82,7 +84,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
             <span style="display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: {{first.colour}}; color: #0b0b0d; font-weight: 600; font-size: 15px">1</span>
             <span style="font-weight: 600; font-size: 24px; color: #fff; line-height: 1.1">{{first.driver}}</span>
           </div>
-          <div style="font-size: 13px; color: #d4d4d8">in the car by {{first.local}} {{first.zone}} · 12:00 UTC</div>
+          <div style="font-size: 13px; color: #d4d4d8">in the car by <span style="font-family: 'IBM Plex Mono', monospace">{{first.local}}</span> {{first.zone}} · <span style="font-family: 'IBM Plex Mono', monospace">12:00</span> UTC</div>
         </div>
         <div style="flex: 1"></div>
         <div style="font-size: 13px; color: #a1a1aa; max-width: 340px">Race controls appear here at the Green Flag. The plan below stays editable.</div>
@@ -95,48 +97,48 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
       <div style="display: flex; flex-wrap: wrap; gap: 12px">
         <section aria-label="On track" style="flex: 3 1 560px; min-width: 0; background: #141416; border: 1.5px solid {{cur.colour}}; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #a1a1aa">
-            <span>On track · Stint {{cur.num}} of 27 · Now {{rnow}} UTC</span>
+            <span>On track · Stint <span style="font-family: 'IBM Plex Mono', monospace">{{cur.num}}</span> of 27 · Now <span style="font-family: 'IBM Plex Mono', monospace">{{rnow}}</span> UTC</span>
             <span>{{cur.extra}}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 12px">
-            <span style="display: inline-grid; place-items: center; min-width: 38px; height: 36px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; background: {{cur.colour}}; color: #0b0b0d; font-weight: 600; font-size: 18px">{{cur.num}}</span>
+            <span style="display: inline-grid; place-items: center; min-width: 38px; height: 36px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; background: {{cur.colour}}; color: #0b0b0d; font-weight: 600; font-size: 18px"><span style="font-family: 'IBM Plex Mono', monospace">{{cur.num}}</span></span>
             <span style="font-weight: 600; font-size: 34px; color: #fff; line-height: 1.1; letter-spacing: -.01em">{{cur.driver}}</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
-            <div><div style="font-size: 12px; color: #a1a1aa">Started</div><div style="font-size: 20px; color: #fff">{{cur.start}}</div></div>
-            <div><div style="font-size: 12px; color: #a1a1aa">Planned End</div><div style="font-size: 20px; color: #facc15">{{cur.end}}</div></div>
-            <div><div style="font-size: 12px; color: #a1a1aa">Expected laps</div><div style="font-size: 20px; color: #fff">{{cur.laps}}</div></div>
-            <div><div style="font-size: 12px; color: #a1a1aa">Ideal In-Lap</div><div style="font-size: 20px; color: #fff">{{cur.inLap}}</div></div>
+            <div><div style="font-size: 12px; color: #a1a1aa">Started</div><div style="font-size: 20px; color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{cur.start}}</span></div></div>
+            <div><div style="font-size: 12px; color: #a1a1aa">Planned End</div><div style="font-size: 20px; color: #facc15"><span style="font-family: 'IBM Plex Mono', monospace">{{cur.end}}</span></div></div>
+            <div><div style="font-size: 12px; color: #a1a1aa">Expected laps</div><div style="font-size: 20px; color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{cur.laps}}</span></div></div>
+            <div><div style="font-size: 12px; color: #a1a1aa">Ideal In-Lap</div><div style="font-size: 20px; color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{cur.inLap}}</span></div></div>
           </div>
           <div style="height: 6px; background: #26262a; border-radius: 6px"><div style="{{progress}}"></div></div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; border-top: 1px solid #26262a; padding-top: 12px">
             <span id="tb-laps" style="font-size: 14px; color: #d4d4d8">Actual Laps</span>
             <div role="group" aria-labelledby="tb-laps" style="display: flex; align-items: center; gap: 4px">
               <button onClick="{{lapsDown}}" aria-label="One lap fewer" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">−</button>
-              <span aria-live="polite" style="min-width: 44px; text-align: center; font-family: Inter, sans-serif; font-weight: 600; font-size: 26px; color: #fff">{{rlaps}}</span>
+              <span aria-live="polite" style="min-width: 44px; text-align: center; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 26px; color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{rlaps}}</span></span>
               <button onClick="{{lapsUp}}" aria-label="One lap more" style="width: 44px; height: 44px; border-radius: 8px; background: #26262a; color: #fff; border: 0; font-size: 22px; cursor: pointer">+</button>
             </div>
             <div style="flex: 1"></div>
             <button onClick="{{other}}" style="min-height: 44px; background: transparent; border: 0; color: #38bdf8; cursor: pointer; text-decoration: underline">Enter a different time</button>
-            <button onClick="{{tap}}" style="min-height: 56px; min-width: 240px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase; cursor: pointer">Car rejoined</button>
+            <button onClick="{{tap}}" style="min-height: 56px; min-width: 240px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase; cursor: pointer">Car rejoined</button>
           </div>
         </section>
         <div style="flex: 2 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
           <section aria-label="Next" style="background: #141416; border: 1.5px solid {{next.colour}}; border-radius: 8px; padding: 12px 16px">
-            <div style="font-size: 12px; color: #a1a1aa">Next · Stint {{next.num}} · {{next.start}} UTC</div>
+            <div style="font-size: 12px; color: #a1a1aa">Next · Stint <span style="font-family: 'IBM Plex Mono', monospace">{{next.num}}</span> · <span style="font-family: 'IBM Plex Mono', monospace">{{next.start}}</span> UTC</div>
             <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
-              <span style="display: inline-flex; align-items: center; gap: 10px"><span style="display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: {{next.colour}}; color: #0b0b0d; font-weight: 600; font-size: 15px">{{next.num}}</span><span style="font-weight: 600; font-size: 22px; color: #fff">{{next.driver}}</span></span>
-              <span style="font-size: 14px; color: #fff">in the car by {{next.local}} {{next.zone}}</span>
+              <span style="display: inline-flex; align-items: center; gap: 10px"><span style="display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: {{next.colour}}; color: #0b0b0d; font-weight: 600; font-size: 15px"><span style="font-family: 'IBM Plex Mono', monospace">{{next.num}}</span></span><span style="font-weight: 600; font-size: 22px; color: #fff">{{next.driver}}</span></span>
+              <span style="font-size: 14px; color: #fff">in the car by <span style="font-family: 'IBM Plex Mono', monospace">{{next.local}}</span> {{next.zone}}</span>
             </div>
           </section>
           <section aria-label="Recorded" style="background: #141416; border: 1px solid #26262a; border-radius: 8px; padding: 4px 16px 8px">
-            <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; text-transform: uppercase; color: #a1a1aa; padding: 8px 0">Recorded stops</div>
+            <div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 14px; text-transform: uppercase; color: #a1a1aa; padding: 8px 0">Recorded stops</div>
             <sc-for list="{{done}}" as="d" hint-placeholder-count="3">
               <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid #26262a; font-size: 13px">
-                <span style="color: #a1a1aa; width: 30px">#{{d.num}}</span>
+                <span style="color: #a1a1aa; width: 30px">#<span style="font-family: 'IBM Plex Mono', monospace">{{d.num}}</span></span>
                 <span style="color: #fff; flex: 1">{{d.driver}}</span>
-                <span style="color: #d4d4d8">{{d.laps}} laps · {{d.end}}</span>
-                <span style="color: {{d.deltaColour}}; width: 80px; text-align: right">{{d.delta}}</span>
+                <span style="color: #d4d4d8"><span style="font-family: 'IBM Plex Mono', monospace">{{d.laps}}</span> laps · <span style="font-family: 'IBM Plex Mono', monospace">{{d.end}}</span></span>
+                <span style="color: {{d.deltaColour}}; width: 80px; text-align: right"><span style="font-family: 'IBM Plex Mono', monospace">{{d.delta}}</span></span>
               </div>
             </sc-for>
           </section>
@@ -149,7 +151,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
     <sc-for list="{{share}}" as="s" hint-placeholder-count="4">
       <div style="background: #141416; border: 1px solid #26262a; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; min-width: 0">
         <span style="{{s.code}}">{{s.short}}</span>
-        <span style="color: #fff; font-weight: 500; font-size: 13px; white-space: nowrap">{{s.stints}} Stints · {{s.laps}} laps</span>
+        <span style="color: #fff; font-weight: 500; font-size: 13px; white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">{{s.stints}}</span> Stints · <span style="font-family: 'IBM Plex Mono', monospace">{{s.laps}}</span> laps</span>
         <span style="flex: 1; min-width: 40px; height: 4px; background: #26262a; border-radius: 2px"><span style="{{s.bar}}"></span></span>
         <span style="{{s.pill}}">{{s.okText}}</span>
       </div>
@@ -185,7 +187,7 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
             <tr style="{{r.rowStyle}}">
               <td style="padding: 5px 12px">
                 <span style="position: relative; display: inline-flex; align-items: stretch; height: 32px">
-                <span style="{{r.numStyle}}">{{r.num}}</span>
+                <span style="{{r.numStyle}}"><span style="font-family: 'IBM Plex Mono', monospace">{{r.num}}</span></span>
                 <select data-r="{{r.i}}" data-c="0" aria-label="Driver for Stint {{r.num}}" value="{{r.driver}}" onChange="{{r.onDriver}}" style="{{r.driverStyle}}">
                   <sc-for list="{{r.opts}}" as="o"><option value="{{o.v}}">{{o.l}}</option></sc-for>
                 </select>
@@ -209,21 +211,21 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
                 </label>
               </td>
               <td style="padding: 5px 8px">
-                <input data-r="{{r.i}}" data-c="3" inputMode="decimal" aria-label="Pace Adjustment for Stint {{r.num}}, seconds per lap" aria-invalid="{{r.paceBad}}" value="{{r.pace}}" placeholder="0.0" onChange="{{r.onPaceType}}" onBlur="{{r.onPaceSave}}" onKeyDown="{{r.onPaceKey}}" style="{{r.paceStyle}}">
+                <input data-r="{{r.i}}" data-c="3" inputMode="decimal" aria-label="Pace Adjustment for Stint {{r.num}}, seconds per lap" aria-invalid="{{r.paceBad}}" value="{{r.pace}}" placeholder="0.0" onChange="{{r.onPaceType}}" onBlur="{{r.onPaceSave}}" onKeyDown="{{r.onPaceKey}}" style="font-family: 'IBM Plex Mono', monospace; {{r.paceStyle}}">
                 <div style="font-size: 12px; color: #f87171">{{r.paceError}}</div>
               </td>
-              <td style="padding: 5px 8px; text-align: right; color: #fff; font-weight: 500; white-space: nowrap">{{r.start}}</td>
-              <td style="padding: 5px 8px; text-align: right; color: #d4d4d8; white-space: nowrap">{{r.end}}</td>
+              <td style="padding: 5px 8px; text-align: right; color: #fff; font-weight: 500; white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">{{r.start}}</span></td>
+              <td style="padding: 5px 8px; text-align: right; color: #d4d4d8; white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">{{r.end}}</span></td>
               <td style="padding: 5px 8px; text-align: right; color: #a1a1aa; white-space: nowrap">
-                {{r.todTime}}
+                <span style="font-family: 'IBM Plex Mono', monospace">{{r.todTime}}</span>
               </td>
-              <td style="padding: 5px 8px; text-align: right; white-space: nowrap"><span style="{{r.lapsStyle}}">{{r.lapsText}}</span></td>
-              <td style="padding: 5px 8px; text-align: right; white-space: nowrap"><span style="{{r.lapStyle}}">{{r.lap}}</span></td>
-              <td style="padding: 5px 8px; text-align: right; color: #a1a1aa; white-space: nowrap">{{r.local}}</td>
+              <td style="padding: 5px 8px; text-align: right; white-space: nowrap"><span style="{{r.lapsStyle}}"><span style="font-family: 'IBM Plex Mono', monospace">{{r.lapsText}}</span></span></td>
+              <td style="padding: 5px 8px; text-align: right; white-space: nowrap"><span style="{{r.lapStyle}}"><span style="font-family: 'IBM Plex Mono', monospace">{{r.lap}}</span></span></td>
+              <td style="padding: 5px 8px; text-align: right; color: #a1a1aa; white-space: nowrap"><span style="font-family: 'IBM Plex Mono', monospace">{{r.local}}</span></td>
               <sc-if value="{{raceOn}}" hint-placeholder-val="{{ false }}">
-                <td style="padding: 5px 8px"><input aria-label="Actual End for Stint {{r.num}}" value="{{r.aEnd}}" onChange="{{r.onAEnd}}" placeholder="–" style="width: 84px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
-                <td style="padding: 5px 8px"><input aria-label="Actual Laps for Stint {{r.num}}" value="{{r.aLaps}}" onChange="{{r.onALaps}}" placeholder="–" style="width: 52px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
-                <td style="padding: 5px 8px"><input aria-label="In-Lap for Stint {{r.num}}" value="{{r.aIn}}" onChange="{{r.onAIn}}" placeholder="–" style="width: 52px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
+                <td style="padding: 5px 8px"><input aria-label="Actual End for Stint {{r.num}}" value="{{r.aEnd}}" onChange="{{r.onAEnd}}" placeholder="–" style="font-family: 'IBM Plex Mono', monospace; width: 84px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
+                <td style="padding: 5px 8px"><input aria-label="Actual Laps for Stint {{r.num}}" value="{{r.aLaps}}" onChange="{{r.onALaps}}" placeholder="–" style="font-family: 'IBM Plex Mono', monospace; width: 52px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
+                <td style="padding: 5px 8px"><input aria-label="In-Lap for Stint {{r.num}}" value="{{r.aIn}}" onChange="{{r.onAIn}}" placeholder="–" style="font-family: 'IBM Plex Mono', monospace; width: 52px; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 5px 6px; min-height: 30px"></td>
               </sc-if>
               <td style="padding: 5px 12px; color: #facc15; font-size: 13px">{{r.warn}}</td>
               <td style="padding: 5px 12px; font-size: 12px; white-space: nowrap"><span style="{{r.statusStyle}}">{{r.status}}</span></td>
@@ -243,13 +245,13 @@ select:focus,button:focus-visible,input:focus-visible{outline:2px solid #38bdf8;
   <sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
     <div style="position: fixed; inset: 0; background: #000a; display: grid; place-items: center; padding: 16px">
       <div role="dialog" aria-modal="true" aria-label="Record the stop" style="width: 100%; max-width: 420px; background: #141416; border: 1px solid #3f3f46; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-        <div style="font-family: Inter, sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase; color: #fff">Record Stint {{cur.num}}'s stop?</div>
+        <div style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase; color: #fff">Record Stint <span style="font-family: 'IBM Plex Mono', monospace">{{cur.num}}</span>'s stop?</div>
         <label style="display: flex; justify-content: space-between; align-items: center; color: #d4d4d8">Actual End (UTC)
-          <input value="{{sheetTime}}" readOnly="{{frozen}}" onChange="{{typeTime}}" aria-describedby="tb-frozen" style="width: 120px; text-align: right; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; font-size: 20px">
+          <input value="{{sheetTime}}" readOnly="{{frozen}}" onChange="{{typeTime}}" aria-describedby="tb-frozen" style="font-family: 'IBM Plex Mono', monospace; width: 120px; text-align: right; background: #0b0b0d; color: #fff; border: 1px solid #3f3f46; border-radius: 6px; padding: 8px; font-size: 20px">
         </label>
         <div id="tb-frozen" style="font-size: 13px; color: #a1a1aa; margin-top: -8px">{{frozenNote}}</div>
-        <div style="display: flex; justify-content: space-between; color: #d4d4d8"><span>Actual Laps</span><span style="color: #fff">{{rlaps}}</span></div>
-        <div style="display: flex; justify-content: space-between; color: #d4d4d8"><span>In-Lap</span><span style="color: #fff">{{inLapNow}}</span></div>
+        <div style="display: flex; justify-content: space-between; color: #d4d4d8"><span>Actual Laps</span><span style="color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{rlaps}}</span></span></div>
+        <div style="display: flex; justify-content: space-between; color: #d4d4d8"><span>In-Lap</span><span style="color: #fff"><span style="font-family: 'IBM Plex Mono', monospace">{{inLapNow}}</span></span></div>
         <div style="display: flex; gap: 8px; margin-top: 4px">
           <button onClick="{{cancel}}" style="flex: 1; min-height: 48px; border-radius: 8px; background: transparent; color: #e4e4e7; border: 1px solid #52525b; cursor: pointer">Cancel</button>
           <button onClick="{{confirm}}" style="flex: 2; min-height: 48px; border-radius: 8px; background: #facc15; color: #0b0b0d; border: 0; font-weight: 600; cursor: pointer">Confirm</button>
@@ -327,10 +329,10 @@ class Component extends DCLogic {
       rows.push({
         i, num: i + 1, driver: s.d || '', opts, tyres: s.tyres, night, lapVal: lap, done,
         rowStyle: 'background:' + bg + ';' + shadow,
-        numStyle: 'display:inline-grid;place-items:center;min-width:32px;padding:0 4px;box-sizing:border-box;border-radius:6px 0 0 6px;font-family:Inter,sans-serif;font-weight:600;font-size:15px;' + (s.d ? 'background:' + c + ';color:#0b0b0d' : 'background:#3f3f46;color:#fff'),
-        driverStyle: 'background:#0b0b0d;color:#fff;border:2px solid ' + c + ';border-left:0;border-radius:0 6px 6px 0;padding:0 34px 0 10px;min-width:150px;appearance:none;-webkit-appearance:none;height:32px;box-sizing:border-box;font-family:Inter,sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;cursor:pointer',
+        numStyle: 'display:inline-grid;place-items:center;min-width:32px;padding:0 4px;box-sizing:border-box;border-radius:6px 0 0 6px;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:15px;' + (s.d ? 'background:' + c + ';color:#0b0b0d' : 'background:#3f3f46;color:#fff'),
+        driverStyle: 'background:#0b0b0d;color:#fff;border:2px solid ' + c + ';border-left:0;border-radius:0 6px 6px 0;padding:0 34px 0 10px;min-width:150px;appearance:none;-webkit-appearance:none;height:32px;box-sizing:border-box;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;cursor:pointer',
         fuelLabel: save ? 'Fuel-save' : 'Standard', fuelShort: save ? 'SAVE' : 'STD',
-        fuelStyle: 'min-height:32px;min-width:64px;border-radius:6px;cursor:pointer;padding:4px 10px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:.06em;font-size:13px;' + (save ? 'background:#facc15;color:#0b0b0d;border:1px solid #facc15' : 'background:transparent;color:#d4d4d8;border:1px solid #52525b'),
+        fuelStyle: 'min-height:32px;min-width:64px;border-radius:6px;cursor:pointer;padding:4px 10px;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;letter-spacing:.06em;font-size:13px;' + (save ? 'background:#facc15;color:#0b0b0d;border:1px solid #facc15' : 'background:transparent;color:#d4d4d8;border:1px solid #52525b'),
         tyreTitle: s.tyres ? 'New tyres at this stop' : 'Keep the same tyres',
         tyreBox: 'position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;cursor:pointer;transition:background .2s,box-shadow .2s;' + (s.tyres ? 'background:#facc1526;box-shadow:inset 0 0 0 1px #facc1566' : 'background:transparent'),
         tyreStyle: 'display:block;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),color .2s;color:' + (s.tyres ? '#facc15' : '#71717a') + ';transform:rotate(' + (s.tyres ? 216 : 0) + 'deg) scale(' + (s.tyres ? 1.08 : 1) + ')',
@@ -399,10 +401,10 @@ class Component extends DCLogic {
       },
       countdown: live ? 'Chequered Flag in ' + toFlag : soon ? 'Green Flag in ' + greenIn : 'Green Flag in 1d 18:42',
       saveText: anyErr ? '1 change not saved' : saving ? 'Saving…' : 'All changes saved',
-      saveStyle: 'display:inline-block;font-family:Inter,sans-serif;font-weight:600;font-size:15px;color:#fff;background:' + saveBg + ';border-radius:6px;padding:2px 10px',
+      saveStyle: 'display:inline-block;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:15px;color:#fff;background:' + saveBg + ';border-radius:6px;padding:2px 10px',
       presence: [av('Ted', '#f472b6', 'Ted (you)', true), av('Alex', '#38bdf8', S.remote ? 'Alex is editing Stint 11' : 'Alex has the Race open', S.remote), av('Stephen', '#a3e635', 'Stephen has the Race open', false)],
       share: Object.keys(DR).map((n) => { const v = share[n] || { stints: 0, laps: 0 }; const ok = v.laps >= fair * 0.9; return { short: CODE[n], stints: v.stints, laps: v.laps,
-        code: 'display:inline-grid;place-items:center;min-width:44px;height:24px;border-radius:6px;border:2px solid ' + DR[n][0] + ';background:#fff;color:' + DARK[n] + ';font-family:Inter,sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;box-sizing:border-box',
+        code: 'display:inline-grid;place-items:center;min-width:44px;height:24px;border-radius:6px;border:2px solid ' + DR[n][0] + ';background:#fff;color:' + DARK[n] + ';font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;box-sizing:border-box',
         bar: 'display:block;height:4px;border-radius:2px;background:' + (ok ? DR[n][0] : '#f87171') + ';width:' + Math.min(100, v.laps / fair * 100) + '%',
         okText: ok ? 'Fair Share met' : 'Below (' + fair + ')',
         pill: 'font-size:12px;white-space:nowrap;border-radius:999px;padding:1px 10px;border:1px solid ' + (ok ? '#22c55e' : '#f87171') + ';color:' + (ok ? '#4ade80' : '#fca5a5') }; }),

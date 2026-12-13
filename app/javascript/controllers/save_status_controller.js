@@ -39,9 +39,10 @@ export default class extends Controller {
     this.render()
   }
 
-  saved({ detail: { ok, conflict } }) {
+  saved({ detail: { ok, conflict, reason } }) {
     this.pending = Math.max(0, this.pending - 1)
-    this.refusal = !ok && (conflict ? this.textsValue.refusal : this.textsValue.notSaved)
+    const notSaved = reason ? this.textsValue.notSavedReason.replace("%{reason}", reason) : this.textsValue.notSaved
+    this.refusal = !ok && (conflict ? this.textsValue.refusal : notSaved)
     this.justSaved = ok
     clearTimeout(this.timer)
     if (ok) this.timer = setTimeout(() => { this.justSaved = false; this.render() }, SAVED_MS)

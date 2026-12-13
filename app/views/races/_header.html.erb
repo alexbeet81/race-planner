@@ -39,7 +39,7 @@
         <span id="save_status" role="status" data-turbo-permanent data-controller="save-status"
               data-action="turbo:submit-start@document->save-status#start turbo:submit-end@document->save-status#end lanes:saving@document->save-status#saving lanes:saved@document->save-status#saved"
               class="sm:inline-block sm:rounded-md sm:px-2.5 sm:py-0.5 sm:text-[15px] sm:font-semibold sm:text-white sm:bg-green-600 text-green-300"
-              data-save-status-texts-value="<%= { refusal: t("edit_lock.refusal"), notSaved: t(".save_status.not_saved"),
+              data-save-status-texts-value="<%= { refusal: t("edit_lock.refusal"), notSaved: t(".save_status.not_saved"), notSavedReason: t("shared.autosave.not_saved"),
                 changeNotSaved: t(".save_status.change_not_saved"), changesNotSaved: t(".save_status.changes_not_saved"),
                 saving: t(".save_status.saving"), saved: t(".save_status.saved"), allSaved: t(".save_status.all_saved") }.to_json %>"><%= t(".save_status.all_saved") %></span>
       </div>

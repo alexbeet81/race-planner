@@ -41,7 +41,8 @@ export class EditLockController extends Controller {
     let response = await locking
     if (response.ok) response = await request(url, { method, body, headers: { Accept: "application/json" } })
     if (!response.ok) undo()
-    this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409 } })
+    const reason = response.status === 422 ? await response.text() : undefined // a validation refusal says why
+    this.dispatch("saved", { prefix: "lanes", detail: { ok: response.ok, conflict: response.status === 409, reason } })
     return response
   }
 

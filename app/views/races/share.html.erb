@@ -20,9 +20,9 @@
     <%= text_field_tag :share_link, race_stints_url(@race), readonly: true, data: { copy_target: "source" },
           class: "flex-1 min-w-60 bg-zinc-900 text-white border border-zinc-700 rounded-md p-2.5 text-base" %>
     <button type="button" data-copy-target="button" data-action="copy#copy"
-            class="min-h-11 px-[18px] py-2 rounded-md bg-yellow-400 hover:bg-yellow-300 text-page font-semibold cursor-pointer"><%= t("races.share.copy_link") %></button>
+            class="min-h-11 px-[18px] py-2 rounded-md border border-zinc-700 text-zinc-300 cursor-pointer"><%= t("races.share.copy_link") %></button>
   </div>
 
   <p class="mt-4 text-zinc-300"><%= t("races.share.complete", stints: t("races.new.stint_count", count: stints)) %></p>
-  <%= link_to t("races.share.open_schedule"), race_stints_path(@race), class: "inline-block mt-3 text-sky-400 hover:text-sky-300" %>
+  <%= link_to t("races.share.open_schedule"), race_stints_path(@race), class: "inline-flex items-center min-h-11 mt-4 px-[22px] py-2 rounded-md bg-yellow-400 hover:bg-yellow-300 text-page font-semibold" %>
 <% end %>

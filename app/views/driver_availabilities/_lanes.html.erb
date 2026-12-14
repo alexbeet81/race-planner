@@ -63,7 +63,7 @@
           </span>
           <div class="relative flex-1 min-w-0">
             <% slots.each_slice(4).with_index do |two_hours, i| %>
-              <span data-real-time class="absolute top-[7px] whitespace-nowrap text-sm font-semibold text-white" style="<%= tick.(i * 4) %>">
+              <span data-real-time class="absolute top-[7px] whitespace-nowrap font-mono text-sm font-semibold text-white" style="<%= tick.(i * 4) %>">
                 <span class="group-data-[clock=local]/lanes:hidden"><%= two_hours.first.strftime("%H:%M") %></span>
                 <% if chosen_driver %><span class="hidden group-data-[clock=local]/lanes:inline"><%= two_hours.first.in_time_zone(local_zone).strftime("%H:%M") %></span><% end %>
               </span>
@@ -74,7 +74,7 @@
           <span title="<%= t(".time_of_day_hint") %>" class="w-[130px] shrink-0 pt-[9px] pl-2"><%= t(".time_of_day") %></span>
           <div class="relative flex-1 min-w-0">
             <% slots.each_slice(4).with_index do |two_hours, i| %>
-              <span class="absolute top-[9px] whitespace-nowrap" style="<%= tick.(i * 4) %>"><%= race.time_of_day(two_hours.first).strftime("%H:%M") %></span>
+              <span class="absolute top-[9px] whitespace-nowrap font-mono" style="<%= tick.(i * 4) %>"><%= race.time_of_day(two_hours.first).strftime("%H:%M") %></span>
             <% end %>
           </div>
         </div>
@@ -115,7 +115,7 @@
               <% times = { number: planned.number, from: planned.start_at.strftime("%H:%M"), to: planned.end_at.strftime("%H:%M") } %>
               <%# Only the Stints tool can pick Stints up; the status tools set Availability through them. %>
               <%= tag.button planned.number, type: "button", aria: { controls: "stint_panel_#{planned.number}" },
-                    class: "pointer-events-none group-data-[tool=stints]/lanes:pointer-events-auto group-not-data-[tool=stints]/lanes:opacity-45 cursor-grab absolute top-3 bottom-3 overflow-hidden rounded-md text-center text-xs font-semibold text-page data-selected:z-[2] data-selected:outline-3 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{warning_edge if warnings.any? && driver}",
+                    class: "pointer-events-none group-data-[tool=stints]/lanes:pointer-events-auto group-not-data-[tool=stints]/lanes:opacity-45 cursor-grab absolute top-3 bottom-3 overflow-hidden rounded-md text-center font-mono text-xs font-semibold text-page data-selected:z-[2] data-selected:outline-3 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{warning_edge if warnings.any? && driver}",
                     title: [ (fuel_save ? t(".stint_title_fuel_save", **times) : t(".stint_title", **times)), *warnings ].join("\n"),
                     style: "#{lane_position(race, planned)}; background-color: #{driver&.colour || "var(--color-zinc-400)"};#{" background-image: repeating-linear-gradient(90deg, transparent 0 6px, color-mix(in srgb, var(--color-black) 20%, transparent) 6px 8px)" if fuel_save}",
                     data: { action: "click->lanes#select pointerdown->lanes#grab", stint: planned.number, url: race_stint_path(race, planned.number), warning: warnings.any? || nil,

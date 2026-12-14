@@ -10,12 +10,12 @@
               style="border-color: <%= driver.colour %>"><%= driver.name %></span>
         <span title="<%= driver.name %>" class="hidden sm:inline-grid place-items-center min-w-11 h-6 rounded-md border-2 bg-white text-page font-semibold tracking-[.04em]"
               style="border-color: <%= driver.colour %>"><%= driver.name.first(3).upcase %></span>
-        <span class="text-zinc-300 sm:font-medium sm:text-white"><%= t(".stints_and_laps", count: stints, laps:) %></span>
+        <span class="text-zinc-300 sm:font-medium sm:text-white"><%= t(".stints_and_laps_html", count: stints, laps: mono(laps)) %></span>
         <span class="hidden sm:block flex-1 min-w-10 h-1 rounded-sm bg-line" aria-hidden="true">
           <span class="block h-full rounded-sm" style="width: <%= schedule.fair_share_percent(driver) %>%; background-color: <%= below ? "var(--color-red-400)" : driver.colour %>"></span>
         </span>
         <span class="sm:hidden text-xs <%= below ? "text-red-400" : "text-zinc-400" %>"><%= below ? t(".below_fair_share") : t(".fair_share_met") %></span>
-        <span class="hidden sm:inline rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? t(".below", laps: schedule.fair_share_laps) : t(".fair_share_met") %></span>
+        <span class="hidden sm:inline rounded-full border px-2.5 py-px text-xs <%= below ? "border-red-400 text-red-300" : "border-green-500 text-green-400" %>"><%= below ? t(".below_html", laps: mono(schedule.fair_share_laps)) : t(".fair_share_met") %></span>
       </li>
     <% end %>
   </ul>

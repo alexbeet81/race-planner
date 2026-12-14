@@ -5,6 +5,11 @@ module ApplicationHelper
     svg.sub("<svg ", %(<svg aria-hidden="true" class="#{ERB::Util.h(css)}" )).html_safe
   end
 
+  # A number inside a sentence, set in mono like the numbers around it; for *_html locale keys.
+  def mono(value)
+    tag.span(value, class: "font-mono")
+  end
+
   def format_interval(interval)
     return "—" unless interval
     total = interval.to_i

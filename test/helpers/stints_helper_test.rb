@@ -1,6 +1,7 @@
 require "test_helper"
 
 class StintsHelperTest < ActionView::TestCase
+  include ApplicationHelper
   setup do
     @race = Race.create!(race_settings(race_duration_hours: "2", green_flag_time_of_day: "14:00"))
     morning = @race.time_of_day_periods.find_by!(name: "Morning")

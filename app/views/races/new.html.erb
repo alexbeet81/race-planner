@@ -136,7 +136,7 @@
             <% end %>
           </div>
           <div class="max-h-[420px] overflow-auto border border-line rounded-lg">
-            <table class="w-full border-collapse text-sm tabular-nums">
+            <table class="w-full border-collapse text-sm tabular-nums font-mono">
               <thead><tr class="text-left text-[13px] text-zinc-400 bg-zinc-900">
                 <th class="px-3 py-2 font-medium"><%= t("races.new.review.number") %></th><th class="p-2 font-medium"><%= t("races.new.review.driver_column") %></th><th class="p-2 font-medium"><%= t("races.new.review.start") %></th>
                 <th class="p-2 font-medium"><%= t("races.new.review.planned_end") %></th><th class="p-2 font-medium"><%= t("races.new.review.laps") %></th><th class="p-2 font-medium"><%= t("races.new.review.lap_time") %></th>
@@ -145,7 +145,7 @@
                 <% @schedule.stints.each do |stint| %>
                   <tr>
                     <td class="px-3 py-1.5 text-zinc-500"><%= stint.number %></td>
-                    <td class="px-2 py-1.5 text-white"><span class="inline-block size-2 rounded-full mr-1.5" style="background: <%= stint.driver&.colour %>"></span><%= stint.driver&.name %></td>
+                    <td class="px-2 py-1.5 font-body text-white"><span class="inline-block size-2 rounded-full mr-1.5" style="background: <%= stint.driver&.colour %>"></span><%= stint.driver&.name %></td>
                     <td class="px-2 py-1.5"><%= stint.start_at.utc.strftime("%a %H:%M") %></td>
                     <td class="px-2 py-1.5 text-zinc-300"><%= stint.planned_end_at.utc.strftime("%a %H:%M") %></td>
                     <td class="px-2 py-1.5 text-zinc-300"><%= stint.laps %></td>

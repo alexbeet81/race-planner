@@ -1,6 +1,6 @@
 <%# The planning grid (desktop): a timing sheet, one row per Stint, every cell autosaving its own field.
     Rows are CSS grids sharing one column template; it scrolls sideways (and down) under a sticky header. %>
-<% field = "bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-md px-1.5 py-[5px] min-h-[30px] text-sm text-white placeholder-zinc-500 [color-scheme:dark]" %>
+<% field = "bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none aria-invalid:border-red-400 rounded-md px-1.5 py-[5px] min-h-[30px] font-mono text-sm text-white placeholder-zinc-500 [color-scheme:dark]" %>
 <% actuals = race.started? %><%# the actual columns: once the race is running, and still editable afterwards %>
 <% columns = [ [ t(".columns.stint_driver"), "12.5rem" ], [ t(".columns.fuel"), "4.5rem" ], [ t(".columns.tyres"), "3rem" ],
                [ t(".columns.pace_adjustment"), "6rem" ], [ t(".columns.start"), "5.5rem", :right ],
@@ -74,18 +74,18 @@
                 class: "#{field} w-16 min-h-8 px-2 text-right [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" %>
         </span>
 
-        <span role="cell" data-column="start" class="text-right text-white font-medium whitespace-nowrap"><%= tag.time(planned.start_at.strftime("%a %H:%M"), datetime: planned.start_at.iso8601) %></span>
-        <span role="cell" data-column="planned_end" class="text-right whitespace-nowrap"><%= tag.time(planned.planned_end_at.strftime("%a %H:%M"), datetime: planned.planned_end_at.iso8601) %></span>
-        <span role="cell" data-column="time_of_day" class="text-right text-zinc-400"><%= race.time_of_day(planned.start_at).strftime("%H:%M") %></span>
-        <span role="cell" data-column="laps" class="text-right whitespace-nowrap">
+        <span role="cell" data-column="start" class="font-mono text-right text-white font-medium whitespace-nowrap"><%= tag.time(planned.start_at.strftime("%a %H:%M"), datetime: planned.start_at.iso8601) %></span>
+        <span role="cell" data-column="planned_end" class="font-mono text-right whitespace-nowrap"><%= tag.time(planned.planned_end_at.strftime("%a %H:%M"), datetime: planned.planned_end_at.iso8601) %></span>
+        <span role="cell" data-column="time_of_day" class="font-mono text-right text-zinc-400"><%= race.time_of_day(planned.start_at).strftime("%H:%M") %></span>
+        <span role="cell" data-column="laps" class="font-mono text-right whitespace-nowrap">
           <% if planned.last %>
             <span class="<%= pill %> border-green-500 text-green-400"><%= t(".laps_to_flag", laps: planned.laps) %></span>
           <% else %>
             <span class="text-white"><%= planned.laps %></span>
           <% end %>
         </span>
-        <span role="cell" data-column="lap_time" class="text-right"><%= format_lap_time(planned.lap_time) %></span>
-        <span role="cell" class="text-right text-zinc-400 whitespace-nowrap">
+        <span role="cell" data-column="lap_time" class="font-mono text-right"><%= format_lap_time(planned.lap_time) %></span>
+        <span role="cell" class="font-mono text-right text-zinc-400 whitespace-nowrap">
           <% if driver %>
             <%= [ planned.start_at, planned.end_at ].map { it.in_time_zone(driver.time_zone).strftime("%H:%M") }.join("–") %>
           <% else %>

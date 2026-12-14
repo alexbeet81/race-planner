@@ -1,11 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 @import "tailwindcss";
 
-/* Timing-board look: Inter everywhere (display and body alike), tabular numbers, sky links and focus, yellow actions. */
+/* Timing-board look: Plex Sans Condensed headings, Plex Sans text, Plex Mono numbers; sky links, yellow actions. */
 @theme {
-  --font-display: 'Inter', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: 'IBM Plex Sans Condensed', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 
   /* The board's own surfaces (docs/design, ADR 0004). */
   --color-page: #0b0b0d;
@@ -29,6 +30,8 @@
 
 @layer base {
   html { font-family: var(--font-body); font-variant-numeric: tabular-nums; background-color: var(--color-page); }
+  h1, h2, h3, button, input[type=submit] { font-family: var(--font-display); }
+  thead th, [role=columnheader] { font-family: var(--font-mono); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
   :focus-visible { outline: 2px solid var(--color-sky-400); outline-offset: 2px; }
 }
 

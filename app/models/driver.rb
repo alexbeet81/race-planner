@@ -9,7 +9,7 @@ class Driver < ApplicationRecord
   has_many :driver_availabilities, dependent: :destroy
   has_many :reference_laps, dependent: :destroy
 
-  LapTime = Data.define(:seconds, :estimated)
+  LapTime = Data.define(:seconds, :estimated, :starting_guess)
 
   before_validation :assign_colour, on: :create
 
@@ -38,11 +38,11 @@ class Driver < ApplicationRecord
     fuel_mode = fuel_mode.to_s
     laps = reference_laps.select { it.fuel_mode == fuel_mode }
     entered = laps.find { it.time_of_day_period_id == period.id }
-    return LapTime.new(entered.lap_time, false) if entered
+    return LapTime.new(entered.lap_time, false, entered.starting_guess) if entered
 
     if laps.empty?
       standard = lap_time(period, :standard) if fuel_mode == "fuel_save"
-      return standard && LapTime.new((standard.seconds * race.fuel_save_factor).round(3), true)
+      return standard && LapTime.new((standard.seconds * race.fuel_save_factor).round(3), true, false)
     end
 
     periods = race.time_of_day_periods.to_a
@@ -53,7 +53,7 @@ class Driver < ApplicationRecord
       before <= after ? [ before, 0 ] : [ after, 1 ]
     end
     source = periods.find { it.id == nearest.time_of_day_period_id }
-    LapTime.new((nearest.lap_time * period.factor / source.factor).round(3), true)
+    LapTime.new((nearest.lap_time * period.factor / source.factor).round(3), true, false)
   end
 
   # Saves a whole Lap Time grid at once. cells: { period => { "standard" => "1:58.8", "fuel_save" => "" } };
@@ -62,6 +62,7 @@ class Driver < ApplicationRecord
     errors = []
     on_a_stint = Schedule.for(race).stints.any? { it.driver == self } # before the change, which can empty the Schedule
     transaction do
+      reference_laps.standard.where(starting_guess: true).destroy_all if cells.values.any? { it["standard"].present? }
       cells.each do |period, typed|
         FuelMode::MODES.each do |mode|
           next unless typed.key?(mode)
@@ -79,6 +80,17 @@ class Driver < ApplicationRecord
     end
     reference_laps.reset
     errors
+  end
+
+  # Only for a Driver added on the Drivers page: wizard and copied Drivers bring their own laps.
+  def give_starting_guesses
+    others = race.drivers.includes(:reference_laps).where.not(id:)
+    race.time_of_day_periods.each do |period|
+      times = others.filter_map { it.lap_time(period, :standard)&.seconds }.sort
+      next if times.empty?
+      median = (times[(times.size - 1) / 2] + times[times.size / 2]) / 2
+      reference_laps.create!(time_of_day_period: period, fuel_mode: "standard", lap_time: median.round(3), starting_guess: true)
+    end
   end
 
   # Needed before driving a Stint.

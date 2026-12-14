@@ -16,12 +16,12 @@ class LapTimeTest < ActiveSupport::TestCase
 
   test "a Reference Lap is the Lap Time for its own cell" do
     enter :night, "1:59.5"
-    assert_equal Driver::LapTime.new(BigDecimal("119.5"), false), lap_time(:night)
+    assert_equal Driver::LapTime.new(BigDecimal("119.5"), false, false), lap_time(:night)
   end
 
   test "other periods are estimated from the nearest Reference Lap, scaled by the period factors" do
     enter :morning, "2:00.0"
-    assert_equal Driver::LapTime.new(BigDecimal("121.2"), true), lap_time(:afternoon)
+    assert_equal Driver::LapTime.new(BigDecimal("121.2"), true, false), lap_time(:afternoon)
     assert_equal BigDecimal("118.8"), lap_time(:night).seconds
   end
 
@@ -43,7 +43,7 @@ class LapTimeTest < ActiveSupport::TestCase
 
   test "fuel-save with no fuel-save Reference Laps uses the standard Lap Time × the fuel-save factor" do
     enter :morning, "2:00.0"
-    assert_equal Driver::LapTime.new(BigDecimal("120.72"), true), lap_time(:morning, :fuel_save)
+    assert_equal Driver::LapTime.new(BigDecimal("120.72"), true, false), lap_time(:morning, :fuel_save)
     assert_equal (121.2 * 1.006).round(3).to_d, lap_time(:afternoon, :fuel_save).seconds
   end
 
@@ -95,5 +95,63 @@ class LapTimeTest < ActiveSupport::TestCase
   test "removing a period removes its Reference Laps" do
     enter :night, "2:00.0"
     assert_difference("ReferenceLap.count", -1) { @periods[:night].destroy }
+  end
+
+  def teammate(name, laps)
+    driver = @race.drivers.create!(name:)
+    laps.each { |period, lap| driver.reference_laps.create!(time_of_day_period: @periods[period], fuel_mode: "standard", lap_time: lap) }
+  end
+
+  def guessed_driver
+    @race.drivers.create!(name: "New").tap(&:give_starting_guesses)
+  end
+
+  test "Starting Guesses are the per-period median of the other Drivers' standard Lap Times, estimated ones included" do
+    teammate "Sam", morning: "2:00.0"                       # Night estimated as 118.8
+    teammate "Jo", morning: "2:02.0", night: "2:01.0"
+    teammate "Kim", morning: "1:59.0", night: "1:59.0"
+    @race.drivers.create!(name: "No laps")
+
+    new = guessed_driver.reload
+    assert_equal BigDecimal("120"), new.lap_time(@periods[:morning], :standard).seconds
+    assert_equal BigDecimal("119"), new.lap_time(@periods[:night], :standard).seconds
+    assert new.lap_time(@periods[:night], :standard).starting_guess
+    assert_not new.lap_time(@periods[:night], :standard).estimated
+    assert_equal 4, new.reference_laps.where(starting_guess: true, fuel_mode: "standard").count
+    assert new.standard_reference_lap?
+  end
+
+  test "an even count of Lap Times averages the middle two" do
+    teammate "Sam", morning: "2:00.0"
+    teammate "Jo", morning: "2:01.0"
+    assert_equal BigDecimal("120.5"), guessed_driver.reload.lap_time(@periods[:morning], :standard).seconds
+  end
+
+  test "with no other Driver's standard Lap Time there are no Starting Guesses" do
+    assert_empty guessed_driver.reference_laps.reload
+  end
+
+  test "fuel-save Lap Times come from the Starting Guesses × the fuel-save factor" do
+    teammate "Sam", morning: "2:00.0"
+    lap = guessed_driver.reload.lap_time(@periods[:morning], :fuel_save)
+    assert_equal [ BigDecimal("120.72"), true, false ], [ lap.seconds, lap.estimated, lap.starting_guess ]
+  end
+
+  test "typing a standard Reference Lap replaces all standard Starting Guesses; clearing one removes only that one" do
+    teammate "Sam", morning: "2:00.0"
+    new = guessed_driver
+    assert_empty new.enter_reference_laps(@periods[:evening] => { "standard" => "" })
+    assert_equal 3, new.reference_laps.reload.count
+
+    assert_empty new.enter_reference_laps(@periods[:night] => { "standard" => "1:50.0" })
+    assert_equal [ [ "Night", false ] ], new.reference_laps.reload.map { [ it.time_of_day_period.name, it.starting_guess ] }
+    assert_equal BigDecimal("111.111"), new.lap_time(@periods[:morning], :standard).seconds
+  end
+
+  test "a refused save keeps the Starting Guesses" do
+    teammate "Sam", morning: "2:00.0"
+    new = guessed_driver
+    assert_not_empty new.enter_reference_laps(@periods[:night] => { "standard" => "1:50.0" }, @periods[:morning] => { "standard" => "118" })
+    assert_equal 4, new.reference_laps.reload.where(starting_guess: true).count
   end
 end

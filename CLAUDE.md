@@ -11,7 +11,7 @@ driver's availability windows.
 - Deploy: Kamal (`config/deploy.yml`, `.kamal/`), production image from the root `Dockerfile`
 
 ## Commands
-- `bin/dev`: Rails server on port 3000 plus `tailwindcss:watch` (Procfile.dev, via foreman)
+- `bin/dev`: Rails server on port 3000 (`--no-log-to-stdout`, so a slow terminal never stalls a request), `tailwindcss:watch`, and `tail -F log/development.log` for the request logs (Procfile.dev, via foreman)
 - `bin/setup --skip-server`: install gems and prepare the database
 - `bin/rails test` / `bin/rails test:system`: Minitest; system tests use Selenium headless Chrome
 - `bin/rubocop`: lint (rubocop-rails-omakase)

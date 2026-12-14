@@ -384,6 +384,16 @@ class AvailabilityStintsToolTest < ApplicationSystemTestCase
     assert_nil @race.stints.find_by(number: 2)&.driver
   end
 
+  test "a drop the server refuses moves the Stint back and says why" do
+    @race.drivers.create!(name: "Bea", colour: "#3b82f6") # no Reference Laps
+    visit race_driver_availabilities_url(@race, tool: "stints")
+
+    find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).drag_to find("[data-lane='Bea']")
+    within("#save_status") { assert_text "Not saved: Driver needs a standard Reference Lap first" }
+    within("[data-lane='Unassigned']") { assert_selector :button, "2", exact_text: true }
+    assert_nil @race.stints.find_by(number: 2)&.driver
+  end
+
   test "dragging a Stint holds the lock, so another tab shows Someone else is editing and can't drag" do
     visit race_driver_availabilities_url(@race, tool: "stints")
     teammate = current_window

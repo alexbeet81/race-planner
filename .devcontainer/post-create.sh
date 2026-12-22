@@ -26,6 +26,10 @@ chmod 600 ~/.ssh/config
 # and it runs after postCreateCommand but before postAttachCommand, so any git config
 # writes here would create the file first and silently block the host identity copy.
 
+# Claude Code native installer (stable channel): lives in ~/.local/bin, so `claude update` works without root
+curl -fsSL https://claude.ai/install.sh | bash -s stable
+export PATH="$HOME/.local/bin:$PATH"
+
 # Claude plugins (non-fatal: may already be installed, or the network may blip)
 claude plugin marketplace add anthropics/claude-plugins-official || true
 claude plugin install ruby-lsp@claude-plugins-official || true

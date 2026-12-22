@@ -1,0 +1,18 @@
+# Render Blueprint: secrets are typed into Render's form when the Blueprint is applied, never stored here.
+services:
+  - type: web
+    name: race-planner
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # Render asks for it when the Blueprint is applied
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Thruster listens on 80 by default; Render routes traffic to 10000.
+      - key: HTTP_PORT
+        value: "10000"

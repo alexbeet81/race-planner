@@ -8,7 +8,8 @@ driver's availability windows.
 - Hotwire (Turbo + Stimulus) via importmap; no Node/npm build for the app
 - Tailwind CSS via `tailwindcss-rails` (source: `app/assets/tailwind/application.css`, output: `app/assets/builds/`)
 - Solid Cache / Queue / Cable (separate production databases: `db/*_schema.rb`)
-- Deploy: Kamal (`config/deploy.yml`, `.kamal/`), production image from the root `Dockerfile`
+- Deploy: Render Blueprint (`render.yaml`) builds the root `Dockerfile`; one Neon Postgres via `DATABASE_URL`.
+  Production cache, jobs and cable are in-process (`memory_store`, `async`); see README "Deploying"
 
 ## Commands
 - `bin/dev`: Rails server on port 3000 (`--no-log-to-stdout`, so a slow terminal never stalls a request), `tailwindcss:watch`, and `tail -F log/development.log` for the request logs (Procfile.dev, via foreman)

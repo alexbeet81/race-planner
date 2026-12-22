@@ -40,3 +40,25 @@ After that, `bin/dev` starts the app and the Tailwind watcher. A dev container i
 ```bash
 bin/rails test test:system
 ```
+
+## Deploying
+
+Render runs the root `Dockerfile` as one web service (`render.yaml`), auto-deploying every commit to `main`.
+It uses one Neon Postgres database. Migrations run on boot (`bin/docker-entrypoint` runs `db:prepare`). Cache,
+jobs and Action Cable are in-process, so keep it to one instance; queued jobs are lost on a restart.
+
+One-time setup:
+
+1. **Neon:** New project → newest Postgres → region AWS Europe Central 1 (Frankfurt), next to Render's
+   `frankfurt` → Connect → turn **pooling off** (the host must not contain `-pooler`; migrations need a direct
+   connection) → copy the connection string (`postgresql://…?sslmode=require`).
+2. **Render:** New → Blueprint → pick this repo, branch `main` → paste the string into the `DATABASE_URL`
+   field of Render's form → Deploy Blueprint. `SECRET_KEY_BASE` is generated for you.
+3. Wait for the service to show **Live** (its health check on `/up` passed).
+
+Secrets live only in Neon and Render. If one leaks, rotate it there and update the env var in Render.
+
+Smoke check:
+
+- `https://<service>.onrender.com/up` returns 200. The free tier sleeps, so the first request can take a minute.
+- `https://<service>.onrender.com/` loads the list of Remembered Races.

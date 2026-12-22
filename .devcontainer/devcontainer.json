@@ -13,8 +13,7 @@
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {"moby":false},
     "ghcr.io/rails/devcontainer/features/postgres-client": {},
     // Node is only here for the ccstatusline status bar (npm install -g in post-create.sh); the app uses importmap.
-    "ghcr.io/devcontainers/features/node:2.0.0": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+    "ghcr.io/devcontainers/features/node:2.0.0": {}
   },
 
   "containerEnv": {

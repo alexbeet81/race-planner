@@ -7,6 +7,7 @@ class StintsController < ApplicationController
   UNDO_COLUMNS = %w[driver_id fuel_mode change_tyres pace_adjustment actual_end_at actual_laps actual_in_lap].freeze
 
   def index
+    return render "races/prototype_locked" if Rails.env.development? && params[:locked] # PROTOTYPE #47
     @schedule = Schedule.for(@race)
   end
 

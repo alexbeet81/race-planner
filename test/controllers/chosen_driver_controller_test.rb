@@ -20,19 +20,43 @@ class ChosenDriverControllerTest < ActionDispatch::IntegrationTest
 end
 
 class ChosenDriverCookieTest < ActionDispatch::IntegrationTest
+  def remember_signed(tokens)
+    jar = ActionDispatch::TestRequest.create.cookie_jar
+    jar.signed[:chosen_drivers] = { value: tokens }
+    cookies[:chosen_drivers] = jar[:chosen_drivers]
+  end
+
+  def chosen_drivers_cookie
+    ActionDispatch::Cookies::CookieJar.build(request, cookies.to_hash).encrypted[:chosen_drivers]
+  end
+
   test "the you cookie holds the Driver's token" do
     patch race_chosen_driver_url(races(:one)), params: { driver: drivers(:one).token }
-    jar = ActionDispatch::Cookies::CookieJar.build(request, cookies.to_hash)
-    assert_equal({ races(:one).token => drivers(:one).token }, jar.signed[:chosen_drivers])
+    assert_equal({ races(:one).token => drivers(:one).token }, chosen_drivers_cookie)
   end
 
   test "an old cookie holding a database ID leaves the browser with no you" do
-    jar = ActionDispatch::Cookies::CookieJar.build(ActionDispatch::TestRequest.create, {})
-    jar.signed[:chosen_drivers] = { races(:one).token => drivers(:one).id }
-    cookies[:chosen_drivers] = jar[:chosen_drivers]
+    remember_signed races(:one).token => drivers(:one).id
 
     get race_stints_url(races(:one))
     assert_select "#driver option[selected]", 0 # "Just looking"
+  end
+
+  test "an old signed cookie still names this browser's Driver, and is encrypted on the first visit" do
+    remember_signed races(:one).token => drivers(:one).token
+
+    get race_stints_url(races(:one))
+    assert_select "#driver option[selected]", "Alex"
+    assert_equal({ races(:one).token => drivers(:one).token }, chosen_drivers_cookie)
+  end
+
+  test "a full cookie still fits, dropping the oldest" do
+    remember_signed Array.new(40) { [ Race.generate_unique_secure_token, Driver.generate_unique_secure_token ] }.to_h
+    patch race_chosen_driver_url(races(:one)), params: { driver: drivers(:one).token }
+
+    assert_equal ApplicationController::CHOSEN_DRIVERS_CAP, chosen_drivers_cookie.size
+    assert_equal races(:one).token, chosen_drivers_cookie.keys.last
+    assert_operator Rack::Utils.escape(cookies[:chosen_drivers]).size, :<, 4000
   end
 
   test "an integer ID is just looking" do

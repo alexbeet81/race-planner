@@ -12,6 +12,7 @@ class Race < ApplicationRecord
   ].freeze
 
   has_secure_token :token
+  encrypts :token, deterministic: true # a database copy holds no working Share Links; deterministic so find_by works
 
   has_many :drivers, dependent: :destroy
   has_many :stints, dependent: :destroy

@@ -3,7 +3,7 @@
 
 # This Dockerfile is designed for production, not development. Render builds it (render.yaml); to build'n'run by hand:
 # docker build -t race_planner .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name race_planner race_planner
+# docker run -d -p 80:80 --env-file <file with the env vars in render.yaml> --name race_planner race_planner
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
@@ -45,8 +45,12 @@ COPY . .
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
 
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+# Precompiling assets needs no real secrets, but production won't boot without the encryption keys: dummies, this step only
+RUN SECRET_KEY_BASE_DUMMY=1 \
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=dummy \
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=dummy \
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=dummy \
+    ./bin/rails assets:precompile
 
 
 

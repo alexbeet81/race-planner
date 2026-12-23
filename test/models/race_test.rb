@@ -82,6 +82,17 @@ class RaceTest < ActiveSupport::TestCase
     assert_equal "Untitled Race", race.display_name
   end
 
+  test "the token is encrypted in the database, and still finds its Race" do
+    race = races(:one)
+    copy = race.copy(name: "Britcar 24h (2027)", start_date: "2027-03-06")
+
+    [ race, copy, build_race.tap(&:save!) ].each do |saved|
+      stored = Race.connection.select_value("SELECT token FROM races WHERE id = #{saved.id}")
+      assert_not_includes stored, saved.token
+      assert_equal saved, Race.find_by(token: saved.token)
+    end
+  end
+
   test "copying a Race keeps its setup and the team's Stint choices, moved to the new start date, without actuals or Availability" do
     race = races(:one)
     race.update!(tyre_change_time: 25.seconds, fuel_save_factor: 1.01)

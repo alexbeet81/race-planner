@@ -51,6 +51,16 @@ class PresenceChannelTest < ActionCable::Channel::TestCase
     assert_no_broadcasts("presence:#{@race.token}") { PresenceChannel.changed(@race, row: "stint_1", by: nil, from: "tab1") }
   end
 
+  test "a refused browser can't remove a teammate or release their edit lock" do
+    @race.change_password("k7mqx4tp")
+    EditLock.take(@race, "tab1")
+
+    assert_no_broadcasts(PresenceChannel.stream(@race)) do
+      assert_no_enqueued_jobs { subscribe race: @race.token, id: "tab1" }
+    end
+    assert subscription.rejected?
+  end
+
   test "an unknown Race is rejected" do
     subscribe race: "nope", id: "tab3"
     assert subscription.rejected?

@@ -28,15 +28,19 @@ export default class extends Controller {
   // Who are you changed (the morph updates this value): join again as the new Driver.
   driverValueChanged(_, previous) {
     if (previous === undefined || !this.people) return
-    this.unsubscribe()
-    this.subscribe()
+    this.rejoin()
   }
 
   // The Race Password changed: a new stream, without whoever it locked out.
   keyValueChanged(_, previous) {
     if (previous === undefined || !this.people) return
     this.people.clear()
-    this.driverValueChanged(_, previous)
+    this.rejoin()
+  }
+
+  rejoin() {
+    this.unsubscribe()
+    this.subscribe()
   }
 
   async subscribe() {

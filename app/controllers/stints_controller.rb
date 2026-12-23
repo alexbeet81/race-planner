@@ -10,6 +10,13 @@ class StintsController < ApplicationController
     @schedule = Schedule.for(@race)
   end
 
+  # One Stint's panel in Edit Stints, loaded into the lanes when it's clicked.
+  def show
+    request.session_options[:skip] = true # sends no session cookie: a late answer would bring back a used Undo
+    @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:)
+    @planned = @lanes.schedule.stints.find { it.number.to_s == params[:id] }
+  end
+
   # Stints are addressed by number: one the team hasn't touched yet gets its row on first save.
   def update
     stint = @race.stints.find_or_initialize_by(number: params[:id])
@@ -37,7 +44,7 @@ class StintsController < ApplicationController
     EditLock.release(@race, presence_id)
     @race.refresh_open_pages
     undo = { "description" => t("flash.undo.stints_unassigned", count: drivers.size), "drivers" => drivers }
-    redirect_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other
+    redirect_back_or_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other # keeps the lanes' mode
   end
 
   # Its Undo: puts back the previous Drivers ({ Stint number => Driver token }), skipping any no longer in the Race.
@@ -48,7 +55,7 @@ class StintsController < ApplicationController
       @race.stints.where(number:).update_all(driver_id: driver.id)
     end
     @race.refresh_open_pages
-    redirect_to race_driver_availabilities_path(@race), notice: t("flash.drivers_put_back"), status: :see_other
+    redirect_back_or_to race_driver_availabilities_path(@race), notice: t("flash.drivers_put_back"), status: :see_other
   end
 
   private

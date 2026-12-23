@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Sends only the changed field, so teammates editing different fields of one Stint both keep theirs.
 // Saves are queued: Turbo cancels a submission still in flight when the next one starts.
 let queue = Promise.resolve()
+export const savesSettled = () => queue
 const SETTLE_MS = 10000 // give up waiting on a save's refresh after this
 
 export default class extends Controller {

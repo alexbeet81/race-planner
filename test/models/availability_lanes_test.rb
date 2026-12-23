@@ -20,9 +20,15 @@ class AvailabilityLanesTest < ActiveSupport::TestCase
     assert_equal @alex, lanes.editing
   end
 
-  test "the URL's status, tool and clock are kept only when valid" do
+  test "the URL's statuses and mode are kept only when valid; an old Stints tool link opens Set Availability" do
     assert_equal [ "blocked", "clear" ], [ lanes(status: "blocked").status, lanes(tool: "clear").tool ]
-    assert_equal [ "open", "stints" ], [ lanes(status: "bogus").status, lanes(tool: "bogus").tool ]
+    assert_equal [ "open", "open" ], [ lanes(status: "bogus").status, lanes(tool: "stints").tool ]
+    assert_equal [ true, false, false ], [ lanes(edit: "stints"), lanes(edit: "bogus"), lanes(tool: "stints") ].map(&:editing_stints?)
+  end
+
+  test "assigned Stints are counted as the lanes draw them, not ones past the flag" do
+    @race.stints.create!(number: 999).update_columns(driver_id: @alex.id)
+    assert_equal 1, lanes.assigned_stints
   end
 
   test "the local clock needs You, since it is your Local Time" do

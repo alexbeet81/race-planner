@@ -136,7 +136,7 @@
 </header>
 
 <%# ── TABS (desktop; the phone uses the page menu above) ───────────── %>
-<nav aria-label="<%= t(".race_pages") %>" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
+<nav id="race_tabs" aria-label="<%= t(".race_pages") %>" class="hidden sm:flex flex-wrap gap-x-1 bg-page border-b border-line px-[max(2vw,16px)] sticky top-0 z-40
                                     font-mono font-semibold text-[15px] uppercase tracking-[.06em]">
   <% pages.each do |key, label, path| %>
     <%= link_to label, path, aria: { current: ("page" if key == active_tab) },

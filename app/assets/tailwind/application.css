@@ -13,15 +13,16 @@
   --color-panel: #141416;
   --color-line: #26262a;
   --color-sunken: #111113;
+  --color-lane: #141417;
   --color-raised: #232327;
   --color-no-driver: var(--color-zinc-600);
 
   /* The board draws with Tailwind 3's hex palette; v4's oklch shades differ slightly, so pin the ones it uses. */
   --color-zinc-200: #e4e4e7; --color-zinc-300: #d4d4d8; --color-zinc-400: #a1a1aa;
   --color-zinc-500: #71717a; --color-zinc-600: #52525b; --color-zinc-700: #3f3f46; --color-zinc-900: #18181b;
-  --color-yellow-300: #fde047; --color-yellow-400: #facc15; --color-yellow-900: #713f12;
-  --color-red-300: #fca5a5; --color-red-400: #f87171; --color-red-500: #ef4444; --color-red-600: #dc2626; --color-red-900: #7f1d1d;
-  --color-green-300: #86efac; --color-green-400: #4ade80; --color-green-500: #22c55e; --color-green-900: #14532d;
+  --color-yellow-300: #fde047; --color-yellow-400: #facc15; --color-yellow-700: #a16207; --color-yellow-900: #713f12;
+  --color-red-300: #fca5a5; --color-red-400: #f87171; --color-red-500: #ef4444; --color-red-600: #dc2626; --color-red-800: #991b1b; --color-red-900: #7f1d1d;
+  --color-green-300: #86efac; --color-green-400: #4ade80; --color-green-500: #22c55e; --color-green-700: #15803d; --color-green-900: #14532d;
   --color-sky-400: #38bdf8; --color-amber-500: #f59e0b; --color-orange-400: #fb923c; --color-rose-400: #fb7185;
   --color-pink-300: #f9a8d4; --color-pink-400: #f472b6; --color-purple-400: #c084fc;
   --color-indigo-300: #a5b4fc; --color-indigo-950: #1e1b4b;

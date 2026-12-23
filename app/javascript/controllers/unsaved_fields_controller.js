@@ -17,8 +17,10 @@ export default class extends Controller {
     if (!detail.success) for (const field of target.elements) this.saving.delete(field)
   }
 
-  rendered() {
-    this.saving.clear()
+  // A frame reloads after the page has rendered, so its own fields stay "being saved" until it has.
+  rendered({ target }) {
+    const frame = target.closest("turbo-frame")
+    for (const field of this.saving) if (field.closest("turbo-frame") === frame) this.saving.delete(field)
   }
 
   keepUnsaved(event) {

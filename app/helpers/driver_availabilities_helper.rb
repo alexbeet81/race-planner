@@ -15,12 +15,12 @@ module DriverAvailabilitiesHelper
     "blocked"   => "bg-red-500"
   }.freeze
 
-  # Desktop lane fill, as the timing board draws it: solid colours, shown at 60%.
+  # Desktop lane fill, as the redesign board draws it: solid colours, faded in Edit Stints.
   LANE_COLOURS = {
     nil         => "bg-transparent",
-    "open"      => "bg-green-900",
-    "tentative" => "bg-yellow-900",
-    "blocked"   => "bg-[repeating-linear-gradient(45deg,var(--color-red-900)_0_5px,var(--color-line)_5px_10px)]"
+    "open"      => "bg-green-700",
+    "tentative" => "bg-yellow-700",
+    "blocked"   => "bg-[repeating-linear-gradient(45deg,var(--color-red-800)_0_5px,var(--color-zinc-700)_5px_10px)]"
   }.freeze
 
   # A Driver's Availability over a Stint: the side panel's Driver buttons colour it so.
@@ -31,7 +31,7 @@ module DriverAvailabilitiesHelper
     "not set"   => "text-zinc-400"
   }.freeze
 
-  NOT_SET = [ "clear", "not set" ].freeze # the Clear tool and a Driver's verdict for a Stint
+  NOT_SET = [ "clear", "not set" ].freeze # the Clear status and a Driver's verdict for a Stint
 
   def slot_colours(status, colours = SLOT_COLOURS) = colours.fetch(status.in?(NOT_SET) ? nil : status)
 
@@ -43,26 +43,28 @@ module DriverAvailabilitiesHelper
       "blocked" => t("shared.statuses.blocked"), "clear" => t("shared.statuses.not_set") }
   end
 
-  # The tool row (desktop) and status picker (phone): what each sets, or picks up.
-  def tool_names
-    status_names.merge("clear" => t("shared.statuses.clear"), "stints" => t("driver_availabilities.lanes.stints"))
-  end
+  # The same on the desktop lanes, which say "Not filled in".
+  def lane_status_names = status_names.merge("clear" => t("shared.statuses.not_filled_in"))
 
-  # A dragged Stint's verdict for each lane: what the lane says, and the chip above the block (lanes_controller).
+  # The status pickers: what each sets.
+  def tool_names = status_names.merge("clear" => t("shared.statuses.clear"))
+
+  # Hours of the Race a Driver has no Availability for, as the page writes them: "13", "0.5", "0".
+  def hours_to_fill(driver, slots, slot_map) = format("%g", slots.count { !slot_map[[ driver.id, it.to_i ]] } / 2.0)
+
+  # What the lane under a dragged Stint says, by verdict (lanes_controller).
   def drag_verdicts
-    { "open" => [ t("driver_availabilities.lanes.verdicts.open"), t("driver_availabilities.lanes.drag_labels.open") ],
-      "tentative" => [ t("driver_availabilities.lanes.verdicts.tentative"), t("driver_availabilities.lanes.drag_labels.tentative") ],
-      "blocked" => [ t("driver_availabilities.lanes.verdicts.blocked"), t("driver_availabilities.lanes.drag_labels.blocked") ],
-      "not set" => [ t("driver_availabilities.lanes.verdicts.not_set"), t("driver_availabilities.lanes.drag_labels.not_set") ],
-      "unassigned" => [ t("driver_availabilities.lanes.verdicts.unassigned"), t("driver_availabilities.lanes.drag_labels.unassigned") ] }
+    { "open" => t("driver_availabilities.lanes.verdicts.open"), "tentative" => t("driver_availabilities.lanes.verdicts.tentative"),
+      "blocked" => t("driver_availabilities.lanes.verdicts.blocked"), "not set" => t("shared.statuses.not_filled_in"),
+      "unassigned" => t("driver_availabilities.lanes.verdicts.unassigned") }
   end
 
-  # A Stint block's place on a lane, as % of the lane (all its slots); cut at the flag.
+  # A Stint block's place on a lane, as % of the lane (all its slots), less a 2px gap; cut at the flag.
   def lane_position(race, planned)
     first = DriverAvailability.slot_start(race.green_flag_at)
     span = DriverAvailability.slots(first, race.chequered_flag_at).size * DriverAvailability::SLOT
     percent = ->(at) { (at - first) / span * 100 }
     to = [ planned.end_at, race.chequered_flag_at ].min
-    "left: #{percent.(planned.start_at)}%; width: #{percent.(to) - percent.(planned.start_at)}%"
+    "left: #{percent.(planned.start_at)}%; width: max(2px, #{percent.(to) - percent.(planned.start_at)}% - 2px)"
   end
 end

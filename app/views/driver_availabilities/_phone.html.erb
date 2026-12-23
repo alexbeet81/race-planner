@@ -5,8 +5,8 @@
 <% local = ->(at) { at.in_time_zone(zone).strftime("%H:%M") } %>
 <% stint_at = ->(at) { schedule.stints.find { it.start_at <= at && at < it.end_at } } %>
 <% not_set = ->(driver) do
-     hours = slots.count { !slot_map[[driver.id, it.to_i]] } / 2.0
-     hours.zero? ? t(".all_set") : t(".hours_not_set", hours: format("%g", hours))
+     hours = hours_to_fill(driver, slots, slot_map)
+     hours == "0" ? t(".all_set") : t(".hours_not_set", hours:)
    end %>
 <% name = ->(driver) { driver == chosen_driver ? t("shared.you", name: driver.name) : driver.name } %>
 <% edit_path = ->(driver) { race_driver_availabilities_path(race, driver_id: driver.token, status:) } %>

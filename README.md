@@ -6,7 +6,7 @@ Plan and run a sim-racing team's endurance race: who drives when, how much fuel 
 
 ## What it does
 
-- **Races without accounts.** Anyone can create a race and share it with the team through its Share Link, an unguessable URL that gives edit access. Your browser remembers the races you've created or opened, so a lost link isn't a lost race.
+- **Races without accounts.** Anyone can create a race and share it with the team through its Share Link, an unguessable URL that gives edit access. Your browser remembers the races you've created or opened, so a lost link isn't a lost race. A race can also have a password, so a leaked link alone opens nothing.
 - **Drivers.** Add the team's drivers with their time zone, colour and stint limit.
 - **Reference laps.** Each driver enters lap times for different times of day, in standard and fuel-save modes. Missing ones are estimated from the nearest lap they've entered.
 - **A calculated schedule.** Stints, planned ends and the fuel needed for the last stint are worked out from the race settings, drivers and reference laps. You choose who drives each stint and how; the times are never typed in by hand.

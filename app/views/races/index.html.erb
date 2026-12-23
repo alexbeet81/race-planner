@@ -56,10 +56,14 @@
         <ul class="divide-y divide-zinc-800 border border-zinc-800 rounded-xl">
           <% races.each do |race| %>
             <li class="flex items-center justify-between gap-4 px-5 py-4">
-              <%= link_to race.name, race_stints_path(race), class: "font-display text-xl font-black text-white uppercase hover:text-yellow-400" %>
+              <div class="flex items-center gap-2">
+                <% unless unlocked?(race) %><span class="text-yellow-400"><%= icon "lock", "size-4" %><span class="sr-only"><%= t(".locked") %></span></span><% end %>
+                <%= link_to race.name, race_stints_path(race), class: "font-display text-xl font-black text-white uppercase hover:text-yellow-400" %>
+              </div>
+              <%# Forgetting is a route under the Race, so a locked-out browser can't use it. %>
               <%= button_to t(".forget"), forget_race_path(race), method: :delete,
                     title: t(".forget_hint"),
-                    class: "font-body text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer" %>
+                    class: "font-body text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer" if unlocked?(race) %>
             </li>
           <% end %>
         </ul>

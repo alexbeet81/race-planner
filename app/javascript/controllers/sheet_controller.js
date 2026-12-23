@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A Stint's bottom sheet on a phone (its form autosaves); the sheet stays open through the refresh.
+// A Stint's bottom sheet on a phone (its form autosaves), and the Share modal; both stay open through the refresh.
 export default class extends Controller {
   static targets = [ "dialog" ]
 

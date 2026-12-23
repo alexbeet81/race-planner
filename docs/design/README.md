@@ -16,7 +16,7 @@ Snapshot of canvas version: `1798026137-0bd6` (taken 2026-12-23)
 `canvas.json` is the canvas's full board list; only the boards in the table are the design. The files load `./support.js`,
 the canvas runtime, which is not copied: read them as markup with inline styles.
 
-Where the app has something the canvas doesn't (edit lock messages, the Share Link panel, Remembered Races), the app
+Where the app has something the canvas doesn't (edit lock messages, the Share modal, Remembered Races), the app
 keeps it, styled to match these boards.
 
 ## Screenshots

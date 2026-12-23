@@ -45,16 +45,17 @@ class RaceHeaderTest < ActionDispatch::IntegrationTest
     assert_select "#countdown", "Finished"
   end
 
-  test "the Share Link panel holds the Schedule URL and the access warning on the Schedule and Availability pages" do
+  test "the Share modal holds the Schedule URL and says a link alone opens an unprotected Race, on the Schedule and Availability pages" do
     [ race_stints_url(@race), race_driver_availabilities_url(@race) ].each do |page|
       get page
 
-      assert_select "header details#share_link_panel" do
-        assert_select "summary", "Share Link"
-        assert_select "label[for=header_share_link]", "Share Link"
-        assert_select "input#header_share_link[readonly][value=?]", race_stints_url(@race)
-        assert_select "p", "Anyone with it can see and edit the Race."
-        assert_select "button[data-action='copy#copy']", "Copy"
+      assert_select "header #share_button", "Share"
+      assert_select "header #share_button svg", false
+      assert_select "header dialog#share_dialog" do
+        assert_select "input#share_dialog_link[readonly][value=?]", race_stints_url(@race)
+        assert_select "input[type=radio][value='0'][checked]"
+        assert_select "label", /Anyone with the link\s+Quickest. A forwarded link gives full access./
+        assert_select "#share_password", false
       end
     end
   end

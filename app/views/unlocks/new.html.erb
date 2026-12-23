@@ -1,0 +1,17 @@
+<%# What a browser that hasn't unlocked the Race sees: nothing about the Race, not even its name. %>
+<% content_for :title, t(".title") %>
+<% turbo_page_requires_reload if turbo_frame_request? # the Stint panel's frame: show the prompt as a whole page %>
+<div class="min-h-screen bg-page text-zinc-200 font-body grid place-items-center p-4">
+  <%= form_with url: race_unlock_path(params[:race_id] || params[:id]), class: "w-full max-w-sm bg-panel border border-zinc-700 rounded-xl p-6 space-y-4" do |f| %>
+    <div class="size-10 rounded-full bg-yellow-400/15 text-yellow-400 grid place-items-center"><%= icon "lock", "size-5" %></div>
+    <h1 class="font-display font-semibold text-xl text-white"><%= t(".heading") %></h1>
+    <p class="text-sm text-zinc-400"><%= t(".hint") %></p>
+    <%= f.label :password, t(".password"), class: "block text-sm text-zinc-300" %>
+    <%= f.text_field :password, value: nil, required: true, autofocus: true, autocomplete: "off", autocapitalize: "none", spellcheck: false,
+          placeholder: "xxxx-xxxx", aria: { describedby: ("unlock_error" if error) },
+          class: "w-full font-mono text-lg tracking-widest bg-page border border-zinc-700 focus:border-sky-400 focus:outline-none rounded-md px-3 py-2 text-white" %>
+    <% if error %><p id="unlock_error" role="alert" class="text-sm text-red-400"><%= error %></p><% end %>
+    <%= f.submit t(".unlock"), class: "w-full min-h-11 rounded-md font-semibold bg-yellow-400 hover:bg-yellow-300 text-page cursor-pointer" %>
+    <%= link_to t(".all_races"), root_path, class: "block text-center text-sm text-zinc-400 hover:text-white" %>
+  <% end %>
+</div>

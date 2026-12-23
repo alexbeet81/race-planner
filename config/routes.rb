@@ -5,6 +5,8 @@ Rails.application.routes.draw do
     post :copy, on: :member
     get :share, on: :member
     resource :chosen_driver, controller: "chosen_driver", only: :update
+    resource :unlock, only: :create
+    resource :password, controller: "race_passwords", only: %i[create update]
     resource :edit_lock, path: "lock", only: %i[create update destroy]
     resources :stints, only: %i[index show update] do
       collection do

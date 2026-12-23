@@ -1,0 +1,59 @@
+<%# "Share this race": the Share Link and the optional Race Password. In the header and on the wizard's Share step. %>
+<% control = "min-h-11 sm:min-h-7 text-sm sm:text-[13px] px-2 py-0.5 rounded-md cursor-pointer" %>
+<% primary = "#{control} font-semibold bg-yellow-400 hover:bg-yellow-300 text-page" %>
+<% ghost = "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
+<% field = "bg-page border border-zinc-700 rounded-md px-2 py-1 text-white" %>
+<% locked = race.password.present? %>
+<div data-controller="sheet share" data-share-confirm-value="<%= t(".remove_confirm") %>" data-share-show-value="<%= t(".show") %>" data-share-hide-value="<%= t(".hide") %>"
+     data-action="turbo:morph@document->share#render">
+  <button type="button" id="share_button" data-action="sheet#open" class="<%= button_class %>">
+    <% if locked %><%= icon "lock", "size-3.5 inline -mt-0.5" %> <span class="sr-only"><%= t(".protected") %></span><% end %>
+    <%= t(".share") %>
+  </button>
+  <dialog id="share_dialog" data-sheet-target="dialog" data-action="turbo:before-morph-attribute->sheet#keepOpen" aria-labelledby="share_title"
+          class="m-auto w-[min(28rem,92vw)] bg-panel text-zinc-200 border border-zinc-700 rounded-xl p-5 backdrop:bg-black/60">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="share_title" class="font-display font-semibold text-lg text-white"><%= t(".title") %></h2>
+      <button type="button" data-action="sheet#done" class="text-zinc-400 hover:text-white text-xl cursor-pointer" aria-label="<%= t(".close") %>">×</button>
+    </div>
+    <%= form_with url: race_password_path(race), method: :patch, id: "share_choice",
+          data: { share_target: "choice", action: "change->share#choose turbo:submit-end->share#submitted" } do %>
+      <fieldset class="grid gap-2 mb-4">
+        <legend class="text-xs uppercase tracking-wide text-zinc-500 mb-2"><%= t(".who_can_open_it") %></legend>
+        <% [ [ "0", t(".link_only"), t(".link_only_hint") ], [ "1", t(".link_and_password"), t(".link_and_password_hint") ] ].each do |value, label, hint| %>
+          <label class="flex gap-3 p-3 rounded-lg border border-zinc-700 has-[:checked]:border-sky-400 cursor-pointer">
+            <%= radio_button_tag :protected, value, locked == (value == "1"), class: "accent-sky-400", aria: { describedby: "share_hint_#{value}" } %>
+            <span>
+              <span class="block text-white font-semibold"><%= icon "lock", "size-3.5 inline -mt-0.5" if value == "1" %> <%= label %></span>
+              <span id="share_hint_<%= value %>" class="text-xs text-zinc-400"><%= hint %></span>
+            </span>
+          </label>
+        <% end %>
+      </fieldset>
+    <% end %>
+    <div class="space-y-2">
+      <%= label_tag :share_dialog_link, t(".link"), class: "block text-xs text-zinc-400" %>
+      <div class="flex gap-1.5" data-controller="copy" data-copy-copied-value="<%= t("shared.copied") %>">
+        <%= text_field_tag :share_dialog_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "flex-1 min-w-0 text-sm #{field}" %>
+        <button type="button" data-copy-target="button" data-action="copy#copy" class="<%= primary %>"><%= t(".copy_link") %></button>
+      </div>
+      <% if locked %>
+        <div id="share_password" class="space-y-2 pt-2">
+          <p class="text-xs text-zinc-400"><%= t(".password") %></p>
+          <div class="flex items-center gap-1.5" data-controller="copy" data-copy-copied-value="<%= t("shared.copied") %>">
+            <%= hidden_field_tag :race_password, race.display_password, id: nil, autocomplete: "off", data: { copy_target: "source", share_target: "password" } %>
+            <code data-share-target="shownPassword" class="flex-1 font-mono text-base tracking-widest <%= field %>">••••-••••</code>
+            <button type="button" data-share-target="toggle" data-action="share#toggle" class="<%= ghost %>"><%= t(".show") %></button>
+            <button type="button" data-copy-target="button" data-action="copy#copy" aria-label="<%= t(".copy_password") %>" class="<%= ghost %>"><%= t(".copy") %></button>
+          </div>
+          <p class="text-xs text-amber-300"><%= t(".send_separately") %></p>
+          <p class="text-xs text-zinc-400"><%= t(".keep_it_safe") %></p>
+          <%= form_with url: race_password_path(race), data: { turbo_confirm: t(".new_password_confirm") }, class: "text-xs text-zinc-500" do %>
+            <button class="text-zinc-400 hover:text-white underline cursor-pointer"><%= t(".new_password") %></button>
+            <%= t(".new_password_hint") %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+</div>

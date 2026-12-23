@@ -13,6 +13,13 @@ services:
         sync: false          # Render asks for it when the Blueprint is applied
       - key: SECRET_KEY_BASE
         generateValue: true
+      # Encrypt the Race tokens. Set before deploying, and keep a copy: losing them loses every Race (README).
+      - key: ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+        sync: false
+      - key: ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY
+        sync: false
+      - key: ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
+        sync: false
       # Thruster listens on 80 by default; Render routes traffic to 10000.
       - key: HTTP_PORT
         value: "10000"

@@ -52,11 +52,28 @@ One-time setup:
 1. **Neon:** New project → newest Postgres → region AWS Europe Central 1 (Frankfurt), next to Render's
    `frankfurt` → Connect → turn **pooling off** (the host must not contain `-pooler`; migrations need a direct
    connection) → copy the connection string (`postgresql://…?sslmode=require`).
-2. **Render:** New → Blueprint → pick this repo, branch `main` → paste the string into the `DATABASE_URL`
-   field of Render's form → Deploy Blueprint. `SECRET_KEY_BASE` is generated for you.
-3. Wait for the service to show **Live** (its health check on `/up` passed).
+2. **Encryption keys:** run `bin/rails db:encryption:init` locally. It prints three values; don't put them in the
+   repo. Save them in a password manager now, under these names:
 
-Secrets live only in Neon and Render. If one leaks, rotate it there and update the env var in Render.
+   | Printed as | Env var |
+   | --- | --- |
+   | `primary_key` | `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` |
+   | `deterministic_key` | `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY` |
+   | `key_derivation_salt` | `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` |
+
+3. **Render:** New → Blueprint → pick this repo, branch `main` → paste the connection string into the `DATABASE_URL`
+   field of Render's form and the three keys into theirs → Deploy Blueprint. `SECRET_KEY_BASE` is generated for you.
+4. Wait for the service to show **Live** (its health check on `/up` passed).
+
+**A service that already exists** doesn't ask for new env vars: add the three keys under the service's Environment
+**before** deploying the version that needs them. Without them the app refuses to boot. That deploy's migration
+encrypts the existing Race tokens; Share Links stay the same.
+
+> **Losing the encryption keys loses every Race.** No Share Link can find its Race without the exact keys it was
+> saved with, so keep the copy outside Render, and never change or regenerate them.
+
+Secrets live only in Neon, Render and your password manager. If one leaks, rotate it there and update the env var in
+Render, except the encryption keys: changing those makes every Race unreachable.
 
 Smoke check:
 

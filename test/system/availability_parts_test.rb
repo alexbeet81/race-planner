@@ -177,6 +177,33 @@ class AvailabilityPartsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a later tap's answer isn't drawn while an earlier tap is still saving" do
+    page.current_window.resize_to(390, 844)
+    visit race_driver_availabilities_url(@race)
+    hold_answers "POST", "/availability"
+    page.execute_script(<<~JS) # the first save reaches the server only when the test sends it
+      const fetch = window.fetch
+      window.fetch = (...args) => {
+        if (args[1]?.method !== "POST" || !String(args[0]).endsWith("/availability") || window.sendFirst) return fetch(...args)
+        return new Promise((resolve) => window.sendFirst = () => resolve(fetch(...args)))
+      }
+    JS
+    find(:button, "08:00 UTC: Not set, Stint 1").click
+    Timeout.timeout(5) { sleep 0.05 until page.evaluate_script("Boolean(window.sendFirst)") }
+    find(:button, "10:00 UTC: Not set").click
+    assert_answers_held 1
+    release_answers
+    sleep 0.3
+    assert_selector :button, "08:00 UTC: Open, Stint 1", wait: 0
+
+    page.execute_script("window.sendFirst()")
+    assert_answers_held 2
+    release_answers
+    assert_selector "[aria-label='Alex: 23 h not set, 1 Stint']"
+    assert_selector :button, "08:00 UTC: Open, Stint 1"
+    assert_selector :button, "10:00 UTC: Open"
+  end
+
   test "a Race locked or deleted elsewhere loads the page, which says so" do
     visit race_driver_availabilities_url(@race)
     assert_live

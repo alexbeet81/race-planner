@@ -40,10 +40,10 @@ export default class extends Controller {
     return this.latest
   }
 
-  // `html` is the save's answer (null if it wasn't saved). It's out of date if another edit has started since.
+  // `html` is the save's answer (null if it wasn't saved). Another edit started since, or still under way, may not be in it.
   finish(edit, html = null) {
     if (!this.underWay.delete(edit)) return
-    if (html && edit === this.latest) {
+    if (html && edit === this.latest && !this.underWay.size) {
       Turbo.renderStreamMessage(html)
     } else if (html !== null) {
       this.stale = true

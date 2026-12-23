@@ -12,6 +12,9 @@ module ChromeClearStorageFallback
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeClearStorageFallback)
 
+# CI saves can take longer than Capybara's default 2 s; a check that is met still moves on at once.
+Capybara.default_max_wait_time = 10
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   if ENV["CAPYBARA_SERVER_PORT"]
     # Inside the devcontainer: drive the browser in the selenium service, which loads the app from this container.

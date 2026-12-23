@@ -100,6 +100,19 @@ class DriverAvailabilitiesTest < ApplicationSystemTestCase
     assert page.evaluate_script("window.notReloaded")
   end
 
+  test "going back to just looking puts the clock back to Real Time" do
+    visit race_driver_availabilities_url(@race)
+    pick_you "Alex"
+    click_on "My Local Time"
+    assert_current_path(/clock=local/)
+
+    select "Just looking", from: "Who are you?"
+    click_on "Set"
+    assert_no_button "My Local Time"
+    within("#time_rows") { assert_text "Real Time (UTC)"; assert_selector "[data-real-time]", text: "08:00", match: :first }
+    assert_no_current_path(/clock=local/)
+  end
+
   test "hours left to fill follow your own save, per Driver and for the whole Race" do
     slots = DriverAvailability.slots(@race.green_flag_at, @race.chequered_flag_at)
     slots.drop(2).each { @race.driver_availabilities.create!(driver: @driver, status: "open", window_start_at: it, window_end_at: it + DriverAvailability::SLOT) }

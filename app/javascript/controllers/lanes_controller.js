@@ -116,6 +116,7 @@ export default class extends EditLockController {
 
   // A page loaded for an earlier URL (a save's catch-up, a live refresh) would undo a choice made since.
   morphed() {
+    if (!this.element.querySelector("[data-lanes-clock-param]")) this.clockChosen = "utc" // no You any more, so no Local Time
     this.showChoices()
     if (this.selected && !this.element.querySelector(`[data-stint="${this.selected}"]`)) this.deselect()
     this.reselect()

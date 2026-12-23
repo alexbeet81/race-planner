@@ -139,10 +139,11 @@
 
       <% [ *drivers, nil ].each do |driver| %>
         <% stints = schedule.stints.select { it.driver == driver } %>
+        <% yours = driver && driver == chosen_driver %>
         <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver="<%= driver&.token %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
              class="group/lane flex h-[65px] border-t border-line <%= when_editing unless driver %>">
-          <div <% if driver && driver == chosen_driver %>style="--you: <%= driver.colour %>"<% end %>
-               class="w-[150px] shrink-0 flex flex-col justify-center gap-[3px] pl-2 rounded-l-md <%= "group-not-data-editing-stints/lanes:bg-(--you)/8" if driver && driver == chosen_driver %> group-data-drop/lane:bg-(--verdict)/15 group-data-drop/lane:shadow-[inset_4px_0_var(--verdict)]">
+          <div <% if yours %>style="--you: <%= driver.colour %>"<% end %>
+               class="w-[150px] shrink-0 flex flex-col justify-center gap-[3px] pl-2 rounded-l-md <%= "group-not-data-editing-stints/lanes:bg-(--you)/8" if yours %> group-data-drop/lane:bg-(--verdict)/15 group-data-drop/lane:shadow-[inset_4px_0_var(--verdict)]">
             <span data-driver-tag class="inline-flex items-center self-start h-[26px] px-2 rounded-md border-2 bg-page text-white font-semibold text-[12px] tracking-[.05em] uppercase whitespace-nowrap"
                   style="border-color: <%= driver_colour(driver) %>"><%= lane_name.(driver) %></span>
             <% if driver %>

@@ -2,6 +2,16 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "Availability-Redesign.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "page": "page-avail-redesign",
+      "title": "Availability redesign · set Availability first, Edit Stints toggle",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
     "Delta-Availability.dc.html": {
       "expand": "fill",
       "h": 980,
@@ -68,6 +78,15 @@
       "w": 1440,
       "x": 0,
       "y": 0
+    },
+    "Landing-TimingBoard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "J · Landing · UI: timing board",
+      "w": 1280,
+      "x": -332,
+      "y": 2052
     },
     "Main-TimingBoard.dc.html": {
       "expand": "fill",
@@ -303,6 +322,26 @@
       "w": 1280,
       "x": -1692,
       "y": 2052
+    },
+    "Schedule-Warnings.dc.html": {
+      "expand": "fill",
+      "h": 1960,
+      "is_interactive": true,
+      "page": "page-schedule-table",
+      "title": "Before the race · warnings on their own line, no sideways scroll",
+      "w": 1366,
+      "x": 0,
+      "y": 0
+    },
+    "Schedule-Warnings-Running.dc.html": {
+      "expand": "fill",
+      "h": 2230,
+      "is_interactive": true,
+      "page": "page-schedule-table",
+      "title": "Race running · only the table scrolls sideways",
+      "w": 1366,
+      "x": 1446,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -437,7 +476,11 @@
     "MobilePlan-TimingBoard.dc.html",
     "MobileTimeline-TimingBoard.dc.html",
     "Fonts-Schedule.dc.html",
-    "Fonts-PhoneSchedule.dc.html"
+    "Fonts-PhoneSchedule.dc.html",
+    "Landing-TimingBoard.dc.html",
+    "Availability-Redesign.dc.html",
+    "Schedule-Warnings.dc.html",
+    "Schedule-Warnings-Running.dc.html"
   ],
   "pages": [
     {
@@ -451,6 +494,14 @@
     {
       "id": "page-fonts",
       "name": "Fonts (#139)"
+    },
+    {
+      "id": "page-avail-redesign",
+      "name": "Availability redesign"
+    },
+    {
+      "id": "page-schedule-table",
+      "name": "Schedule table (#153)"
     }
   ],
   "title": "Race Planner UX prototypes (Copy)"

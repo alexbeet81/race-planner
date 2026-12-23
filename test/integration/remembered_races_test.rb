@@ -7,12 +7,12 @@ class RememberedRacesTest < ActionDispatch::IntegrationTest
   end
 
   def remembered_tokens
-    ActionDispatch::Cookies::CookieJar.build(request, cookies.to_hash).signed[:remembered_races].split(".")
+    ActionDispatch::Cookies::CookieJar.build(request, cookies.to_hash).encrypted[:remembered_races].split(".")
   end
 
-  def remember_tokens(tokens)
+  def remember_tokens(tokens, kind: :encrypted)
     jar = ActionDispatch::TestRequest.create.cookie_jar
-    jar.signed[:remembered_races] = tokens.join(".")
+    jar.public_send(kind)[:remembered_races] = tokens.join(".")
     cookies[:remembered_races] = jar[:remembered_races]
   end
 
@@ -77,6 +77,23 @@ class RememberedRacesTest < ActionDispatch::IntegrationTest
     remember_tokens Array.new(ApplicationController::REMEMBERED_RACES_CAP) { Race.generate_unique_secure_token }
     get race_stints_url(@race)
     assert_response :success
+  end
+
+  test "an old signed cookie still lists its Races, in order, and is encrypted on the first visit" do
+    remember_tokens [ @other.token, @race.token ], kind: :signed
+    signed = cookies[:remembered_races]
+
+    assert_equal [ "Spa 24h", "Britcar 24h" ], your_races
+    assert_not_equal signed, cookies[:remembered_races]
+    assert_equal [ @other.token, @race.token ], remembered_tokens
+    assert_match(/remembered_races=.*expires=/i, Array(response.headers["Set-Cookie"]).join("\n"))
+    assert_equal [ "Spa 24h", "Britcar 24h" ], your_races
+  end
+
+  test "opening a Race with an old signed cookie keeps the Races already in it" do
+    remember_tokens [ @other.token ], kind: :signed
+    get race_stints_url(@race)
+    assert_equal [ @race.token, @other.token ], remembered_tokens
   end
 
   test "a tampered cookie is ignored" do

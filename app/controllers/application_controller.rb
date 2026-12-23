@@ -6,12 +6,14 @@ class ApplicationController < ActionController::Base
   rate_limit to: 300, within: 1.minute
 
   # Remembered Races: this browser's list of Race tokens, most recent first.
-  # Signed cookie: a 4 KB cookie fits 89 signed tokens, so the cap is 80.
+  # Encrypted cookie: 80 tokens come to about 4,000 of the 4,096 bytes a browser accepts.
   REMEMBERED_RACES_CAP = 80
 
   # Who are you: this browser's Driver per Race, { Race token => Driver token }. Not authentication (ADR 0001).
-  # Signed cookie: 50 entries keep it well under 4 KB.
-  CHOSEN_DRIVERS_CAP = 50
+  # Encrypted cookie: 37 entries are the most a browser accepts.
+  CHOSEN_DRIVERS_CAP = 35
+
+  before_action :encrypt_signed_cookies
 
   helper_method :remembered_races, :chosen_driver
 
@@ -19,6 +21,13 @@ class ApplicationController < ActionController::Base
 
   # This browser tab's id (presence_controller), sent as X-Presence-Id. It holds edit locks (EditLock).
   def presence_id = request.headers["X-Presence-Id"]
+
+  # Browsers from before these cookies were encrypted: converted on their first visit. A signed read of an encrypted one is nil.
+  def encrypt_signed_cookies
+    remembered, chosen = cookies.signed[:remembered_races], cookies.signed[:chosen_drivers]
+    save_remembered_race_tokens remembered.to_s.split(".") if remembered
+    save_chosen_driver_tokens chosen if chosen.is_a?(Hash)
+  end
 
   def remembered_races
     tokens = remembered_race_tokens
@@ -35,11 +44,11 @@ class ApplicationController < ActionController::Base
   end
 
   def remembered_race_tokens
-    cookies.signed[:remembered_races].to_s.split(".").first(REMEMBERED_RACES_CAP)
+    cookies.encrypted[:remembered_races].to_s.split(".").first(REMEMBERED_RACES_CAP)
   end
 
   def save_remembered_race_tokens(tokens)
-    cookies.permanent.signed[:remembered_races] = { value: tokens.first(REMEMBERED_RACES_CAP).join("."), httponly: true }
+    cookies.permanent.encrypted[:remembered_races] = { value: tokens.first(REMEMBERED_RACES_CAP).join("."), httponly: true }
   end
 
   # This browser's Driver of the Race, or nil when "just looking".
@@ -50,11 +59,15 @@ class ApplicationController < ActionController::Base
   def remember_chosen_driver(race, driver)
     tokens = chosen_driver_tokens.except(race.token)
     tokens[race.token] = driver.token if driver
-    cookies.permanent.signed[:chosen_drivers] = { value: tokens.to_a.last(CHOSEN_DRIVERS_CAP).to_h, httponly: true }
+    save_chosen_driver_tokens tokens
   end
 
   def chosen_driver_tokens
-    tokens = cookies.signed[:chosen_drivers]
+    tokens = cookies.encrypted[:chosen_drivers]
     tokens.is_a?(Hash) ? tokens : {}
+  end
+
+  def save_chosen_driver_tokens(tokens)
+    cookies.permanent.encrypted[:chosen_drivers] = { value: tokens.to_a.last(CHOSEN_DRIVERS_CAP).to_h, httponly: true }
   end
 end

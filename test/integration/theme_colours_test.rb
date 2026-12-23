@@ -10,6 +10,8 @@ class ThemeColoursTest < ActiveSupport::TestCase
     hits = source_lines.filter_map do |where, line|
       # Each Driver saves a PALETTE hex in the database, so PALETTE must stay hex (no migration, #116).
       next if where.start_with?("app/models/driver.rb") && line.include?("PALETTE =")
+      # JSON can't name a CSS variable, so the manifest repeats the page colour, and only that one.
+      next if where.start_with?("app/views/pwa/manifest.json.erb") && line.scan(HEX) == [ theme["page"] ]
       where if line.match?(HEX)
     end
     assert_empty hits, "Name the colour in application.css's @theme instead"

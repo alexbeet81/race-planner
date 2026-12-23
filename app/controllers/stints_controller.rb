@@ -1,4 +1,6 @@
 class StintsController < ApplicationController
+  include AvailabilityParts
+
   before_action :set_race
   # The edit lock (ADR 0003) covers Availability Lanes only: Stint updates from there send `lanes`; the Schedule doesn't.
   before_action :refuse_during_others_edit, only: %i[update unassign_all], if: :from_lanes?
@@ -13,8 +15,7 @@ class StintsController < ApplicationController
   # One Stint's panel in Edit Stints, loaded into the lanes when it's clicked.
   def show
     request.session_options[:skip] = true # sends no session cookie: a late answer would bring back a used Undo
-    @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:)
-    @planned = @lanes.schedule.stints.find { it.number.to_s == params[:id] }
+    @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:, stint: params[:id])
   end
 
   # Stints are addressed by number: one the team hasn't touched yet gets its row on first save.
@@ -26,10 +27,8 @@ class StintsController < ApplicationController
       EditLock.release(@race, presence_id)
       PresenceChannel.changed(@race, row: "stint_#{stint.number}", by: chosen_driver, from: presence_id)
       undo = undo_for(stint, before)
-      respond_to do |format|
-        format.html { redirect_back_or_to race_stints_path(@race), flash: { undo: }.compact, status: :see_other }
-        format.json { flash[:undo] = undo if undo; head :no_content } # a Stint drop on the lanes; its morph shows the Undo
-      end
+      return render_changed_parts(undo:) if availability_page
+      redirect_back_or_to race_stints_path(@race), flash: { undo: }.compact, status: :see_other
     else
       # Autosave shows this next to the field, keeping what was typed (plain text: Turbo renders nothing over the page).
       render plain: stint.errors.full_messages.to_sentence, status: :unprocessable_entity
@@ -44,6 +43,7 @@ class StintsController < ApplicationController
     EditLock.release(@race, presence_id)
     @race.refresh_open_pages
     undo = { "description" => t("flash.undo.stints_unassigned", count: drivers.size), "drivers" => drivers }
+    return render_changed_parts(undo:) if availability_page
     redirect_back_or_to race_driver_availabilities_path(@race), flash: { undo: }, status: :see_other # keeps the lanes' mode
   end
 
@@ -55,7 +55,12 @@ class StintsController < ApplicationController
       @race.stints.where(number:).update_all(driver_id: driver.id)
     end
     @race.refresh_open_pages
-    redirect_back_or_to race_driver_availabilities_path(@race), notice: t("flash.drivers_put_back"), status: :see_other
+    notice = t("flash.drivers_put_back")
+    if availability_page
+      flash.now[:notice] = notice
+      return render_changed_parts(undo: nil)
+    end
+    redirect_back_or_to race_driver_availabilities_path(@race), notice:, status: :see_other
   end
 
   private

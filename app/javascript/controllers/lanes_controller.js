@@ -1,5 +1,5 @@
-import { Turbo } from "@hotwired/turbo-rails"
-import { EditLockController, request } from "controllers/edit_lock"
+import { EditLockController, outdated, request } from "controllers/edit_lock"
+import { beginEdit, finishEdit } from "controllers/availability_parts_controller"
 import { savesSettled } from "controllers/autosave_controller"
 
 // Availability Lanes on desktop: Set Availability by dragging along a lane, or in Edit Stints, Assign by dragging a Stint.
@@ -15,13 +15,19 @@ const VERDICT_COLOURS = {
 }
 
 export default class extends EditLockController {
-  static targets = [ "unassign", "switch", "setting", "hours", "stillToFill", "panel" ]
+  static targets = [ "unassign", "switch", "setting", "panel" ]
   static values = { verdicts: Object, texts: Object } // verdicts: what a lane says under a dragged Stint
 
   connect() {
     this.editingStints = this.element.hasAttribute("data-editing-stints")
     this.tool = this.element.dataset.tool
     this.clockChosen = this.element.dataset.clock
+    this.disableSlots()
+  }
+
+  // Not in the server's HTML: every lane would change with the mode.
+  disableSlots() {
+    this.element.querySelectorAll("button[name=to]").forEach((slot) => slot.disabled = this.editingStints)
   }
 
   toggleStints() {
@@ -29,7 +35,6 @@ export default class extends EditLockController {
     if (!this.editingStints) this.deselect()
     this.showChoices()
     this.switchTarget.focus() // Done hides itself
-    if (this.editingStints && this.behind) this.refresh()
   }
 
   choose({ params: { tool } }) {
@@ -47,7 +52,7 @@ export default class extends EditLockController {
     const { editingStints, tool, clockChosen: clock } = this
     this.element.toggleAttribute("data-editing-stints", editingStints)
     this.switchTarget.setAttribute("aria-checked", editingStints)
-    this.element.querySelectorAll("button[name=to]").forEach((slot) => slot.disabled = editingStints)
+    this.disableSlots()
     this.element.dataset.tool = tool
     this.press("tool", tool)
     const name = this.element.querySelector(`[data-lanes-tool-param=${tool}] [data-tool-name]`).textContent
@@ -83,7 +88,7 @@ export default class extends EditLockController {
     this.reselect()
     await savesSettled()
     if (this.selected !== stint) return
-    this.panelTarget.replaceChildren()
+    this.say("", stint)
     this.panelTarget.src = url
   }
 
@@ -98,11 +103,12 @@ export default class extends EditLockController {
   panelFailed(event) {
     if (event.target !== this.panelTarget || event.detail.fetchResponse?.succeeded) return
     event.preventDefault()
-    this.say(this.textsValue.panelFailed)
+    this.say(this.textsValue.panelFailed, this.selected)
   }
 
-  say(text) {
-    this.panelTarget.replaceChildren(Object.assign(document.createElement("p"), { className: "text-[13px] text-zinc-400", textContent: text }))
+  // In the place an answer about `stint` fills (_selected_stint.html.erb).
+  say(text, stint = 0) {
+    this.panelTarget.replaceChildren(Object.assign(document.createElement("p"), { id: `stint_panel_${stint}`, className: "text-[13px] text-zinc-400", textContent: text }))
   }
 
   // A Driver button's refusal, said where the panel's autosaving form (which says its own) shows one.
@@ -114,12 +120,14 @@ export default class extends EditLockController {
     status.dataset.state = reason ? "refused" : ""
   }
 
-  // A page loaded for an earlier URL (a save's catch-up, a live refresh) would undo a choice made since.
+  // After the page or its parts were updated: they were rendered for the choices as they were when asked for.
   morphed() {
     if (!this.element.querySelector("[data-lanes-clock-param]")) this.clockChosen = "utc" // no You any more, so no Local Time
     this.showChoices()
-    if (this.selected && !this.element.querySelector(`[data-stint="${this.selected}"]`)) this.deselect()
+    const block = this.selected && this.element.querySelector(`[data-stint="${this.selected}"]`)
+    if (this.selected && !block) this.deselect()
     this.reselect()
+    if (block && !this.panelTarget.querySelector(`#stint_panel_${this.selected}`)) this.open(block) // a whole page has only the hint
   }
 
   reselect() { // a morph drops data-selected and data-locked
@@ -127,17 +135,13 @@ export default class extends EditLockController {
     this.element.querySelectorAll("[data-stint]").forEach((stint) => stint.toggleAttribute("data-selected", stint.dataset.stint === this.selected))
   }
 
-  refresh() { // morphed, like the live one
-    this.held = this.behind = false
-    Turbo.visit(location.href, { action: "replace" })
-  }
-
   // Set Availability: colour from the pressed half-hour to the one under the pointer, then one save on release.
   start(event) {
     const slot = event.target.closest("button[name=to]")
     if (!slot || slot.disabled || event.button !== 0 || this.edit || this.lockedOut) return
     const slots = [ ...slot.form.querySelectorAll("button[name=to]") ]
-    this.edit = { form: slot.form, slots, was: slots.map((it) => it.dataset.status), first: slot, last: slot, status: this.element.dataset.tool }
+    this.edit = { form: slot.form, slots, was: slots.map((it) => it.dataset.status), first: slot, last: slot, status: this.element.dataset.tool,
+      underWay: beginEdit() }
     this.draw()
     this.edit.locking = this.takeLock()
   }
@@ -175,32 +179,10 @@ export default class extends EditLockController {
     body.set("from", edit.first.value)
     body.set("to", edit.last.value)
     body.set("status", edit.status)
-    const { ok } = await this.save({ locking: edit.locking, url: edit.form.action, method: "POST", body,
+    const html = await this.save({ locking: edit.locking, url: edit.form.action, method: "POST", body,
       undo: () => edit.slots.forEach((slot, i) => this.colour(slot, edit.was[i])) })
     this.edit = null
-    if (ok) this.showHoursLeft()
-    this.behind ||= ok // the Stints' warnings and verdicts are from before this save
-    if (this.held || (this.behind && this.editingStints)) this.refresh()
-  }
-
-  showHoursLeft() {
-    const { toFill, filled, hoursLeft, everyone } = this.textsValue
-    const left = this.hoursTargets.flatMap((label) => {
-      const hours = label.closest("[data-lane]").querySelectorAll("[data-status=clear]").length / 2
-      label.toggleAttribute("data-filled", !hours)
-      label.textContent = hours ? toFill.replace("%{hours}", hours) : filled
-      return hours ? [ hoursLeft.replace("%{hours}", hours).replace("%{name}", () => label.dataset.name) ] : []
-    })
-    this.stillToFillTarget.toggleAttribute("data-filled", !left.length)
-    this.stillToFillTarget.textContent = left.join(" · ") || everyone
-  }
-
-  // A live refresh during an edit would redraw the lanes under the pointer: hold it until the save lands. Replayed as
-  // a visit, not the refresh itself, because Turbo debounces refreshes into our own save's, which it ignores.
-  hold(event) {
-    if (!(this.edit || this.drag) || event.target.getAttribute("action") !== "refresh") return
-    event.preventDefault()
-    this.held = true
+    finishEdit(edit.underWay, html)
   }
 
   // Our own pointer drag, not HTML drag and drop, so it works the same in every browser. Under DRAG_PX it's a click.
@@ -208,7 +190,7 @@ export default class extends EditLockController {
     this.dragged = false
     if (event.button !== 0 || this.drag || this.lockedOut) return
     const block = event.currentTarget
-    this.drag = { block, y: event.clientY, home: block.parentElement, colour: block.style.backgroundColor }
+    this.drag = { block, y: event.clientY, home: block.parentElement, colour: block.style.backgroundColor, underWay: beginEdit() }
     block.setPointerCapture(event.pointerId)
   }
 
@@ -237,7 +219,7 @@ export default class extends EditLockController {
   // The lane lights up in the verdict's colour and says it.
   light(lane) {
     if (!lane) return
-    const status = lane.dataset.driver ? JSON.parse(this.drag.block.dataset.verdicts)[lane.dataset.driver] : "unassigned"
+    const status = lane.dataset.driver ? JSON.parse(lane.dataset.verdicts)[this.drag.block.dataset.stint] : "unassigned"
     lane.dataset.drop = status
     lane.style.setProperty("--verdict", VERDICT_COLOURS[status])
     lane.querySelector("[data-verdict]").textContent = this.verdictsValue[status]
@@ -254,6 +236,7 @@ export default class extends EditLockController {
     if (!track || track === drag.home) {
       if (drag.locking) drag.locking.then(() => request(this.lockValue, { method: "DELETE" }))
       this.drag = null
+      finishEdit(drag.underWay)
       return
     }
     drag.saving = true
@@ -261,15 +244,23 @@ export default class extends EditLockController {
     const body = new FormData()
     body.set("stint[driver]", lane.dataset.driver)
     body.set("lanes", 1)
-    const response = await this.save({ locking: drag.locking, url: drag.block.dataset.url, method: "PATCH", body,
+    const { stint, url } = drag.block.dataset
+    const html = await this.save({ locking: drag.locking, url, method: "PATCH", body, stint,
       undo: () => this.place(drag.block, drag.home, drag.colour) })
     this.drag = null
-    if (response.ok && this.editingStints) this.open(drag.block)
-    if (response.ok || this.held) this.refresh() // counts, warnings and the Undo toast catch up
+    if (html !== null && this.editingStints) { // select it; the answer holds its panel
+      this.selected = stint
+      this.panelTarget.removeAttribute("src")
+      this.say("", stint)
+      this.reselect()
+    }
+    finishEdit(drag.underWay, html)
   }
 
   place(block, track, colour) {
+    outdated(block)
     track.append(block)
+    outdated(track)
     block.style.backgroundColor = colour
   }
 

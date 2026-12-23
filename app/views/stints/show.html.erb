@@ -1,8 +1,2 @@
 <%# One Stint's panel in Edit Stints (Availability Lanes), or the hint when the Schedule no longer has that Stint. %>
-<%= turbo_frame_tag "stint_panel" do %>
-  <% if @planned %>
-    <%= render "driver_availabilities/stint_panel", race: @race, drivers: @lanes.drivers, schedule: @lanes.schedule, planned: @planned %>
-  <% else %>
-    <p class="text-[13px] text-zinc-400"><%= t("shared.click_a_stint") %></p>
-  <% end %>
-<% end %>
+<%= turbo_frame_tag("stint_panel") { render "driver_availabilities/selected_stint", lanes: @lanes } %>

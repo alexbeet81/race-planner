@@ -47,7 +47,7 @@ class EditLocksControllerTest < ActionDispatch::IntegrationTest
   test "a successful save releases the caller's lock" do
     take "tab1"
     assert_broadcast_on(PresenceChannel.stream(@race), unlocked: "tab1") { set_availability "tab1" }
-    assert_response :no_content
+    assert_response :see_other
     take "tab2"
     assert_response :no_content
   end

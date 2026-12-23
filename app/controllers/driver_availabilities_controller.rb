@@ -1,14 +1,22 @@
 # Availability lanes: one 30-minute Real Time slot per cell, from the Green Flag to the flag, per Driver.
 # Anyone with the Share Link can set any Driver's slots.
 class DriverAvailabilitiesController < ApplicationController
+  include AvailabilityParts
+
   before_action :set_race
 
+  # `parts`: an open page catching up with a teammate's change.
   def index
+    if params[:parts] && availability_page
+      request.session_options[:skip] = true # as StintsController#show; nor may it use up another tab's flash
+      flash.clear
+      return render_changed_parts
+    end
+
     @lanes = AvailabilityLanes.new(@race, chosen_driver:, params:)
   end
 
   # One status ("clear" removes) from `from` to `to`, either way round; a single tap sends only `to`.
-  # JSON callers get no content: other tabs catch up through the live refresh.
   def create
     return head :unprocessable_entity unless params[:status].in?(DriverAvailability::SLOT_STATUSES)
     return head :conflict if EditLock.held_by_other?(@race, presence_id)
@@ -30,10 +38,8 @@ class DriverAvailabilitiesController < ApplicationController
     EditLock.release(@race, presence_id)
     @race.refresh_open_pages # delete_all and insert_all skip the after_commit refresh
 
-    respond_to do |format|
-      format.html { redirect_to race_driver_availabilities_path(@race, driver_id: driver.token, status: params[:status]), status: :see_other } # the phone
-      format.json { head :no_content } # the desktop lanes have already drawn it
-    end
+    return render_changed_parts if availability_page
+    redirect_to race_driver_availabilities_path(@race, driver_id: driver.token, status: params[:status]), status: :see_other
   end
 
   private

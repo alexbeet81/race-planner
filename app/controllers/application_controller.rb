@@ -13,9 +13,13 @@ class ApplicationController < ActionController::Base
   # Encrypted cookie: 37 entries are the most a browser accepts, so 35 leaves some room.
   CHOSEN_DRIVERS_CAP = 35
 
-  before_action :encrypt_signed_cookies
+  # The Races this browser has unlocked, { Race token => Race#unlock_key }. Smaller entries than the Drivers' cookie.
+  UNLOCKED_RACES_CAP = 35
 
-  helper_method :remembered_races, :chosen_driver
+  before_action :encrypt_signed_cookies
+  before_action :require_unlocked_race
+
+  helper_method :remembered_races, :chosen_driver, :unlocked?
 
   private
 
@@ -27,6 +31,34 @@ class ApplicationController < ActionController::Base
     remembered, chosen = cookies.signed[:remembered_races], cookies.signed[:chosen_drivers]
     save_remembered_race_tokens remembered.to_s.split(".") if remembered
     save_chosen_driver_tokens chosen if chosen.is_a?(Hash)
+  end
+
+  # Every route under a Race. Path parameters only: a query's race_id mustn't point the check at another Race.
+  def require_unlocked_race
+    race = Race.find_by(token: request.path_parameters[:race_id] || request.path_parameters[:id])
+    return if race.nil? || unlocked?(race)
+
+    respond_to do |format|
+      format.html { render_locked_prompt :forbidden }
+      format.any { head :forbidden }
+    end
+  end
+
+  def render_locked_prompt(status, error: nil)
+    render "unlocks/new", formats: :html, status:, locals: { error: }
+  end
+
+  def unlocked?(race) = race.unlocked_by?(unlocked_races[race.token])
+
+  def unlock_race(race)
+    keys = unlocked_races.except(race.token)
+    keys[race.token] = race.unlock_key if race.unlock_key
+    cookies.permanent.encrypted[:unlocked_races] = { value: keys.to_a.last(UNLOCKED_RACES_CAP).to_h, httponly: true }
+  end
+
+  def unlocked_races
+    keys = cookies.encrypted[:unlocked_races]
+    keys.is_a?(Hash) ? keys : {}
   end
 
   def remembered_races

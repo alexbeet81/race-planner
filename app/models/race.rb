@@ -11,8 +11,13 @@ class Race < ApplicationRecord
     [ "Night", "21:00", 0.99 ]
   ].freeze
 
+  # No lookalikes (0 1 i l o): it's read out over voice chat and typed on phones.
+  PASSWORD_ALPHABET = [ *"2".."9", *"a".."z" ] - %w[i l o]
+
   has_secure_token :token
   encrypts :token, deterministic: true # a database copy holds no working Share Links; deterministic so find_by works
+
+  encrypts :password # the Race Password; nil when the Share Link alone opens the Race
 
   has_many :drivers, dependent: :destroy
   has_many :stints, dependent: :destroy
@@ -42,9 +47,34 @@ class Race < ApplicationRecord
 
   def display_name = name.presence || "Untitled Race"
 
-  # Its pages subscribe with `turbo_stream_from race.token` (races/_header): only the Share Link names the stream.
+  def self.generate_password = SecureRandom.alphanumeric(8, chars: PASSWORD_ALPHABET)
+
+  def display_password = password&.scan(/.{4}/)&.join("-")
+
+  def password_matches?(typed)
+    ActiveSupport::SecurityUtils.secure_compare(password, typed.to_s.downcase.gsub(/[^a-z0-9]/, ""))
+  end
+
+  # A fingerprint of the current password: a browser that holds it has unlocked the Race, until the password changes.
+  def unlock_key
+    password && OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "race password:#{token}:#{password}").first(16)
+  end
+
+  def unlocked_by?(key) = password.nil? || ActiveSupport::SecurityUtils.secure_compare(unlock_key, key.to_s)
+
+  # nil turns protection off. Open pages still listen on the old stream, so that's the one told to refresh.
+  def change_password(new_password)
+    open_pages = live_stream
+    update_attribute(:password, new_password) # skips validation: old settings mustn't stop a team locking its Race
+    RaceUpdatesChannel.broadcast_refresh_to(open_pages)
+  end
+
+  # Names the Race's streams. The unlock key is part of it, so connections from before a password change hear nothing.
+  def live_stream = [ token, unlock_key ].compact.join(":")
+
+  # Its pages subscribe with `turbo_stream_from race.live_stream` through RaceUpdatesChannel.
   # The page that made the change ignores its own refresh (Turbo's request id).
-  def refresh_open_pages = Turbo::StreamsChannel.broadcast_refresh_to(token)
+  def refresh_open_pages = RaceUpdatesChannel.broadcast_refresh_to(live_stream)
 
   # Its children answer `race` too, so live updates find the Race the same way for every record.
   def race = self
@@ -68,7 +98,7 @@ class Race < ApplicationRecord
   def copy(name:, start_date:)
     shift = days_until(start_date)
     new_race = dup.tap do
-      it.assign_attributes(token: Race.generate_unique_secure_token, name:,
+      it.assign_attributes(token: Race.generate_unique_secure_token, password: nil, name:,
                            session_start: shift && session_start + shift, green_flag_at: shift && green_flag_at + shift)
     end
 

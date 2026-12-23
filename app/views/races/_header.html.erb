@@ -1,5 +1,5 @@
 <%# Live updates: refresh this page when anyone changes the Race (Race#refresh_open_pages). %>
-<%= turbo_stream_from race.token %>
+<%= turbo_stream_from race.live_stream, channel: RaceUpdatesChannel %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <%# ── HEADER: logo, breadcrumb, countdown, save status, Schedule summary, presence and the Race's controls; then the tabs ──
@@ -56,7 +56,7 @@
   </dl>
   <%# Presence: avatars filled by presence_controller over the Race's cable, kept through the live refresh's morph. %>
   <div id="presence" class="max-sm:order-3 flex items-center max-sm:-space-x-1.5 sm:gap-1" aria-label="<%= t(".who_is_viewing") %>" data-controller="presence"
-       data-presence-race-value="<%= race.token %>" data-presence-doing-value="<%= page_name %>"
+       data-presence-race-value="<%= race.token %>" data-presence-key-value="<%= race.unlock_key %>" data-presence-doing-value="<%= page_name %>"
        data-presence-driver-value="<%= chosen_driver(race)&.token %>"
        data-action="turbo:before-morph-element->presence#keep"></div>
 
@@ -92,16 +92,7 @@
               { include_blank: t(".just_looking"), selected: chosen_driver(race)&.token }, class: "min-h-11 sm:min-h-7 #{field} sm:py-0.5 sm:text-[13px]" %>
         <%= f.submit t(".set"), class: "#{control} text-zinc-300 hover:text-white border border-zinc-600" %>
       <% end %>
-      <details id="share_link_panel" class="relative">
-        <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70"><%= t(".share_link") %></summary>
-        <div class="<%= panel %> border-zinc-700" data-controller="copy" data-copy-copied-value="<%= t("shared.copied") %>">
-          <p class="text-sm text-zinc-300"><%= t(".share_link_hint") %></p>
-          <%= label_tag :header_share_link, t(".share_link"), class: "block text-sm text-zinc-300" %>
-          <%= text_field_tag :header_share_link, race_stints_url(race), readonly: true, data: { copy_target: "source" }, class: "w-full #{field}" %>
-          <button type="button" data-copy-target="button" data-action="copy#copy"
-                  class="w-full <%= control %> font-semibold bg-yellow-400 hover:bg-yellow-300 text-page"><%= t(".copy_link") %></button>
-        </div>
-      </details>
+      <%= render "races/share_modal", race:, button_class: "#{control} text-sky-400 border border-sky-400/35 hover:border-sky-400/70" %>
       <details class="relative">
         <summary class="list-none <%= control %> text-sky-400 border border-sky-400/35 hover:border-sky-400/70"><%= t(".copy") %></summary>
         <%= form_with url: copy_race_path(race), class: "#{panel} border-zinc-700" do |f| %>

@@ -95,7 +95,7 @@ class RaceTest < ActiveSupport::TestCase
 
   test "copying a Race keeps its setup and the team's Stint choices, moved to the new start date, without actuals or Availability" do
     race = races(:one)
-    race.update!(tyre_change_time: 25.seconds, fuel_save_factor: 1.01)
+    race.update!(tyre_change_time: 25.seconds, fuel_save_factor: 1.01, password: "k7mqx4tp")
     race.stints.find_by!(number: 1).update!(fuel_mode: "fuel_save", change_tyres: true, pace_adjustment: 0.5,
                                             actual_end_at: Time.utc(2026, 9, 19, 9), actual_laps: 29, actual_in_lap: 29)
     race.stints.create!(number: 3, change_tyres: true)
@@ -105,6 +105,7 @@ class RaceTest < ActiveSupport::TestCase
 
     assert copy.persisted?
     assert_not_equal race.token, copy.token
+    assert_nil copy.password # a new Race starts unprotected
     assert_equal "Britcar 24h (2027)", copy.name
     assert_equal Time.utc(2027, 3, 6, 7), copy.session_start
     assert_equal Time.utc(2027, 3, 6, 8), copy.green_flag_at

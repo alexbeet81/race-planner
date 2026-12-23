@@ -1,8 +1,18 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <rect width="512" height="512" rx="96" fill="#0b0b0d"/>
-  <circle cx="256" cy="256" r="200" fill="#52525b"/>
-  <circle cx="256" cy="256" r="176" fill="#18181b"/>
-  <path d="M139 173a144 144 0 0 1 234 0M139 339a144 144 0 0 0 234 0" fill="none" stroke="#facc15" stroke-width="44"/>
-  <circle cx="256" cy="256" r="96" fill="#a1a1aa"/>
-  <circle cx="256" cy="256" r="44" fill="#18181b"/>
+  <g transform="translate(256 256) scale(.94)">
+    <circle r="216" fill="#3f3f46"/>
+    <circle r="178" fill="none" stroke="#facc15" stroke-width="24"/>
+    <circle r="146" fill="#0b0b0d"/>
+    <circle r="134" fill="none" stroke="#e4e4e7" stroke-width="24"/>
+    <g fill="#e4e4e7">
+      <path id="spoke" d="M-34 0L-20-136H20L34 0Z"/>
+      <use href="#spoke" transform="rotate(72)"/>
+      <use href="#spoke" transform="rotate(144)"/>
+      <use href="#spoke" transform="rotate(216)"/>
+      <use href="#spoke" transform="rotate(288)"/>
+      <circle r="46"/>
+    </g>
+    <circle r="20" fill="#0b0b0d"/>
+  </g>
 </svg>

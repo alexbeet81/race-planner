@@ -10,7 +10,7 @@ class ApplicationController < ActionController::Base
   REMEMBERED_RACES_CAP = 80
 
   # Who are you: this browser's Driver per Race, { Race token => Driver token }. Not authentication (ADR 0001).
-  # Encrypted cookie: 37 entries are the most a browser accepts.
+  # Encrypted cookie: 37 entries are the most a browser accepts, so 35 leaves some room.
   CHOSEN_DRIVERS_CAP = 35
 
   before_action :encrypt_signed_cookies

@@ -23,7 +23,7 @@ class ShareLinkTest < ActionDispatch::IntegrationTest
     [ @race, created, Race.last ].each do |race|
       get "/races/#{race.token}/stints"
       assert_response :success
-      assert_select "h1", /#{race.name[0, 5]}/
+      assert_select "h1", race.name
     end
   end
 

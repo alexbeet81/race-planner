@@ -29,6 +29,8 @@ driver's availability windows.
   where `POST` (create) sets one status over a range of half-hours (Set Availability). Root is `races#index`, which lists this browser's Remembered Races (encrypted cookie).
 - A Race can have a Race Password on top of its Share Link. `ApplicationController#require_unlocked_race` checks it on every
   route with a Race token in its path; cable streams for a Race are named by `Race#live_stream`, never the bare token.
+- The Availability page never reloads for an edit: wrap anything on it (or in the Race header) that an edit can change in
+  `page_part` (`PagePartsHelper`), and saves and teammates' changes send only the parts whose version differs (`AvailabilityParts`).
 
 ## Dev container
 - `.devcontainer/` is a compose setup: `rails-app`, `postgres` (18), `selenium`. Workspace: `/workspaces/race-planner`.

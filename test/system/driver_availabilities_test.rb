@@ -491,15 +491,15 @@ class EditStintsTest < ApplicationSystemTestCase
     assert_equal @ann, @race.stints.find_by(number: 2).driver
   end
 
-  test "a mode and status picked while the page catches up after a drop are kept" do
+  test "a mode and status picked while a drop is being answered are kept" do
     visit race_driver_availabilities_url(@race, edit: "stints")
-    hold_page_loads
+    hold_answers "PATCH", "/stints/2"
     find("[data-lane='Unassigned']").find(:button, "2", exact_text: true).drag_to find("[data-lane='Ann']")
-    within("#save_status") { assert_text "Saved" }
+    assert_answers_held 1
 
     click_on "Done"
     click_on "Blocked"
-    page.execute_script("window.loads.forEach((load) => load())") # the page loaded for the URL as it was at the drop
+    release_answers # rendered for the URL as it was at the drop
     assert_selector "#undo_toast"
 
     assert_selector "[role=switch][aria-checked=false]"

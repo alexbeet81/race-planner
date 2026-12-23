@@ -30,14 +30,35 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   private
 
-  # Holds each page load (a GET of the Availability page) until the test calls window.loads[n]().
-  def hold_page_loads
+  # Holds the answer to each request (already handled by the server) until the test calls window.answers[n]().
+  def hold_answers(method, path)
     page.execute_script(<<~JS)
-      window.loads = []
+      window.answers = []
       const fetch = window.fetch
-      window.fetch = (...args) => (args[1]?.method || "GET") === "GET" && /availability(\\?|$)/.test(String(args[0]))
-        ? new Promise((resolve) => window.loads.push(() => resolve(fetch(...args))))
-        : fetch(...args)
+      window.fetch = async (...args) => {
+        const response = await fetch(...args)
+        if ((args[1]?.method || "GET") === "#{method}" && String(args[0]).includes("#{path}")) await new Promise((resolve) => window.answers.push(resolve))
+        return response
+      }
     JS
+  end
+
+  def release_answers = page.execute_script("window.answers.forEach((answer) => answer())")
+
+  # Waits until `count` answers are held.
+  def assert_answers_held(count)
+    deadline = Time.current + Capybara.default_max_wait_time
+    sleep 0.05 until page.evaluate_script("window.answers.length") >= count || Time.current > deadline
+    assert_equal count, page.evaluate_script("window.answers.length")
+  end
+
+  # A change made by the test itself reaches the page only once it listens.
+  def assert_live = assert_selector("turbo-cable-stream-source[connected]", visible: :all)
+
+  # Fails if the block loads a page: anew, or fetched and morphed in place by Turbo.
+  def assert_no_page_load
+    page.execute_script("window.pageLoads = 0; document.addEventListener('turbo:visit', () => window.pageLoads++)")
+    yield
+    assert_equal 0, page.evaluate_script("window.pageLoads")
   end
 end

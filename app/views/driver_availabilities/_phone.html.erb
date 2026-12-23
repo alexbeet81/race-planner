@@ -30,20 +30,20 @@
       </p>
       <% drivers.each do |driver| %>
         <% stints = schedule.stints.count { it.driver == driver } %>
-        <%= link_to edit_path.(driver), aria: { label: t(".driver_summary", name: name.(driver), hours: not_set.(driver), stints: t(".stint_count", count: stints)), current: (driver == editing).to_s },
+        <%= page_part "phone_lane_#{driver.token}", :a, href: edit_path.(driver), aria: { label: t(".driver_summary", name: name.(driver), hours: not_set.(driver), stints: t(".stint_count", count: stints)), current: (driver == editing).to_s },
               class: "-mx-1 mt-0.5 flex items-center gap-1.5 rounded-md px-1 py-[5px] aria-[current=true]:bg-line aria-[current=true]:shadow-[inset_0_0_0_1px_var(--color-yellow-400)]" do %>
           <span class="w-[58px] shrink-0 flex items-center gap-[5px] overflow-hidden whitespace-nowrap text-[13px] font-semibold text-white">
             <span class="size-2 shrink-0 rounded-full" style="background: <%= driver.colour %>"></span><%= name.(driver) %>
           </span>
           <span class="flex-1 min-w-0 flex flex-col gap-0.5">
-            <span class="flex h-4 gap-px overflow-hidden rounded-md">
+            <span class="flex h-4 gap-px overflow-hidden rounded-md [&>span]:flex-1">
               <% slots.each do |slot| %>
-                <span class="flex-1 <%= swatch.(slot_map[[driver.id, slot.to_i]]&.status) %>"></span>
+                <span class="<%= swatch.(slot_map[[driver.id, slot.to_i]]&.status) %>"></span>
               <% end %>
             </span>
-            <span class="flex h-[3px] gap-px">
+            <span class="flex h-[3px] gap-px [&>span]:flex-1">
               <% slots.each do |slot| %>
-                <span class="flex-1 <%= "bg-zinc-200" if stint_at.(slot)&.driver == driver %>"></span>
+                <%= tag.span(class: ("bg-zinc-200" if stint_at.(slot)&.driver == driver)) %>
               <% end %>
             </span>
           </span>
@@ -61,7 +61,7 @@
   <nav aria-label="<%= t(".edit_availability_for") %>" class="grid grid-cols-4 gap-1.5 px-4 pt-3.5">
     <% drivers.each do |driver| %>
       <% hours = not_set.(driver) %>
-      <%= link_to edit_path.(driver), aria: { current: (driver == editing).to_s },
+      <%= page_part "phone_driver_#{driver.token}", :a, href: edit_path.(driver), aria: { current: (driver == editing).to_s },
             style: ("border-color: #{driver.colour}" if driver == editing),
             class: "min-h-[52px] flex flex-col items-center justify-center rounded-lg p-1 text-center text-sm font-semibold #{driver == editing ? "border-2 bg-line text-white" : "border border-zinc-700 text-zinc-300"}" do %>
         <span><%= driver == chosen_driver ? t(".you") : driver.name.split.first %></span>
@@ -71,7 +71,7 @@
   </nav>
 
   <%= form_with url: race_driver_availabilities_path(race), class: "mt-2.5 group/phone",
-        data: { controller: "phone-lanes", action: "submit->phone-lanes#tap presence:lock@document->phone-lanes#lock turbo:morph@document->phone-lanes#morphed",
+        data: { controller: "phone-lanes", action: "submit->phone-lanes#tap presence:lock@document->phone-lanes#lock turbo:morph@document->phone-lanes#morphed parts:rendered@document->phone-lanes#morphed",
                 phone_lanes_colours_value: slot_colours_json, phone_lanes_lock_value: race_edit_lock_path(race), phone_lanes_holder_value: lock_holder,
                 phone_lanes_statuses_value: status_names, phone_lanes_hints_value: { tap: t(".hints.tap"), tapLast: t(".hints.tap_last"), tapFirst: t(".hints.tap_first") } } do |f| %>
     <%= f.hidden_field :driver, value: editing.token %>
@@ -104,7 +104,9 @@
     </div>
 
     <div class="px-4 pt-1 pb-5">
-      <ol class="group-data-locked/phone:opacity-50">
+      <%# Its rows' shared classes are said once here: a save's answer holds the whole list. %>
+      <%= page_part "phone_half_hours", :ol, class: "group-data-locked/phone:opacity-50 [&>li]:flex [&>li]:items-center [&>li]:gap-2 [&>li]:py-0.5 [&>li>span]:w-[4.5rem] [&>li>span]:shrink-0 [&>li>span]:font-mono [&>li>span]:text-[13px] [&_button]:flex-1 [&_button]:min-h-10 " \
+            "[&_button]:flex [&_button]:items-center [&_button]:justify-between [&_button]:rounded-md [&_button]:border [&_button]:px-3 [&_button]:text-left [&_button]:text-sm [&_button]:cursor-pointer" do %>
         <% slots.each do |slot| %>
           <% slot_status = slot_map[[editing.id, slot.to_i]]&.status %>
           <% night = schedule.period_at(slot)&.name == "Night" %>
@@ -113,17 +115,16 @@
           <% hour = slot.in_time_zone(zone).min.zero? %>
           <% label = [ t(".slot_label", time: "#{local.(slot)} #{start.strftime("%Z")}", status: status_names[slot_status || "clear"]),
                        (t(".slot_label_night") if night), (t(".slot_label_stint", number: stint.number) if stint) ].join %>
-          <li class="flex items-center gap-2 py-0.5 <%= "border-t border-line" if hour %> <%= "-mx-4 px-4 bg-indigo-950/33" if night %>">
-            <span class="w-[4.5rem] shrink-0 font-mono text-[13px] <%= hour ? "text-zinc-200" : "text-zinc-500" %>"><%= slot.in_time_zone(zone).strftime(hour ? "%a %H:%M" : "%H:%M") %></span>
+          <li class="<%= "border-t border-line" if hour %> <%= "-mx-4 px-4 bg-indigo-950/33" if night %>">
+            <span class="<%= hour ? "text-zinc-200" : "text-zinc-500" %>"><%= slot.in_time_zone(zone).strftime(hour ? "%a %H:%M" : "%H:%M") %></span>
             <button type="submit" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" title="<%= label %>" aria-label="<%= label %>"
-                    style="<%= "box-shadow: inset 3px 0 #{editing.colour}" if own_stint %>"
-                    class="flex-1 min-h-10 flex items-center justify-between rounded-md border px-3 text-left text-sm cursor-pointer <%= slot_colours(slot_status) %>">
+                    <% if own_stint %>style="box-shadow: inset 3px 0 <%= editing.colour %>"<% end %> class="<%= slot_colours(slot_status) %>">
               <span data-badge><%= status_names[slot_status || "clear"] %></span>
               <% if own_stint %><span class="text-xs text-zinc-200"><%= t(".stint_number", number: own_stint.number) %></span><% end %>
             </button>
           </li>
         <% end %>
-      </ol>
+      <% end %>
       <p class="mt-3 text-xs text-zinc-500"><%= t(".help") %></p>
     </div>
   <% end %>

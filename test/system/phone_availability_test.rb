@@ -70,7 +70,7 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
 
   test "a tap and a Fill a range colour the half-hours before the save lands, each sending one save, without a reload" do
     pick_you "Alex"
-    page.execute_script("window.notReloaded = true")
+    page.execute_script("window.pageLoads = 0; document.addEventListener('turbo:visit', () => window.pageLoads++)")
     hold_saves
 
     choose "Blocked"
@@ -95,19 +95,19 @@ class PhoneAvailabilityTest < ApplicationSystemTestCase
     within("#team_availability") { assert_selector "[aria-label='Alex (you): 21.5 h not set, 1 Stint']" } # Team Availability caught up
     assert_equal %w[blocked open open open open],
                  @race.driver_availabilities.where(driver: @alex).order(:window_start_at).last(5).map(&:status)
-    assert page.evaluate_script("window.notReloaded")
+    assert_equal 0, page.evaluate_script("window.pageLoads")
   end
 
-  test "a status picked while the page catches up after a save is kept" do
+  test "a status picked while a save is being answered is kept" do
     pick_you "Alex"
-    hold_page_loads
+    hold_answers "POST", "/availability"
     choose "Tentative"
     find(:button, "09:00 BST: Not set, Stint 1").click
-    within("#save_status") { assert_text "Saved" }
+    assert_answers_held 1
 
     choose "Open"
     check "Fill a range"
-    page.execute_script("window.loads.forEach((load) => load())") # the page loaded for the URL as it was at the tap
+    release_answers # rendered for the URL as it was at the tap
     within("#team_availability") { assert_selector "[aria-label='Alex (you): 23.5 h not set, 1 Stint']" }
 
     assert_checked_field "Open"

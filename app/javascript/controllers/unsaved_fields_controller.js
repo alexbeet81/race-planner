@@ -23,6 +23,11 @@ export default class extends Controller {
     for (const field of this.saving) if (field.closest("turbo-frame") === frame) this.saving.delete(field)
   }
 
+  // The Availability page's answer to a save covers the page and the frame in one go.
+  partsRendered() {
+    this.saving.clear()
+  }
+
   keepUnsaved(event) {
     const field = event.target
     if (!field.matches("input, select, textarea")) return // activeElement is <body> when nothing has focus

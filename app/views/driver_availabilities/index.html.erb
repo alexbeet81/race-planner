@@ -1,9 +1,15 @@
 <% content_for :title, t(".title", name: @race.display_name) %>
 
-<div class="w-full bg-page min-h-screen font-body">
-  <%= render "races/header", race: @race, active_tab: "availability" %>
+<%# availability_parts_controller updates the parts (page_part) one at a time. %>
+<div class="w-full bg-page min-h-screen font-body" data-controller="availability-parts"
+     data-action="turbo:before-stream-render@document->availability-parts#signal turbo:submit-start@document->availability-parts#submitStart turbo:before-fetch-request@document->availability-parts#tag
+                  turbo:before-fetch-response@document->availability-parts#answered turbo:submit-end@document->availability-parts#submitEnd turbo:before-morph-attribute->availability-parts#keepOpen">
+  <%= render "races/header", race: @race, active_tab: "availability", schedule: @lanes.schedule %>
 
-  <div class="sm:px-[max(3vw,16px)] sm:pt-5 sm:pb-8">
+  <%# The version: whatever changes the page around the lanes, the time rows and the order of the lanes. %>
+  <%= page_part "availability", class: "sm:px-[max(3vw,16px)] sm:pt-5 sm:pb-8",
+        version: [ chosen_driver&.token, @race.green_flag_at, @race.race_duration, @race.green_flag_time_of_day,
+                   @lanes.drivers.map { it.slice(:token, :name, :colour, :time_zone) } ] do %>
 
     <% if @lanes.drivers.empty? %>
       <div class="m-4 sm:m-0 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">
@@ -19,9 +25,9 @@
 
       <%= render "driver_availabilities/lanes", race: @race, drivers: @lanes.drivers, editing_stints: @lanes.editing_stints?, tool: @lanes.tool, clock: @lanes.clock,
             lock_holder: @lanes.lock_holder, assigned_stints: @lanes.assigned_stints, slots: @lanes.slots, slot_map: @lanes.slot_map,
-            schedule: @lanes.schedule %>
+            schedule: @lanes.schedule, selection: @lanes %>
 
     <% end %>
-  </div>
-  <%= render "stints/undo_toast", race: @race, undo: flash[:undo] if flash[:undo] %>
+  <% end %>
+  <div id="undo" class="contents"><%= render "stints/undo_toast", race: @race, undo: flash[:undo] if flash[:undo] %></div>
 </div>

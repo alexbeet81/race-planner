@@ -41,7 +41,8 @@ export default class extends Controller {
           if (detail.success) {
             this.show(this.textsValue.saved, "saved")
             field.removeAttribute("aria-invalid")
-            document.addEventListener("turbo:load", resolve, { once: true }) // after the save's own refresh
+            // Once the save's own changes are drawn: a redirect loads the page, Availability gets its parts
+            document.addEventListener(detail.fetchResponse.redirected ? "turbo:load" : "parts:rendered", resolve, { once: true })
           } else {
             const reason = await detail.fetchResponse?.responseText
             this.refused(field, reason || this.textsValue.unreachable)

@@ -1,0 +1,10 @@
+<%# The whole page is rendered to compare its parts, but only the changed ones are sent. %>
+<% render template: "driver_availabilities/index", formats: [ :html ] %>
+<% changed_page_parts(versions).each do |id, html| %>
+<%= turbo_stream.replace id, html, method: :morph %>
+<% end %>
+<%= turbo_stream.update_all "head > title", content_for(:title) %>
+<% if local_assigns.key?(:undo) %>
+<%= turbo_stream.update("undo") { render("stints/undo_toast", formats: [ :html ], race: @race, undo:) if undo } %>
+<% end %>
+<%= turbo_stream_action_tag "parts_rendered" %>

@@ -15,6 +15,9 @@
 <% when_editing = "group-not-data-editing-stints/lanes:hidden" %>
 <% strip = "flex flex-wrap items-center gap-y-3 rounded-lg border bg-zinc-900 px-4 py-3.5" %>
 <% switch_class = "min-h-9 px-3 py-1.5 rounded-md text-zinc-400 cursor-pointer aria-pressed:bg-yellow-400 aria-pressed:text-page aria-pressed:font-semibold" %>
+<%# Said once on the form, not on each of its 48 half-hours: a save's answer holds the whole lane. %>
+<% half_hours = "flex h-full [&>button]:flex-1 [&>button]:min-w-0 [&>button]:border-r [&>button]:border-page [&>button]:opacity-90 [&>button]:cursor-crosshair " \
+     "group-not-data-editing-stints/lanes:[&>button]:hover:shadow-[inset_0_0_0_2px_var(--color-yellow-400)] group-data-editing-stints/lanes:[&>button]:opacity-30 group-data-editing-stints/lanes:[&>button]:cursor-default" %>
 <% warning_edge = "shadow-[inset_0_-4px_var(--color-red-600)]" %>
 <% tick = ->(i) { "left: #{i * 100.0 / slots.size}%;#{" transform: translateX(-50%);" unless i.zero?}" } %>
 
@@ -23,9 +26,8 @@
      data-lanes-colours-value="<%= slot_colours_json(colours) %>"
      data-lanes-lock-value="<%= race_edit_lock_path(race) %>" data-lanes-holder-value="<%= lock_holder %>"
      data-lanes-statuses-value="<%= names.to_json %>" data-lanes-verdicts-value="<%= drag_verdicts.to_json %>"
-     data-lanes-texts-value="<%= { setting: t(".setting"), toFill: t(".hours_to_fill"), filled: t(".all_filled_in"), hoursLeft: t(".hours_left"), everyone: t(".everyone_filled_in"),
-       clickAStint: t("shared.click_a_stint"), panelFailed: t(".panel_failed"), notSaved: t("shared.autosave.not_saved"), unreachable: t("shared.autosave.unreachable") }.to_json %>"
-     data-action="turbo:morph@document->lanes#morphed pointerup@window->lanes#end pointermove@window->lanes#move pointerup@window->lanes#drop pointercancel@window->lanes#drop turbo:before-stream-render@document->lanes#hold presence:lock@document->lanes#lock">
+     data-lanes-texts-value="<%= { setting: t(".setting"), clickAStint: t("shared.click_a_stint"), panelFailed: t(".panel_failed"), notSaved: t("shared.autosave.not_saved"), unreachable: t("shared.autosave.unreachable") }.to_json %>"
+     data-action="turbo:morph@document->lanes#morphed pointerup@window->lanes#end pointermove@window->lanes#move pointerup@window->lanes#drop pointercancel@window->lanes#drop parts:rendered@document->lanes#morphed presence:lock@document->lanes#lock">
   <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
     <div class="flex-[1_1_420px] flex flex-col gap-1">
       <h2 class="text-[28px] font-semibold uppercase tracking-[.02em] text-white">
@@ -83,8 +85,8 @@
     </div>
     <div class="flex-[1_1_220px] flex flex-col gap-1">
       <span class="text-[13px] text-zinc-400"><%= t(".still_to_fill_in") %></span>
-      <span data-lanes-target="stillToFill" <%= "data-filled" if still_to_fill.none? %> class="text-[14px] text-yellow-400 data-filled:text-green-300"><%=
-        still_to_fill.map { t(".hours_left", name: lane_name.(it), hours: hours_left[it]) }.join(" · ").presence || t(".everyone_filled_in") %></span>
+      <%= page_part "still_to_fill", :span, class: "text-[14px] #{still_to_fill.none? ? "text-green-300" : "text-yellow-400"}" do %><%=
+        still_to_fill.map { t(".hours_left", name: lane_name.(it), hours: hours_left[it]) }.join(" · ").presence || t(".everyone_filled_in") %><% end %>
     </div>
     <%= refusal %>
   </section>
@@ -92,15 +94,15 @@
   <section aria-label="<%= t(".edit_stints") %>" class="<%= strip %> gap-x-6 border-yellow-400/40 <%= when_editing %>">
     <span class="inline-flex items-center h-7 rounded-md bg-yellow-400 px-2.5 text-[13px] font-semibold uppercase tracking-[.05em] text-page"><%= t(".editing_stints") %></span>
     <span class="flex-[1_1_360px] text-white"><%= t(".editing_stints_hint") %></span>
-    <button type="button" data-action="lanes#confirmUnassign" <%= "disabled" if assigned_stints.zero? %>
-            class="min-h-10 px-3 py-1.5 rounded-md border border-red-900 text-red-300 cursor-pointer disabled:text-zinc-500 disabled:cursor-not-allowed"><%= t(".unassign_all_stints") %></button>
+    <%= page_part("unassign_all", :button, type: "button", disabled: assigned_stints.zero?, data: { action: "lanes#confirmUnassign" },
+          class: "min-h-10 px-3 py-1.5 rounded-md border border-red-900 text-red-300 cursor-pointer disabled:text-zinc-500 disabled:cursor-not-allowed") { t(".unassign_all_stints") } %>
     <button type="button" data-action="lanes#toggleStints" class="min-h-10 px-3.5 py-1.5 rounded-md border border-zinc-600 cursor-pointer"><%= t(".done") %></button>
     <%= refusal %>
   </section>
 
   <dialog role="alertdialog" data-lanes-target="unassign" aria-labelledby="unassign_all_title" aria-describedby="unassign_all_text" data-action="submit->lanes#closeUnassign"
           class="m-auto w-full max-w-[486px] flex-col gap-3.5 open:flex rounded-lg border border-zinc-700 bg-zinc-900 p-[22px] text-zinc-200 backdrop:bg-black/67">
-    <h3 id="unassign_all_title" class="text-[20px] font-semibold text-white"><%= t(".unassign_all_title_html", count: assigned_stints) %></h3>
+    <%= page_part("unassign_all_title", :h3, class: "text-[20px] font-semibold text-white") { t(".unassign_all_title_html", count: assigned_stints) } %>
     <p id="unassign_all_text" class="text-zinc-300 leading-[1.4]"><%= t(".unassign_all_text") %></p>
     <div class="flex gap-2 mt-1">
       <form method="dialog" class="flex-1"><button autofocus class="w-full min-h-12 rounded-lg border border-zinc-600 text-zinc-200 cursor-pointer"><%= t(".cancel") %></button></form>
@@ -140,23 +142,24 @@
       <% [ *drivers, nil ].each do |driver| %>
         <% stints = schedule.stints.select { it.driver == driver } %>
         <% yours = driver && driver == chosen_driver %>
-        <div data-lane="<%= driver&.name || t("shared.unassigned") %>" data-driver="<%= driver&.token %>" data-colour="<%= driver&.colour || "var(--color-zinc-400)" %>"
-             class="group/lane flex h-[65px] border-t border-line <%= when_editing unless driver %>">
+        <%# verdicts: the Driver's Availability over each Stint, by number, for a drag onto the lane. %>
+        <%= page_part "lane_#{driver&.token || "unassigned"}", class: "group/lane flex h-[65px] border-t border-line #{when_editing unless driver}",
+              data: { lane: driver&.name || t("shared.unassigned"), driver: driver&.token.to_s, colour: driver&.colour || "var(--color-zinc-400)",
+                      verdicts: (schedule.stints.to_h { [ it.number, schedule.availability(driver, it) ] } if driver) } do %>
           <div <% if yours %>style="--you: <%= driver.colour %>"<% end %>
                class="w-[150px] shrink-0 flex flex-col justify-center gap-[3px] pl-2 rounded-l-md <%= "group-not-data-editing-stints/lanes:bg-(--you)/8" if yours %> group-data-drop/lane:bg-(--verdict)/15 group-data-drop/lane:shadow-[inset_4px_0_var(--verdict)]">
             <span data-driver-tag class="inline-flex items-center self-start h-[26px] px-2 rounded-md border-2 bg-page text-white font-semibold text-[12px] tracking-[.05em] uppercase whitespace-nowrap"
                   style="border-color: <%= driver_colour(driver) %>"><%= lane_name.(driver) %></span>
             <% if driver %>
-              <span data-lanes-target="hours" data-name="<%= lane_name.(driver) %>" <%= "data-filled" if hours_left[driver] == "0" %>
-                    class="text-[13px] font-semibold text-yellow-400 data-filled:font-normal data-filled:text-green-300 <%= when_setting %>"><%=
+              <span class="text-[13px] <%= hours_left[driver] == "0" ? "text-green-300" : "font-semibold text-yellow-400" %> <%= when_setting %>"><%=
                 hours_left[driver] == "0" ? t(".all_filled_in") : t(".hours_to_fill", hours: hours_left[driver]) %></span>
             <% end %>
             <span class="text-[13px] text-zinc-400 <%= when_editing %> group-data-drop/lane:hidden"><%= driver ? t(".stint_count", count: stints.size) : t(".need_a_driver", count: stints.size) %></span>
             <span data-verdict aria-live="polite" class="hidden group-data-drop/lane:inline text-[13px] font-semibold text-(--verdict)"></span>
           </div>
-          <div data-track class="relative flex-1 min-w-0 select-none touch-none bg-lane group-data-drop/lane:bg-(--verdict)/12 group-data-drop/lane:shadow-[inset_0_0_0_3px_var(--verdict)]">
+          <div data-track class="[&>button]:cursor-grab [&>button]:absolute [&>button]:top-3 [&>button]:bottom-3 [&>button]:overflow-hidden [&>button]:rounded-md [&>button]:text-center [&>button]:text-[12px] [&>button]:font-semibold [&>button]:text-page relative flex-1 min-w-0 select-none touch-none bg-lane group-data-drop/lane:bg-(--verdict)/12 group-data-drop/lane:shadow-[inset_0_0_0_3px_var(--verdict)]">
             <% if driver %>
-              <%= form_with url: race_driver_availabilities_path(race), class: "flex h-full",
+              <%= form_with url: race_driver_availabilities_path(race), class: half_hours, authenticity_token: false,
                     data: { action: "pointerdown->lanes#start pointerover->lanes#extend click->lanes#key" } do |f| %>
                 <%= f.hidden_field :driver, value: driver.token %>
                 <% slots.each do |slot| %>
@@ -164,7 +167,7 @@
                   <% label = t(".slot_label", name: driver.name, time: slot.strftime("%H:%M"), local: slot.in_time_zone(driver.time_zone).strftime("%H:%M %Z"),
                            status: names[slot_status || "clear"]) %>
                   <button type="button" name="to" value="<%= slot.iso8601 %>" data-status="<%= slot_status || "clear" %>" id="slot_<%= driver.token %>_<%= slot.to_i %>" title="<%= label %>" aria-label="<%= label %>"
-                          <%= "disabled" if editing_stints %> class="flex-1 min-w-0 border-r border-page opacity-90 cursor-crosshair enabled:hover:shadow-[inset_0_0_0_2px_var(--color-yellow-400)] disabled:opacity-30 disabled:cursor-default <%= slot_colours(slot_status, colours) %>"></button>
+                          class="<%= slot_colours(slot_status, colours) %>"></button>
                 <% end %>
               <% end %>
             <% end %>
@@ -172,24 +175,23 @@
               <% fuel_save = planned.fuel_mode.to_s.inquiry.fuel_save? %>
               <% warnings = schedule.warnings(planned) %>
               <% times = { number: planned.number, from: planned.start_at.strftime("%H:%M"), to: planned.end_at.strftime("%H:%M") } %>
-              <%= tag.button mono(planned.number), type: "button", aria: { controls: "stint_panel" },
-                    class: "#{when_editing} cursor-grab absolute top-3 bottom-3 overflow-hidden rounded-md text-center text-[12px] font-semibold text-page data-selected:z-[2] data-selected:outline-3 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{warning_edge if warnings.any? && driver}",
+              <%= tag.button mono(planned.number), type: "button", id: "lane_stint_#{planned.number}", aria: { controls: "stint_panel" },
+                    class: "#{when_editing} data-selected:z-[2] data-selected:outline-3 data-selected:outline-offset-2 data-selected:outline-yellow-400 #{warning_edge if warnings.any? && driver}",
                     title: [ (fuel_save ? t(".stint_title_fuel_save", **times) : t(".stint_title", **times)), *warnings ].join("\n"),
                     style: "#{lane_position(race, planned)}; background-color: #{driver&.colour || "var(--color-zinc-400)"};#{" background-image: repeating-linear-gradient(90deg, transparent 0 6px, color-mix(in srgb, var(--color-black) 20%, transparent) 6px 8px)" if fuel_save}",
-                    data: { action: "click->lanes#select pointerdown->lanes#grab", stint: planned.number, url: race_stint_path(race, planned.number), warning: warnings.any? || nil,
-                            verdicts: drivers.to_h { [ it.token, schedule.availability(it, planned) ] }.to_json } %>
+                    data: { action: "click->lanes#select pointerdown->lanes#grab", stint: planned.number, url: race_stint_path(race, planned.number), warning: warnings.any? || nil } %>
             <% end %>
           </div>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </div>
 
-  <%# The selected Stint's panel, loaded when it's clicked (StintsController#show); a live refresh reloads it in place. %>
+  <%# The selected Stint's panel, loaded when it's clicked (StintsController#show); after that its part updates like the others. %>
   <aside aria-label="<%= t("shared.stint") %>" class="flex-[1_1_338px] max-w-[398px] self-start rounded-lg border border-line bg-zinc-900 p-[18px] <%= when_editing %>">
     <%= turbo_frame_tag "stint_panel", target: "_top", refresh: "morph", class: "block",
           data: { lanes_target: "panel", action: "turbo:before-fetch-response->lanes#panelFailed turbo:fetch-request-error->lanes#panelFailed turbo:submit-end->lanes#assigned" } do %>
-      <p class="text-[13px] text-zinc-400"><%= t("shared.click_a_stint") %></p>
+      <%= render "driver_availabilities/selected_stint", lanes: selection %>
     <% end %>
   </aside>
   </div>

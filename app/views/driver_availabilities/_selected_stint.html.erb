@@ -1,0 +1,9 @@
+<%# What the side panel's frame holds: the selected Stint, or the hint. The Stint's number is in the id, so a late
+    answer about one Stint can't fill the panel of another selected since. %>
+<%= page_part "stint_panel_#{lanes.stint_number}" do %>
+  <% if lanes.selected %>
+    <%= render "driver_availabilities/stint_panel", race: lanes.race, drivers: lanes.drivers, schedule: lanes.schedule, planned: lanes.selected %>
+  <% else %>
+    <p class="text-[13px] text-zinc-400"><%= t("shared.click_a_stint") %></p>
+  <% end %>
+<% end %>

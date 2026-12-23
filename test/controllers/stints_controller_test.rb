@@ -71,11 +71,29 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#stint_panel", "Click a Stint to edit it."
   end
 
-  test "a Stint drop on the lanes (JSON) answers 204 and keeps the Undo for the page's next load" do
-    patch race_stint_url(@race, 1), params: { stint: { driver: "" } }, as: :json
-    assert_response :no_content
+  test "a save from the Availability page answers with the changed lanes, the Stint's panel and the Undo, not a redirect" do
+    get race_driver_availabilities_url(@race, edit: "stints")
+    patch race_stint_url(@race, 1), params: { lanes: 1, stint: { driver: "" } }, headers: availability_page(stint: 1, edit: "stints")
+
+    assert_response :success
     assert_nil @race.stints.find_by(number: 1).driver
-    assert_equal "Stint 1: Driver → Unassigned", flash[:undo]["description"]
+    assert_empty %W[lane_unassigned lane_#{drivers(:one).token} stint_panel_1 unassign_all unassign_all_title schedule_summary] - sent_parts
+    assert_not_includes sent_parts, "still_to_fill"
+    assert_select "turbo-stream[target=undo]", /Stint 1: Driver → Unassigned/
+    assert_nil flash[:undo] # already shown: not again on the next page
+  end
+
+  test "Unassign all Stints and its Undo answer the Availability page with its changed parts" do
+    get race_driver_availabilities_url(@race, edit: "stints")
+    patch unassign_all_race_stints_url(@race), headers: availability_page
+    assert_includes sent_parts, "lane_unassigned"
+    assert_select "turbo-stream[target=undo]", /1 Stint unassigned/
+
+    get race_driver_availabilities_url(@race, edit: "stints")
+    patch reassign_race_stints_url(@race), params: { drivers: { "1" => drivers(:one).token } }, headers: availability_page
+    assert_includes sent_parts, "lane_unassigned"
+    assert_select "turbo-stream[target=race_flash]", /Drivers put back/
+    assert_equal drivers(:one), stints(:one).reload.driver
   end
 
   # Autosave shows the refusal next to the field and keeps what was typed, so nothing is rendered over the page.

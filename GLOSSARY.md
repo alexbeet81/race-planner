@@ -61,16 +61,20 @@ _Avoid_: Minimum drive time, quota
 ## Availability
 
 **Availability**:
-Whether a **Driver** can drive during a 30-minute slot of the **Race**: open, tentative, blocked, or unassigned (not answered yet).
-_Avoid_: Schedule, rota
+Whether a **Driver** can drive during a 30-minute slot of the **Race**: open, tentative, blocked, or not filled in.
+_Avoid_: Schedule, rota, unassigned (that is a **Stint** with no **Driver**)
 
 **Set Availability**:
-To give a **Driver's** **Availability** one value (open, tentative, blocked, or cleared back to unassigned) over one half-hour or a run of them. Anyone with the **Share Link** can set any **Driver's** **Availability**.
+To give a **Driver's** **Availability** one value (open, tentative, blocked, or cleared back to not filled in) over one half-hour or a run of them. Anyone with the **Share Link** can set any **Driver's** **Availability**.
 _Avoid_: Paint, select, fill
 
 **Availability Lanes**:
-The view of a **Race** with one lane per **Driver** through its **Real Time**, where the team sets each **Driver's** **Availability** and gives **Stints** to **Drivers**. It is the same view on a desktop and on a phone, even though it is laid out differently on each.
+The view of a **Race** with one lane per **Driver** through its **Real Time**, where the team sets each **Driver's** **Availability**. On a desktop it can switch to **Edit Stints**; on a phone it only sets **Availability**.
 _Avoid_: Grid, availability grid, planning grid
+
+**Edit Stints**:
+The way of using **Availability Lanes** in which the team gives **Stints** to **Drivers**. **Availability** is shown behind the **Stints** but can't be changed. Each person switches it on for themselves; it changes nothing for teammates.
+_Avoid_: Stints tool, stint mode, assignment mode
 
 ## Time
 

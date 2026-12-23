@@ -1,6 +1,6 @@
 # The committed design snapshot is the UI source of truth
 
-The look of the app is designed on a claude.ai canvas (Page 1, the "· UI: timing board" boards). The agents that build tickets run headless and cannot open it: they built the timing-board work from the issues' wording alone and said so, which is why the app drifted from the design. So the boards are copied into `docs/design/` and that copy is what the app must match. The canvas stays where the design is edited; `/snapshot-design` refreshes the copy and records the canvas version it came from.
+The look of the app is designed on a claude.ai canvas (the boards listed in `docs/design/README.md`). The agents that build tickets run headless and cannot open it: they built the timing-board work from the issues' wording alone and said so, which is why the app drifted from the design. So the boards are copied into `docs/design/` and that copy is what the app must match. The canvas stays where the design is edited; `/snapshot-design` refreshes the copy and records the canvas version it came from.
 
 ## Considered Options
 

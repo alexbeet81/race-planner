@@ -30,6 +30,16 @@ breaking one, don't: comment on the issue saying which ADR and why, and stop.
 
 </adrs>
 
+# DESIGN
+
+`docs/design/` is the design the app must match (ADR 0004). You can't open the claude.ai canvas links in issues; these
+files are copies of it. Never guess a layout, colour, size or wording.
+
+If the diff changes how a page looks, read the issue (`gh issue view`, its number is in the branch name) and open the
+boards and screenshots it names. Screenshot the page in the same states and window size (a throwaway system test with
+`save_screenshot`), and fix every difference the issue doesn't allow. This is the one case where you may change what
+the page shows.
+
 # REVIEW PROCESS
 
 1. **Understand the change**: Read the diff and commits above to understand the intent.

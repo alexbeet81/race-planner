@@ -36,6 +36,20 @@ breaking one, don't: comment on the issue saying which ADR and why, and stop.
 
 </adrs>
 
+# DESIGN
+
+`docs/design/` is the design the app must match (ADR 0004). You can't open the claude.ai canvas links in issues; these
+files are copies of it. Never guess a layout, colour, size or wording.
+
+If the issue changes how a page looks:
+
+1. Read `docs/design/README.md`, then open every board and screenshot the issue names. View the PNGs as images.
+2. If a file the issue names is missing, comment on the issue saying so, and stop.
+3. Where the issue and a board disagree, the issue wins. If neither settles something, keep what the app does today and
+   say so in the commit message.
+4. Before committing, screenshot your page in the same states and window size (a throwaway system test with
+   `save_screenshot`), compare the two images, and fix every difference the issue doesn't allow.
+
 # EXPLORATION
 
 Explore the repo and fill your context window with relevant information that will allow you to complete the task.

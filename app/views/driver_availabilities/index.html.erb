@@ -3,7 +3,7 @@
 <div class="w-full bg-page min-h-screen font-body">
   <%= render "races/header", race: @race, active_tab: "availability" %>
 
-  <div class="sm:px-[max(3vw,16px)] sm:pt-3.5 sm:pb-8">
+  <div class="sm:px-[max(3vw,16px)] sm:pt-5 sm:pb-8">
 
     <% if @lanes.drivers.empty? %>
       <div class="m-4 sm:m-0 rounded-xl border border-zinc-800 border-dashed flex flex-col items-center justify-center py-20 gap-3">
@@ -17,7 +17,7 @@
       <%= render "driver_availabilities/phone", race: @race, drivers: @lanes.drivers, editing: @lanes.editing, status: @lanes.status,
             lock_holder: @lanes.lock_holder, slots: @lanes.slots, slot_map: @lanes.slot_map, schedule: @lanes.schedule %>
 
-      <%= render "driver_availabilities/lanes", race: @race, drivers: @lanes.drivers, tool: @lanes.tool, clock: @lanes.clock,
+      <%= render "driver_availabilities/lanes", race: @race, drivers: @lanes.drivers, editing_stints: @lanes.editing_stints?, tool: @lanes.tool, clock: @lanes.clock,
             lock_holder: @lanes.lock_holder, assigned_stints: @lanes.assigned_stints, slots: @lanes.slots, slot_map: @lanes.slot_map,
             schedule: @lanes.schedule %>
 

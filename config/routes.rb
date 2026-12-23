@@ -6,7 +6,7 @@ Rails.application.routes.draw do
     get :share, on: :member
     resource :chosen_driver, controller: "chosen_driver", only: :update
     resource :edit_lock, path: "lock", only: %i[create update destroy]
-    resources :stints, only: %i[index update] do
+    resources :stints, only: %i[index show update] do
       collection do
         patch :unassign_all
         patch :reassign

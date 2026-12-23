@@ -15,7 +15,7 @@ class NoDatabaseIdsTest < ActionDispatch::IntegrationTest
   end
 
   test "pages naming Drivers and Periods carry their tokens, never their IDs" do
-    pages = [ race_stints_path(@race), race_driver_availabilities_path(@race),
+    pages = [ race_stints_path(@race), race_driver_availabilities_path(@race), race_stint_path(@race, 2),
               race_driver_availabilities_path(@race, driver_id: @race.drivers.first.token),
               race_drivers_path(@race), edit_race_path(@race) ] + @race.drivers.map { race_driver_path(@race, it) }
 

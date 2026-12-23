@@ -57,8 +57,18 @@ class StintsControllerTest < ActionDispatch::IntegrationTest
 
   test "a save from the Availability side panel goes back there" do
     patch race_stint_url(@race, 2), params: { stint: { driver: drivers(:one).token } },
-                                    headers: { "Referer" => race_driver_availabilities_url(@race, tool: "stints") }
-    assert_redirected_to race_driver_availabilities_url(@race, tool: "stints")
+                                    headers: { "Referer" => race_driver_availabilities_url(@race, edit: "stints") }
+    assert_redirected_to race_driver_availabilities_url(@race, edit: "stints")
+  end
+
+  test "a Stint's panel loads by its number, without a session cookie; a Stint not in the Schedule gets the hint" do
+    get race_stint_url(@race, 1), headers: { "Turbo-Frame" => "stint_panel" }
+    assert_select "turbo-frame#stint_panel h3", /\AStint 1 · \d+ laps\z/
+    assert_nil response.headers["Set-Cookie"].to_s[/_session=/]
+
+    get race_stint_url(@race, 999), headers: { "Turbo-Frame" => "stint_panel" }
+    assert_response :success
+    assert_select "turbo-frame#stint_panel", "Click a Stint to edit it."
   end
 
   test "a Stint drop on the lanes (JSON) answers 204 and keeps the Undo for the page's next load" do
@@ -96,6 +106,14 @@ class UnassignAllStintsTest < ActionDispatch::IntegrationTest
 
     patch reassign_race_stints_url(@race), params: { drivers: flash[:undo]["drivers"] }
     assert_equal drivers(:one), stints(:one).reload.driver
+  end
+
+  test "unassigning all, and its Undo, go back to the lanes in the mode they were in" do
+    lanes = race_driver_availabilities_url(@race, edit: "stints", clock: "local")
+    patch unassign_all_race_stints_url(@race), headers: { "Referer" => lanes }
+    assert_redirected_to lanes
+    patch reassign_race_stints_url(@race), params: { drivers: { "1" => drivers(:one).token } }, headers: { "Referer" => lanes }
+    assert_redirected_to lanes
   end
 
   test "a Driver token from another Race, or an integer ID, is not found" do

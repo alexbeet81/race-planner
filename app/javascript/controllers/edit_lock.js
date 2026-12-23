@@ -62,9 +62,11 @@ export class EditLockController extends Controller {
     return name
   }
 
+  // Through Turbo's own history: it compares a redirect with the address it knows, and only morphs when they match.
   keepInUrl(key, value) {
     const url = new URL(location.href)
     value ? url.searchParams.set(key, value) : url.searchParams.delete(key)
-    history.replaceState(history.state, "", url) // keeps Turbo's restoration state
+    const { history } = Turbo.session
+    history.replace(url, history.restorationIdentifier)
   }
 }

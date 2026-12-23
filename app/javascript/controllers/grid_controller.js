@@ -5,6 +5,26 @@ import { Controller } from "@hotwired/stimulus"
 const MOVES = { ArrowUp: [ -1, 0 ], ArrowDown: [ 1, 0 ], ArrowLeft: [ 0, -1 ], ArrowRight: [ 0, 1 ] }
 
 export default class extends Controller {
+  static targets = [ "headings", "rows" ]
+
+  // On <html>, where a live refresh's morph leaves it alone. Rounded down so no gap shows under the tabs.
+  connect() {
+    const tabs = document.getElementById("race_tabs")
+    this.tabsObserver = new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--tabs-height", `${Math.floor(tabs.getBoundingClientRect().height)}px`)
+    })
+    this.tabsObserver.observe(tabs)
+  }
+
+  disconnect() {
+    this.tabsObserver.disconnect()
+  }
+
+  // The headings are outside the sideways scroller (inside it they couldn't pin to the page), so they copy its position.
+  follow() {
+    this.headingsTarget.scrollLeft = this.rowsTarget.scrollLeft
+  }
+
   move(event) {
     const step = MOVES[event.key]
     const field = event.target

@@ -39,6 +39,18 @@ class PresenceChannelTest < ActionCable::Channel::TestCase
     assert EditLock.exists?(race: @race, holder: "tab1")
   end
 
+  test "a protected Race takes only browsers that unlocked it, and stops talking to earlier connections" do
+    @race.change_password("k7mqx4tp")
+    [ {}, { key: "wrong" }, { key: "" } ].each do |params|
+      subscribe race: @race.token, id: "tab1", **params
+      assert subscription.rejected?
+    end
+
+    subscribe race: @race.token, id: "tab1", key: @race.unlock_key
+    assert subscription.confirmed?
+    assert_no_broadcasts("presence:#{@race.token}") { PresenceChannel.changed(@race, row: "stint_1", by: nil, from: "tab1") }
+  end
+
   test "an unknown Race is rejected" do
     subscribe race: "nope", id: "tab3"
     assert subscription.rejected?

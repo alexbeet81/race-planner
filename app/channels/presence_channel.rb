@@ -1,9 +1,9 @@
 # Stateless presence: a page announces itself, open pages answer "here", leaving says "left".
-# Only the Share Link names the stream (ADR 0001); the You Driver is a choice, not authentication.
+# The Share Link and, on a protected Race, the unlock key name the stream (Race#live_stream); the You Driver is a choice, not authentication.
 class PresenceChannel < ActionCable::Channel::Base
   def subscribed
     @race = Race.find_by(token: params[:race])
-    return reject unless @race
+    return reject unless @race&.unlocked_by?(params[:key])
 
     stream_from self.class.stream(@race)
     announce "joined"
@@ -24,7 +24,7 @@ class PresenceChannel < ActionCable::Channel::Base
     broadcast(race, changed: row, by: by&.name || "A teammate", from:)
   end
 
-  def self.stream(race) = "presence:#{race.token}"
+  def self.stream(race) = "presence:#{race.live_stream}"
   def self.broadcast(race, message) = ActionCable.server.broadcast(stream(race), message)
 
   private

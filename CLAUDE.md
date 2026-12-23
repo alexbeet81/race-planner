@@ -27,6 +27,8 @@ driver's availability windows.
   `resources :races` (no `shallow`), so helpers are `race_stint_url(race, stint)` and so on. Availability is at
   `/races/:token/availability`
   where `POST` (create) sets one status over a range of half-hours (Set Availability). Root is `races#index`, which lists this browser's Remembered Races (encrypted cookie).
+- A Race can have a Race Password on top of its Share Link. `ApplicationController#require_unlocked_race` checks it on every
+  route with a Race token in its path; cable streams for a Race are named by `Race#live_stream`, never the bare token.
 
 ## Dev container
 - `.devcontainer/` is a compose setup: `rails-app`, `postgres` (18), `selenium`. Workspace: `/workspaces/race-planner`.

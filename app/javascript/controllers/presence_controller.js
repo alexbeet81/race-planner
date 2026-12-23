@@ -7,7 +7,7 @@ export const presenceId = Math.random().toString(36).slice(2)
 const FLASH_MS = 5000
 
 export default class extends Controller {
-  static values = { race: String, doing: String, driver: String }
+  static values = { race: String, doing: String, driver: String, key: String }
 
   connect() {
     this.people = new Map()
@@ -32,10 +32,17 @@ export default class extends Controller {
     this.subscribe()
   }
 
+  // The Race Password changed: a new stream, without whoever it locked out.
+  keyValueChanged(_, previous) {
+    if (previous === undefined || !this.people) return
+    this.people.clear()
+    this.driverValueChanged(_, previous)
+  }
+
   async subscribe() {
     const attempt = this.attempt = {}
     const subscription = await cable.subscribeTo(
-      { channel: "PresenceChannel", race: this.raceValue, id: presenceId, doing: this.doingValue, driver: this.driverValue },
+      { channel: "PresenceChannel", race: this.raceValue, id: presenceId, doing: this.doingValue, driver: this.driverValue, key: this.keyValue },
       { received: (message) => this.received(message) }
     )
     if (this.attempt === attempt) this.subscription = subscription

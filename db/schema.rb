@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -61,6 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.decimal "fuel_save_factor", default: "1.006", null: false
     t.interval "pit_stop_time"
     t.interval "tyre_change_time"
+    t.string "password"
     t.index ["token"], name: "index_races_on_token", unique: true
   end
 

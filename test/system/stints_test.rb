@@ -8,6 +8,8 @@ class StintsTest < ApplicationSystemTestCase
     @alex = drivers(:one)
   end
 
+  teardown { page.current_window.resize_to(1400, 1400) }
+
   def add_driver(name, morning_lap = nil)
     @race.drivers.create!(name:).tap do |driver|
       driver.reference_laps.create!(time_of_day_period: time_of_day_periods(:morning), fuel_mode: "standard", lap_time: morning_lap) if morning_lap
@@ -156,5 +158,101 @@ class StintsTest < ApplicationSystemTestCase
     assert_text "Stint 1: Actual Laps → 20"
     assert_selector "#expected_total_laps", text: (total - 9).to_s
     within("#fair_share") { assert_text(/ALE\s+1 Stint · 20 laps/) }
+  end
+
+  # Layout: what scrolls, what stays in view and what lines up, at a laptop's width.
+  def visit_at(width, height = 768)
+    page.current_window.resize_to(width, height) # one window: the grid has a single browser slot
+    visit race_stints_url(@race)
+    assert_selector "#stint_1"
+  end
+
+  def overflow(selector) = evaluate_script("(e => e.scrollWidth - e.clientWidth)(document.querySelector('#{selector}'))")
+
+  def edge(selector, side) = evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().#{side}")
+
+  def assert_headings_below_tabs
+    assert_in_delta edge("nav[aria-label='Race pages']", "bottom"), edge("#stint_grid [role=columnheader]", "top"), 15 # the strip's padding
+    assert_equal 0, edge("nav[aria-label='Race pages']", "top")
+  end
+
+  # Waits for the headings to catch up: they follow the table a frame later.
+  def assert_heading_over_column(name, column)
+    heading = find("[role=columnheader]", text: /\A#{name}\z/i)
+    page.document.synchronize(5, errors: [ Minitest::Assertion ]) do
+      assert_in_delta edge("#stint_1 [data-column=#{column}]", "right"), heading.evaluate_script("this.getBoundingClientRect().right"), 1
+    end
+  end
+
+  test "before the race neither the page nor the table scrolls sideways on a laptop" do
+    travel_to Time.zone.parse("2026-09-18 08:00")
+    [ [ "Bartholomew", "America/New_York" ], [ "Jo", "Asia/Kolkata" ], [ "Kim", "Australia/Adelaide" ] ].each do |name, time_zone|
+      @race.drivers.create!(name:, time_zone:)
+    end
+
+    [ 1366, 1440 ].each do |width|
+      visit_at width
+      assert_text "Fuel to the flag"
+      assert_operator overflow("html"), :<=, 0
+      assert_operator overflow("#stint_rows"), :<=, 0
+      assert_equal [], evaluate_script(<<~JS), "text spilling out of its column at #{width}px"
+        [ ...document.querySelectorAll("#stint_grid [data-column], #stint_grid [role=columnheader]") ].filter((cell) => {
+          const text = document.createRange()
+          text.selectNodeContents(cell)
+          return text.getBoundingClientRect().right > cell.getBoundingClientRect().right + 1
+        }).map((cell) => cell.textContent.trim())
+      JS
+    end
+  end
+
+  test "the whole page scrolls down, with the headings pinned below the tabs and clear of the focused cell" do
+    visit_at 1366
+    find_field("Driver for Stint 12").send_keys(:down)
+    execute_script("document.querySelector('#stint_13').scrollIntoView({ block: 'start' })")
+
+    assert_operator evaluate_script("window.scrollY"), :>, 0
+    assert_headings_below_tabs
+    send_keys :up
+    assert_equal "Driver for Stint 12", focused_label
+    assert_operator evaluate_script("document.activeElement.getBoundingClientRect().top"), :>=, edge("#stint_headings", "bottom")
+
+    page.current_window.resize_to(660, 768) # narrow enough for the tabs to wrap
+    execute_script("document.querySelector('#stint_13').scrollIntoView({ block: 'start' })")
+    page.document.synchronize(5, errors: [ Minitest::Assertion ]) { assert_headings_below_tabs }
+  end
+
+  test "during the race only the table scrolls sideways, its headings and warnings with it, and a refresh keeps the place" do
+    travel_to Time.zone.parse("2026-09-19 08:30")
+    visit_at 1366
+    assert_operator overflow("#stint_rows"), :>, 0
+    assert_operator overflow("html"), :<=, 0
+
+    find_field("Actual In-Lap for Stint 1").send_keys("") # focusing it brings it into view
+    scrolled = evaluate_script("document.querySelector('#stint_rows').scrollLeft")
+    assert_operator scrolled, :>, 0
+    assert_heading_over_column "Laps", "laps"
+    assert_operator edge("#stint_2 [data-column=warnings]", "left"), :>=, edge("#stint_rows", "left")
+    assert_operator edge("#stint_2 [data-column=warnings]", "right"), :<=, edge("#stint_rows", "right")
+
+    @race.stints.create!(number: 2, driver: @alex) # a teammate's change
+    execute_script("Turbo.session.refresh(location.href)")
+    assert_no_selector "#stint_2", text: "No Driver"
+    assert_equal scrolled, evaluate_script("document.querySelector('#stint_rows').scrollLeft")
+    assert_heading_over_column "Laps", "laps"
+  end
+
+  test "a warning sits beneath its Stint's cells, and only a Stint with one has the line" do
+    DriverAvailability.slots(@race.green_flag_at, @race.green_flag_at + 1.hour).each do |slot|
+      @race.driver_availabilities.create!(driver: @alex, status: :open, window_start_at: slot, window_end_at: slot + 30.minutes)
+    end
+    visit_at 1366
+
+    assert_no_selector "#stint_1 [data-column=warnings]"
+    assert_selector "#stint_2 [data-column=warnings]", text: "No Driver"
+    assert_operator edge("#stint_2 [data-column=warnings]", "top"), :>=, edge("#stint_2 select", "bottom")
+    assert_operator edge("#stint_2 [data-column=warnings]", "bottom"), :<=, edge("#stint_2", "bottom")
+
+    within("#stint_2") { select "Alex", from: "Driver" }
+    assert_no_selector "#stint_2 [data-column=warnings]", text: "No Driver"
   end
 end

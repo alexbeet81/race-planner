@@ -99,7 +99,7 @@ const MAX_ITERATIONS = 10;
 // boundary. noSandbox drops Sandcastle's --dangerously-skip-permissions, and a
 // headless run can't answer prompts, so bypass them explicitly.
 const agent = (session?: Session) =>
-  sandcastle.claudeCode("claude-opus-5-5", {
+  sandcastle.claudeCode("claude-opus-5-6", {
     permissionMode: "bypassPermissions",
     // We pick each conversation's ID so a run cut off by the limit can be resumed:
     // Sandcastle 0.19 drops the ID when a run fails (mattpocock/sandcastle#1055).
